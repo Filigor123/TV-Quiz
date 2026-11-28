@@ -101,6 +101,18 @@ document.getElementById('avatars').addEventListener('click',event=>{
  setMessage('Выбран персонаж '+avatar);
 });
 function send(data){if(conn&&conn.open)conn.send(data)}
+function playerSession(){
+ if(!window.crypto?.getRandomValues)return null;
+ const key='tvquiz.player.'+hostId;
+ try{
+  const saved=sessionStorage.getItem(key);
+  if(saved)return saved;
+  const session=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem(key,session);
+  return session;
+ }catch(error){return null}
+}
+const session=playerSession();
 function renderPlayers(list){
  players=list||[];
  document.getElementById('playerList').innerHTML=players.map(p=>p.avatar+' '+escapeHtml(p.name)+' '+(p.ready?'✅':'⏳')).join('<br>');
@@ -111,8 +123,9 @@ function startQuestion(data){
  document.getElementById('roundWait').style.display='none';document.getElementById('phoneResults').style.display='none';
  started=true;answered=false;selectedAnswer=null;clearInterval(phoneTimer);document.getElementById('lobby').style.display='none';document.getElementById('profile').style.display='none';document.getElementById('play').style.display='block';
  const q=QuizGameModel.normalizeQuestion(data.question||data);q.answerOpen=data.answerOpen!==false;currentQuestion=q;
+ const waitingForPlayback=q.media?.type==='audio'||q.media?.type==='video';
  document.getElementById('roundInfo').textContent=q.roundTitle?'Раунд '+(q.roundIndex+1)+' · '+q.roundTitle+' · вопрос '+q.roundQuestionNumber+' из '+q.roundQuestionCount:data.round&&data.total?'Вопрос '+data.round+' из '+data.total:'';
- let left=Number(data.time)||0;document.getElementById('phoneTimer').textContent=data.answerOpen===false?'Слушаем…':left?left+' сек.':'';if(left&&data.answerOpen!==false)phoneTimer=setInterval(()=>{left=Math.max(0,left-1);document.getElementById('phoneTimer').textContent=left+' сек.';if(left===0)clearInterval(phoneTimer)},1000);
+ let left=Number(data.time)||0;document.getElementById('phoneTimer').textContent=data.answerOpen===false?'Ждём…':left?left+' сек.':'';if(left&&data.answerOpen!==false)phoneTimer=setInterval(()=>{left=Math.max(0,left-1);document.getElementById('phoneTimer').textContent=left+' сек.';if(left===0)clearInterval(phoneTimer)},1000);
  document.getElementById('question').textContent=q.text;
  const closest=q.type==='closest',freeText=q.type==='free-text',choices=document.getElementById('choices'),form=document.getElementById('closestForm'),textForm=document.getElementById('textAnswerForm'),input=document.getElementById('closestValue');
  document.getElementById('wagerCheckbox').checked=false;syncWagerControl();
@@ -126,7 +139,16 @@ function startQuestion(data){
   choices.querySelectorAll('.choice').forEach(x=>x.disabled=true);
   document.getElementById('answerMessage').textContent='Ответ принят. Ждём остальных игроков…';
  });});
- if(data.answerOpen===false){document.getElementById('answerMessage').textContent='Слушаем фрагмент на экране ведущего…';if(freeText){document.getElementById('freeAnswer').disabled=true;document.getElementById('sendFreeAnswer').disabled=true}if(closest){document.getElementById('closestValue').disabled=true;document.getElementById('submitClosest').disabled=true}}
+ if(data.answerOpen===false)document.getElementById('answerMessage').textContent=waitingForPlayback
+  ?'Ответы откроются после фрагмента на ТВ.'
+  :'Ждём начала приёма ответов.';
+ if(data.answerReceived){
+  answered=true;
+  choices.querySelectorAll('.choice').forEach(button=>button.disabled=true);
+  for(const id of ['freeAnswer','sendFreeAnswer','closestValue','submitClosest','closestUnitChoice'])document.getElementById(id).disabled=true;
+  syncWagerControl();
+  document.getElementById('answerMessage').textContent='Ответ принят. Ждём раскрытия…';
+ }
 }
 
 function showPhoneRound(data){
@@ -219,16 +241,19 @@ connectBtn.addEventListener('click',()=>{
     localPlayerId=attemptPeer.id;
     setMessage('Соединение открыто. Ждём подтверждение входа…');
     waitFor(10000,'Ведущий не подтвердил вход в комнату. Открой квиз заново и отсканируй новый QR-код.');
-    try{attemptConnection.send({type:'join',name,avatar})}catch(error){fail(connectionErrorMessage(error))}
+    try{attemptConnection.send({type:'join',name,avatar,session})}catch(error){fail(connectionErrorMessage(error))}
    });
    attemptConnection.on('data',data=>{
     if(!active()||!data||typeof data!=='object')return;
     if(data.type==='state'){
-     if(!Array.isArray(data.players)||!data.players.some(player=>player.id===localPlayerId))return;
+     const myId=data.playerId||localPlayerId;
+     const me=Array.isArray(data.players)&&data.players.find(player=>player.id===myId);
+     if(!me)return;
+     localPlayerId=myId;
      clearTimeout(connectionTimeout);connectionTimeout=null;joined=true;
      document.getElementById('profile').style.display='none';
      document.getElementById('lobby').style.display='block';
-     document.getElementById('welcome').textContent=avatar+' '+name;
+     document.getElementById('welcome').textContent=me.avatar+' '+me.name;
      document.getElementById('connectionState').textContent='Ты в комнате. Нажми «Готов».';
      setMessage('');renderPlayers(data.players);
      if(data.gameStarted&&data.question)startQuestion(data.question);

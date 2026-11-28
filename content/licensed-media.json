@@ -63,5 +63,18 @@
     "changes": "Extracted segment, transcoded, metadata stripped; audio-only clips have fades",
     "sha256": "cfd60728c3d89114989f66097d23eb7041c59566e31602cef89608a84c01935b",
     "bytes": 575643
+  },
+  {
+    "file": "assets/licensed/rock-01.mp3",
+    "title": "Cool Rock",
+    "attribution": "Kevin MacLeod (incompetech.com)",
+    "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool%20Rock.mp3",
+    "termsUrl": "https://incompetech.com/music/royalty-free/licenses/",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 8,
+    "changes": "Extracted first eight seconds, transcoded, faded out, metadata stripped",
+    "sha256": "e1b745d92c2216e4d350d190803d6a1d2e01d0e1521dd28d37f52653d3298934",
+    "bytes": 129192
   }
 ]

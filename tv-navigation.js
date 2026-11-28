@@ -39,7 +39,10 @@
     }
     const rows = Array.from(document.querySelectorAll('.shelf')).filter(row => Array.from(row.querySelectorAll('.catalog-card')).some(visible));
     const nextRow = rows[rows.indexOf(row) + (key === 'ArrowDown' ? 1 : -1)];
-    if (!nextRow) return;
+    if (!nextRow) {
+      if (key === 'ArrowUp') focus(document.getElementById('staticLightToggle'));
+      return;
+    }
     const rect = current.getBoundingClientRect(), center = rect.left + rect.width / 2;
     const next = Array.from(nextRow.querySelectorAll('.catalog-card')).filter(visible).sort((a,b) => {
       const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();

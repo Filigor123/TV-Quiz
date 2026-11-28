@@ -11,6 +11,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
   background-color: var(--catalog-night);
   background-image: var(--catalog-backdrop-image,
     radial-gradient(ellipse at 13% 5%, var(--catalog-violet), transparent 39%),
@@ -22,15 +23,37 @@
   background-position: center;
 }
 body.catalog-mode .catalog-backdrop { display: block; }
+.catalog-backdrop::before,
 .catalog-backdrop::after {
   content: "";
   position: absolute;
-  inset: 0;
-  opacity: .45;
+  inset: -12%;
+  pointer-events: none;
+}
+.catalog-backdrop::before {
   background:
-    radial-gradient(circle at 32% 4%, #ef63edaa 0, #ba41cf55 .6%, transparent 1.8%),
-    radial-gradient(circle at 39% 11%, #a352df55 0, transparent 1.8%),
-    radial-gradient(circle at 84% 5%, #00a5da44 0, transparent 2.1%),
-    radial-gradient(circle at 88% 78%, #48cbe633 0, transparent 2.4%);
-  filter: blur(8px);
+    radial-gradient(ellipse 52% 14% at 32% 19%, #bb59fa60, transparent 100%),
+    radial-gradient(ellipse 46% 12% at 73% 72%, #387bea36, transparent 100%);
+  transform: rotate(-22deg);
+  animation: catalog-beam 28s ease-in-out infinite;
+}
+.catalog-backdrop::after {
+  background: radial-gradient(ellipse at 90% 16%, #157fcb66, transparent 36%);
+  opacity: .52;
+  animation: catalog-glow 24s ease-in-out infinite;
+}
+@keyframes catalog-beam {
+  0%, 100% { transform: translate3d(-8%, 1%, 0) rotate(-23deg); }
+  50% { transform: translate3d(12%, -3%, 0) rotate(-15deg); }
+}
+@keyframes catalog-glow {
+  0%, 100% { opacity: .32; }
+  50% { opacity: .65; }
+}
+.static-light .catalog-backdrop::before,
+.static-light .catalog-backdrop::after,
+.static-light .theme-scene img { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-backdrop::before, .catalog-backdrop::after,
+  .theme-scene img { animation: none !important; }
 }

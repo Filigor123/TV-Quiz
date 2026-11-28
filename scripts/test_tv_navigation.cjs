@@ -138,7 +138,10 @@ async function main() {
    const result=await page.evaluate(()=>({mode:config.timerMode,count:deck.length,types:deck.map(q=>q.type),times:deck.map(q=>questionTime(q)),rounds:deck.map(q=>q.roundIndex),numbers:deck.map(q=>q.roundQuestionNumber)}));
    assert.equal(result.mode,'staged',id);assert.ok(result.count>0,id);
    for(let n=0;n<result.times.length;n++){
-    if(result.numbers[n]===1)assert.equal(result.times[n],result.types[n]==='free-text'?50:40,id+' starts with ample time');
+    if(result.numbers[n]===1){
+     const hasWritten=result.types.some((type,i)=>result.rounds[i]===result.rounds[n]&&type==='free-text');
+     assert.equal(result.times[n],hasWritten?50:40,id+' starts with ample time');
+    }
     if(n&&result.rounds[n]===result.rounds[n-1])assert.ok(result.times[n]<=result.times[n-1],id+' descending timer');
    }
    await legacy(461);

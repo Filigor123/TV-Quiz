@@ -76,18 +76,246 @@
     'Как зовут мальчика, который путешествует во времени в трилогии «Назад в будущее»?',
   ];
 
+  const freeText = (question, acceptableAnswers = []) => {
+    const {answers, correct, ...prompt} = question;
+    return {...prompt, type:'free-text', correctAnswer:answers[correct], acceptableAnswers};
+  };
+  const audition = (id, text, correctAnswer, acceptableAnswers, explanation, endSeconds = 4.8) => ({
+    id, type:'free-text', format:'listening', text, correctAnswer, acceptableAnswers, explanation,
+    media:{type:'audio', src:'assets/quiz-media/'+id+'.wav', endSeconds}
+  });
+  const rockAuditions = [
+    audition('rock-riff', 'Послушай фрагмент. Как называется короткий гитарный мотив, который повторяется?', 'Рифф', ['Гитарный рифф','Riff'], 'Такой повторяющийся мотив называют риффом. Для задания записан оригинальный синтезированный фрагмент.'),
+    {id:'cool-rock-bass',type:'free-text',text:'Какой струнный инструмент ведёт низкий повторяющийся рисунок в рок-фрагменте?',
+      correctAnswer:'Бас-гитара',acceptableAnswers:['Бас','Басгитара','Bass','Bass guitar'],
+      explanation:'Во вступлении Cool Rock низкий повторяющийся рисунок играет бас-гитара. Запись Кевина Маклауда.',
+      media:{type:'audio',src:'assets/licensed/rock-01.mp3',endSeconds:8}},
+    audition('rock-count', 'Сколько ударов в каждой группе: один низкий акцент и следующие за ним высокие удары?', '3', ['Три','Три удара'], 'После низкого акцента звучат два высоких удара, всего три.'),
+    audition('rock-backbeat', 'Низкий и высокий удар чередуются. Напиши номер первой высокой доли при счёте «раз, два, три, четыре».', '2', ['Два','Вторая','Вторая доля'], 'Первый высокий удар приходится на вторую долю, следующий — на четвёртую.')
+  ];
+  const rockOctave = audition('rock-octave', 'Послушай чередование низкой и высокой нот. Частота высокой вдвое выше. Как называется этот интервал?', 'Октава', ['Октаву','Octave'], 'У нот на расстоянии октавы отношение частот равно 2:1.', 4.2);
+  const rockTitle = {
+    id:'rock-title', type:'free-text', format:'song', text:'Группа Nirvana, альбом Nevermind. Как называется первый сингл с этой пластинки?',
+    correctAnswer:'Smells Like Teen Spirit', acceptableAnswers:['Смеллс лайк тин спирит'],
+    explanation:'Smells Like Teen Spirit открывает Nevermind и вышла первым синглом альбома.',
+    source:'https://www.nirvana.com/'
+  };
+  const rockGroup = {...freeText(music[0], ['Оазис']), id:'rock-group-writing', format:'artist'};
+  const variedRockFinal = {
+    ...finales['rock-legends'], title:'На слух, по песне и по подсказкам', type:'free-text',
+    requiredFormats:['listening','song','artist'],
+    questions:[rockOctave, rockTitle, rockGroup, ...finales['rock-legends'].questions
+      .filter(q=>q.id!==music[0].id&&q.id!=='rock-4')
+      .map(q=>freeText(q, ({
+        'final-rock-2':['Куин','Квин'], 'rock-3':['Beatles','Битлз','Битлс','Битлз группа','The Битлз'],
+        'rock-5':['Пинк Флойд'], 'rock-6':['ACDC','Эй Си Ди Си'], 'rock-7':['Ху','Зе Ху'],
+        'rock-8':['Лед Зеппелин','Лед Зеппелинн'], 'rock-9':['Doors','Дорз','Дорс','Зе Дорз'],
+        'rock-10':['Блэк Саббат','Блэк Саббатх','Блэк Сэббэт'], 'rock-11':['Дип Пёрпл'],
+        'rock-12':['Police','Полис','Зе Полис']
+      })[q.id]||[]))]
+  };
+
+  const musicActivities = {
+    'rock-legends': {title:'Рок на слух', practice:rockAuditions, finale:variedRockFinal},
+    'queen-story': {
+      title:'Подбери запись к выпуску',
+      practice:[
+        {...freeText(queen.find(q=>q.id==='queen-4'), ['Ньюс оф зе уорлд']), format:'release'},
+        {...freeText(queen.find(q=>q.id==='queen-10'), ['Зе Уоркс']), format:'release'}
+      ],
+      formats:{'final-queen-2':'person','queen-8':'live-release','queen-11':'soundtrack'}
+    },
+    'pop-hits': {
+      title:'Тембры студии',
+      practice:[freeText(window.QUIZ_LICENSED_AUDIO[0], ['Укулеле сопрано','Гавайская гитара','Ukulele'])],
+      formats:{'licensed-a02':'instrument','pop-4':'music-video','pop-7':'album'}
+    },
+    'music-groups': {
+      title:'Собери состав',
+      practice:[
+        freeText(music.find(q=>q.id==='rock-12'), ['Police','Полис','Зе Полис']),
+        freeText(music.find(q=>q.id==='rock-7'), ['Ху','Зе Ху'])
+      ],
+      formats:{'rock-3':'lineup','rock-5':'cover','rock-9':'song'}
+    },
+    'music-hits': {
+      title:'Распознай тембр и запись',
+      practice:[freeText(window.QUIZ_LICENSED_AUDIO[1], ['Флейты','Flute'])],
+      formats:{'licensed-a01':'instrument','pop-4':'music-video','pop-10':'song'}
+    }
+  };
+
+  const filmSequence = {
+    id:'film-sequence-ring', format:'sequence',
+    text:'Что происходит раньше всего по сюжету «Братства кольца»?',
+    answers:['Бильбо оставляет кольцо Фродо','Фродо добирается до Ривенделла','Братство проходит через Морию','Фродо уплывает на лодке с Сэмом'],
+    correct:0, explanation:'Фродо получает кольцо в Шире, ещё до путешествия.',
+    source:'https://www.warnerbros.com/movies/lord-rings-fellowship-ring'
+  };
+  const sovietSequence = {
+    id:'soviet-sequence-shurik', format:'sequence',
+    text:'Какая из трёх новелл открывает «Операцию „Ы“»?',
+    answers:['Напарник','Наваждение','Операция «Ы»','Операция «Трест»'],
+    correct:0, explanation:'Сначала идёт «Напарник», затем «Наваждение» и «Операция „Ы“».',
+    source:'https://www.mosfilm.ru/cinema/films/operatsiya-y-i-drugie-priklyucheniya-shurika/'
+  };
+  const filmPractice = index=>freeText(window.QUIZ_LICENSED_VIDEO[index],index===0?['Большой кролик']:['Дракончик','Маленький дракон']);
+  const filmActivities = {
+    'screen-worlds': {title:'Рассмотри сцену',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-4':'appearance'},extra:[filmSequence]},
+    'big-cinema': {title:'Что произошло в кадре',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
+    'film-cinema': {title:'Узнай деталь сцены',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-9':'scenario'},extra:[filmSequence]},
+    'film-makers': {title:'Что показывает камера',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-6':'character'},extra:[filmSequence,window.QUIZ_LICENSED_VIDEO[0]]},
+    'soviet-cinema': {
+      title:'Узнай фильм по событиям',
+      practice:[freeText(soviet.find(q=>q.id==='soviet-3')),freeText(soviet.find(q=>q.id==='soviet-4'))],
+      formats:{'final-soviet-1':'character','soviet-5':'relationship'},extra:[sovietSequence]
+    }
+  };
+  const written = (id, text, correctAnswer, acceptableAnswers, explanation, media) =>
+    ({id,type:'free-text',text,correctAnswer,acceptableAnswers,explanation,media});
+  const estimate = (question, format) => ({...question,type:'closest',format});
+  const autoPart = written('engine-part-diagram','Как называется выделенная деталь двигателя?', 'Поршень',
+    ['Поршень двигателя','Поршень ДВС'],'Стрелка указывает на поршень: он движется в цилиндре и через шатун передаёт усилие коленвалу.',
+    {type:'image',src:'assets/quiz-media/auto-i02.svg',alt:'Схема двигателя со стрелкой'});
+  const autoPhoto = written('engine-part-photo','На какую деталь двигателя указывает стрелка на фотографии?', 'Шатун',
+    ['Шатун двигателя','Шатун поршня'],'Шатун соединяет поршень с коленчатым валом.',
+    {type:'image',src:'assets/licensed/auto-part-01.webp',alt:'Фотография двух деталей двигателя со стрелкой'});
+  const autoDiagnosis = {...written('engine-start-diagnosis',
+    'Стартер вращает двигатель, но в бензиновом моторе измеритель подтверждает отсутствие искры на всех свечах. Какую систему следует проверить первой?',
+    'Зажигание',['Система зажигания','Систему зажигания'],'Проверки системы зажигания помогут найти общую причину отсутствия искры.'),format:'diagnosis'};
+  const autoCapacity = estimate(number('engine-displacement','В двигателе четыре цилиндра. Рабочий объём каждого — 400 см³. Сколько кубических сантиметров составляет общий рабочий объём?',
+    1600,'Четыре цилиндра по 400 см³ дают 1600 см³.'),'estimate');
+  const flag = (index, aliases=[]) => freeText(window.QUIZ_BANK_SUPPLEMENTS['geo-globe'].filter(q=>q.media)[index],aliases);
+  const route = {...written('map-route-compass',
+    'Старт лицом на север. Поверни направо, пройди прямо и поверни ещё раз направо. Какая сторона света теперь перед тобой?',
+    'Юг',['На юг','К югу'],'Два правых поворота по 90° разворачивают тебя на юг.'),format:'route'};
+  const atlas = {...choice('map-route-scale','На бумажной карте 1 см соответствует 5 км. Как обозначить масштаб?',
+    ['1:500 000','1:50 000','1:5 000','1:5 000 000'],'В 5 км 500 000 сантиметров.',''),type:'choice',format:'scale'};
+  const orbit = written('orbit-simulation','В учебной модели Луна перекрыла наблюдателю диск Солнца. Как называется это явление?',
+    'Солнечное затмение',['Затмение Солнца'],'Наблюдатель оказывается в лунной тени.');
+  const plasma = {...written('space-log-signal','Радиосигнал от аппарата не приходит, пока тот скрыт за Луной. Что на пути радиосигнала?',
+    'Луна',['Лунный диск','Тело Луны'],'В модели прямой путь сигнала перекрыт телом Луны.'),format:'diagnosis'};
+  const orbitOrder = {...choice('space-orbit-order','Каков порядок планет от Солнца?',
+    ['Меркурий → Венера → Земля → Марс','Венера → Меркурий → Земля → Марс','Земля → Венера → Марс → Меркурий','Меркурий → Земля → Венера → Марс'],
+    'Первые четыре планеты — Меркурий, Венера, Земля, Марс.','https://science.nasa.gov/solar-system/planets/'),type:'choice',format:'sequence'};
+  const experiment = written('physics-experiment','С равной высоты в вакууме одновременно отпустили молоток и перо. Как они достигнут пола?',
+    'Одновременно',['Вместе','В одно и то же время','Упадут одновременно'],'В вакууме сопротивление воздуха отсутствует, поэтому ускорение одинаково.');
+  const experimentOrder = {...choice('physics-boil-order','В каком порядке вода меняет состояние при обычном нагревании, если начали со льда?',
+    ['Лёд → вода → водяной пар','Водяной пар → вода → лёд','Вода → лёд → водяной пар','Лёд → водяной пар → вода'],
+    'При атмосферном давлении лёд тает, затем жидкая вода может закипеть.',''),type:'choice',format:'sequence'};
+  const experimentDiagnosis = {...written('physics-condensation','На внешней стенке холодной бутылки появились капли из влажного воздуха. Как называется переход пара в жидкость?',
+    'Конденсация',['Конденсация пара','Конденсация воды'],'Водяной пар рядом с холодной поверхностью охлаждается и конденсируется.'),format:'diagnosis'};
+  const pattern = written('logic-pattern-step','Последовательность строится чередованием «+3, ×2»: 2 → 5 → 10 → 13 → 26 → ?. Запиши следующее число.',
+    '29',['Двадцать девять'],'После умножения снова прибавляем 3: 26 + 3 = 29.');
+  const orderLogic = {...written('logic-order-line','Аня стоит впереди Бориса, Борис впереди Вики, а Глеб сзади Вики. Кто второй в очереди?',
+    'Борис',['Боря'],'Единственный порядок с этими условиями: Аня, Борис, Вика, Глеб.'),format:'sequence'};
+  const logicTrial = {...choice('logic-trial-deductions','Известно только, что всё синее лежит в коробке, а ручка лежит в коробке. Какой вывод верен?',
+    ['О цвете ручки сведений недостаточно','Ручка обязательно синяя','Ручка точно не синяя','В коробке лежат только синие вещи'],
+    'Условие ничего не говорит о цвете остальных предметов в коробке.',''),type:'choice',format:'deduction'};
+  const autoActivity = {title:'Найди деталь по схеме',practice:[autoPart],formats:{'auto-3':'marking'},
+    extra:[autoDiagnosis,autoCapacity]};
+  const geoActivity = (mapIndex,a,b) => {
+    const country=flag(a);
+    const map={...country,text:'Назови страну, выделенную цветом на карте.',
+      explanation:'На карте выделена страна '+country.correctAnswer+'.',
+      media:{type:'image',src:'assets/licensed/map-0'+mapIndex+'.webp',alt:'Карта с выделенной страной'}};
+    return {title:'Узнай страну по карте и флагу',practice:[map,flag(b,b===3?['Южная Африка','Южно-Африканская Республика']:[])],
+      formats:{'final-geo-1':'estimate'},extra:[route,atlas]};
+  };
+  const spaceActivity = {title:'Предскажи исход наблюдения',practice:[orbit],
+    formats:{'final-space-1':'estimate'},extra:[plasma,orbitOrder]};
+  const logicActivity = {title:'Продолжи закономерность',practice:[pattern],
+    formats:{'final-logic-1':'estimate'},extra:[orderLogic,logicTrial]};
+  const activities = {
+    ...musicActivities,...filmActivities,
+    'auto-cars':{...autoActivity,title:'Найди деталь по фотографии',practice:[autoPhoto]},
+    'auto-engine':{...autoActivity,title:'Опознай детали двигателя',practice:[autoPart,autoPhoto]},
+    'world-travel':geoActivity(1,0,1),'geo-globe':geoActivity(2,2,3),'geo-mountains':geoActivity(3,4,5),
+    'space-discoveries':spaceActivity,'science-space':spaceActivity,
+    'science-atom':{title:'Предскажи результат опыта',practice:[experiment],formats:{'final-physics-1':'estimate'},extra:[experimentOrder,experimentDiagnosis]},
+    'visual-logic':logicActivity,'logic-numbers':logicActivity
+  };
+
+  function activityRoundPlan(activity, warmup, challenge, challengeSize, finale) {
+    const {title, practice, formats, extra = [], finale: customFinal} = activity;
+    const reservedIds = new Set(practice.map(question=>question.id));
+    return [
+      {title:'Разминка',type:'choice',questions:warmup},
+      {title,type:'free-text',allowWager:true,questions:[
+        ...practice, ...challenge.slice(0,Math.max(0,challengeSize-practice.length))
+          .map(question=>({...question,type:'choice'}))
+      ]},
+      {...(customFinal||{
+        ...finale, title:'Разные задания', requiredFormats:[...new Set([
+          ...Object.values(formats),...extra.map(question=>question.format||formats[question.id]).filter(Boolean)
+        ])],
+        questions:[...finale.questions,...extra].filter(question=>!reservedIds.has(question.id)).map(question=>({
+          ...question, format:question.format||formats[question.id]
+        }))
+      }),questionLimit:10}
+    ];
+  }
+
+  function withFinalFormats(rounds, groups, added = []) {
+    const [first, second, final] = rounds;
+    const formats=new Map(Object.entries(groups).flatMap(([format,ids])=>ids.map(id=>[id,format])));
+    return [first,second,{
+      ...final,requiredFormats:Object.keys(groups),
+      questions:[...final.questions,...added].map(question=>({...question,format:formats.get(question.id)}))
+    }];
+  }
+
+  const slangMissing = written('slang-missing-cringe','Восстанови пропущенные буквы: «кр_н_». Так называют чувство неловкости за происходящее.',
+    'Кринж',['Cringe'],'«Кринж» означает неловкость или стыд за ситуацию.');
+  const shortened = written('slang-missing-aggro','Восстанови слово по подсказке: «аг_и_ься». В чате так говорят, когда кто-то резко злится в ответ.',
+    'Агриться',[],'«Агриться» — реагировать раздражённо, злиться.');
+  const abbreviation = written('abbr-format-svg','Что означает буква V в SVG, формате масштабируемых рисунков?',
+    'Vector',['Вектор','Векторная','Векторный'],'SVG расшифровывается как Scalable Vector Graphics.');
+  const correction={...choice('abbr-correction-usb','Какое слово нужно поставить вместо Service в ошибочной фразе Universal Serial Service?',
+    ['Bus','Bridge','Buffer','Base'],'В USB буква B обозначает Bus.','https://www.usb.org/'),type:'choice'};
+  const missingLetters = written('scramble-missing-harmonica','Восстанови слово «г_рмо_ика». Так называют, например, небольшой губной музыкальный инструмент.',
+    'Гармоника',[],'С пропущенными буквами А и Н получается «гармоника».');
+  const crossword = written('scramble-clue-palette','Слово из семи букв. У художника на этом предмете лежат краски, а в графическом редакторе так называют набор цветов.',
+    'Палитра',[],'Палитра — и дощечка для красок, и набор цветов.');
+  const estimateImage = {...number('closest-visual-count','Прикинь, сколько цветных кружков на изображении.',56,'В сетке 7 × 9 было бы 63 ячейки. Семь пустые, поэтому всего 56 кружков.'),
+    media:{type:'image',src:'assets/quiz-media/closest-count.webp',alt:'Цветные кружки на тёмном поле'}};
+  const estimatePractice=number('closest-numeric-practice','Представь, что 17 одинаковых коробок стоят в одном ряду без зазоров. Каждая шириной 24 см. Сколько сантиметров занимает ряд?',
+    408,'17 × 24 см = 408 см.');
+
   function plan(quiz, pool) {
-    if (quiz.multiRound) return extendFinal(window.QUIZ_SLENG.rounds,extra.slang);
-    if (quiz.multiQuiz === window.QUIZ_AUDIO) return extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_AUDIO);
-    if (quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_VIDEO);
-    if (quiz.multiQuiz === window.QUIZ_FACTS) return extendFinal(quiz.multiQuiz.rounds, extra.facts);
+    if (quiz.multiRound) return withFinalFormats(extendFinal(window.QUIZ_SLENG.rounds,extra.slang),
+      {chat:['slang-chat-imba','slang-chat-crush'],restore:[slangMissing.id,shortened.id],usage:['slang-chat-skuf']},[slangMissing,shortened]);
+    if (quiz.multiQuiz === window.QUIZ_AUDIO) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_AUDIO),
+      {intro:['music-003','music-004','music-005','music-006','music-007'],instrument:['licensed-a01','licensed-a02'],rhythm:['rock-count']},[rockAuditions.find(question=>question.id==='rock-count')]);
+    if (quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_VIDEO),
+      {scene:['licensed-v01','licensed-v02'],instrument:['licensed-a02'],rhythm:['rock-riff']},[window.QUIZ_LICENSED_AUDIO[1],rockAuditions[0]]);
+    if (quiz.multiQuiz === window.QUIZ_FACTS) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds,extra.facts),
+      {claim:['fact-nasa','fact-pdf'],letter:[abbreviation.id],correction:[correction.id]},[abbreviation,correction]);
+    if (quiz.multiQuiz === window.QUIZ_SCRAMBLED) {
+      const [first,second,final]=quiz.multiQuiz.rounds;
+      const challenge={...second,title:'Восстанови слово без вариантов',type:'free-text',questions:second.questions.map(question=>freeText(question))};
+      return withFinalFormats([first,challenge,final],
+        {scramble:[final.questions[0].id,final.questions[1].id],letters:[missingLetters.id],definition:[crossword.id]},[missingLetters,crossword]);
+    }
     if (quiz.multiQuiz) return quiz.multiQuiz.rounds;
-    if (quiz.id === 'closest-numbers') return window.QUIZ_CLOSEST_ROUNDS;
+    if (quiz.id === 'closest-numbers') {
+      const [first,second,final]=window.QUIZ_CLOSEST_ROUNDS;
+      const challenge={...second,questions:[estimatePractice,...second.questions.slice(0,-1)]};
+      return withFinalFormats([first,challenge,final],
+        {visual:[estimateImage.id],minimum:['closest-final-5','closest-final-7'],route:['closest-final-3','closest-final-8']},[estimateImage]);
+    }
     const finale = finales[quiz.id];
     if (!finale) return [];
+    const activity=activities[quiz.id];
+    const usedIds=new Set((activity?.practice||[]).map(question=>question.id));
     const unique = [...new Map(pool.filter(q=>!(finale.excludeTexts||[]).includes(q.text))
       .map(q => [q.text+'\0'+(q.media?.src||''),q])).values()];
-    const split = Math.ceil(Math.min(20,unique.length)/2);
+    const questionCount=Math.min(20,unique.length);
+    const split=Math.ceil(questionCount/2);
+    if (activity && questionCount>split) {
+      const eligible=unique.filter(question=>!usedIds.has(question.id));
+      return activityRoundPlan(activity,eligible.slice(0,split),eligible.slice(split),questionCount-split,finale);
+    }
     return [
       {title:'Разминка',type:'choice',questions:unique.slice(0,split)},
       {title:'Проверка знаний',type:'choice',allowWager:true,questions:unique.slice(split,20)},
@@ -103,16 +331,20 @@
       if(i!==2)return r.questions.slice(0,count);
       const pool=r.questions.slice();
       for(let j=pool.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]];}
-      if(r.requireMedia){
-        const mediaIndex=pool.findIndex(q=>q.media);
-        if(mediaIndex>0)[pool[0],pool[mediaIndex]]=[pool[mediaIndex],pool[0]];
-      }
-      const picked=pool.slice(0,count),previous=previousFinals.get(key);
       const id=q=>q.id||q.text;
+      const requirements=r.requiredFormats|| (r.requireMedia?['media']:[]);
+      const format=q=>q.format||(q.media?'media':'text');
+      const reserved=requirements.map(kind=>pool.find(q=>format(q)===kind)).filter(Boolean);
+      const reservedIds=new Set(reserved.map(id));
+      const picked=[...reserved,...pool.filter(q=>!reservedIds.has(id(q)))].slice(0,count);
+      const previous=previousFinals.get(key);
       // A replay must change the set, even when the random draw repeats it.
       if(previous&&pool.length>count&&picked.every(q=>previous.has(id(q)))){
-        const replacement=pool.slice(count).find(q=>!previous.has(id(q)));
-        if(replacement)picked[picked.length-1]=replacement;
+        const replacement=pool.find(q=>!previous.has(id(q)));
+        if(replacement){
+          const replaceAt=picked.length>reserved.length?picked.length-1:picked.findIndex(q=>format(q)===format(replacement));
+          if(replaceAt>=0)picked[replaceAt]=replacement;
+        }
       }
       previousFinals.set(key,new Set(picked.map(id)));
       return picked;
