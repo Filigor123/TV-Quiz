@@ -76,5 +76,18 @@
     "changes": "Extracted first eight seconds, transcoded, faded out, metadata stripped",
     "sha256": "e1b745d92c2216e4d350d190803d6a1d2e01d0e1521dd28d37f52653d3298934",
     "bytes": 129192
+  },
+  {
+    "file": "assets/licensed/v03.mp4",
+    "title": "Le Voyage dans la Lune",
+    "attribution": "Georges Méliès (1902)",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Le_Voyage_Dans_La_Lune.ogv",
+    "termsUrl": "https://commons.wikimedia.org/wiki/File:Le_Voyage_Dans_La_Lune.ogv",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourceStartSeconds": 242,
+    "sourceEndSeconds": 253,
+    "changes": "Extracted the original picture, removed the later narration track, transcoded",
+    "sha256": "876fe3012179a3771d47d7b8fb22f1b74bc851972f4f41f18e3450193644e1f6",
+    "bytes": 522796
   }
 ]

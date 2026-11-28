@@ -75,7 +75,7 @@ window.QUIZ_CATALOG_COLLECTIONS = [
         "expectedAnswer": "A Night at the Opera"
       },
       {
-        "text": "Какой инструмент играл Рэй Манзарек в The Doors?",
+        "text": "На каком инструменте играл Рэй Манзарек в The Doors?",
         "expectedAnswer": "Клавишные"
       },
       {
@@ -99,7 +99,7 @@ window.QUIZ_CATALOG_COLLECTIONS = [
         "expectedAnswer": "Рэй Дэвис"
       },
       {
-        "text": "Какой альбом Pink Floyd оформлен как изображения животных и основан на аллегории Оруэлла?",
+        "text": "Какой альбом Pink Floyd включает Dogs и Sheep и отсылает к «Скотному двору» Джорджа Оруэлла?",
         "expectedAnswer": "Animals"
       },
       {
@@ -169,8 +169,8 @@ window.QUIZ_CATALOG_COLLECTIONS = [
         "expectedAnswer": "Michael Jackson"
       },
       {
-        "text": "Какое настоящее имя Элтона Джона?",
-        "expectedAnswer": "Реджинальд Дуайт"
+        "text": "Кто написал музыку к песням Circle of Life и Can You Feel the Love Tonight для «Короля Льва»?",
+        "expectedAnswer": "Элтон Джон"
       },
       {
         "text": "Кто записал альбом Back to Black?",

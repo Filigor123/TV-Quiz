@@ -328,6 +328,13 @@ const topicDescriptions={
  'Космос':'Планеты, звёзды и открытия','Физика и изобретения':'Законы природы и изобретения','Логика и числа':'Задачи на числа, закономерности и внимательность'
 };
 const topicCovers={'Музыкальные группы':'music-groups','Исполнители и хиты':'music-hits','Культовые фильмы':'film-cinema','Актёры и режиссёры':'film-makers','Марки и модели':'auto-cars','Двигатели и техника':'auto-engine','Страны и столицы':'geo-globe','Города и природа':'geo-mountains','Космос':'science-space','Физика и изобретения':'science-atom','Логика и числа':'logic-numbers'};
+const quizScenes={
+ 'rock-legends':{
+  'Лёгкий':'rock-legends-scene',
+  'Средний':'rock-legends-medium-scene',
+  'Сложный':'rock-legends-hard-scene'
+ }
+};
 const questionShelves=[
  {name:'Музыка',icon:'♫',categories:['Музыка']},
  {name:'Кино',icon:'▣',categories:['Кино']},
@@ -672,7 +679,7 @@ function offerMediaRecovery(q,media,token,message){
  window.TVNavigation?.focus(retry);
 }
 function waitForImageQuestion(q,media,token){if(media.complete)return Promise.resolve(media.naturalWidth>0);return new Promise(resolve=>{let settled=false;const finish=loaded=>{if(settled)return;settled=true;clearTimeout(q.mediaLoadTimeout);resolve(loaded)};media.addEventListener('load',()=>finish(true),{once:true});media.addEventListener('error',()=>finish(false),{once:true});q.mediaLoadTimeout=setTimeout(()=>{offerMediaRecovery(q,media,token,'Изображение долго загружается.');finish(false)},20000)})}
-function playQuestionClip(q,media,token){if(!media){q.mediaLoadFailed=true;reveal();return}QuizAudio.setMusicDucked(true,0);$('timer').textContent=q.media.type==='video'?'Смотрим видеофрагмент…':'Слушаем фрагмент…';$('mediaStatus').textContent=q.media.type==='video'?'Видео звучит и показывается на экране ведущего.':'Фрагмент звучит на экране ведущего.';const begin=()=>{if(token!==currentQuestionToken||deck[round]!==q||q.mediaLoadFailed||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);media.play().catch(()=>offerMediaRecovery(q,media,token,'Автозапуск фрагмента недоступен.'))};if(media.readyState>=2)begin();else{q.mediaLoadTimeout=setTimeout(()=>offerMediaRecovery(q,media,token,'Фрагмент долго загружается.'),20000);media.addEventListener('canplay',begin,{once:true})}}
+function playQuestionClip(q,media,token){if(!media){q.mediaLoadFailed=true;reveal();return}QuizAudio.setMusicDucked(true,0);$('timer').textContent=q.media.type==='video'?'Смотрим видеофрагмент…':'Слушаем фрагмент…';$('mediaStatus').textContent=q.media.type==='video'?'Видео показывается на экране ведущего.':'Фрагмент звучит на экране ведущего.';const begin=()=>{if(token!==currentQuestionToken||deck[round]!==q||q.mediaLoadFailed||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);media.play().catch(()=>offerMediaRecovery(q,media,token,'Автозапуск фрагмента недоступен.'))};if(media.readyState>=2)begin();else{q.mediaLoadTimeout=setTimeout(()=>offerMediaRecovery(q,media,token,'Фрагмент долго загружается.'),20000);media.addEventListener('canplay',begin,{once:true})}}
 async function beginQuestionFlow(q,media,token){
  if(q.media?.timerAfterPlayback){playQuestionClip(q,media,token);return}
  if(q.media?.type==='image'&&media&&!(await waitForImageQuestion(q,media,token)))return;
@@ -728,7 +735,8 @@ function ask(){
   : 'Вопрос '+(round+1)+' / '+deck.length;
  $('questionStage').dataset.kind=q.media?.type||q.type;
  $('questionStage').dataset.frame=String(round%2);
- const artwork=selectedQuiz?.id==='rock-legends'?'rock-legends-scene':selectedQuiz?.collection?selectedQuiz.cover:selectedQuiz?.id;
+ const levelScene=quizScenes[selectedQuiz?.id]?.[selectedDifficulty];
+ const artwork=levelScene||(selectedQuiz?.collection?selectedQuiz.cover:selectedQuiz?.id);
  const scene=$('themeScene'),scenePath=artwork?'assets/catalog/'+artwork+'.webp':'';
  if(scenePath&&scene.getAttribute('src')!==scenePath)scene.src=scenePath;
  if(!scenePath)scene.removeAttribute('src');

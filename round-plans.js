@@ -160,9 +160,17 @@
     source:'https://www.mosfilm.ru/cinema/films/operatsiya-y-i-drugie-priklyucheniya-shurika/'
   };
   const filmPractice = index=>freeText(window.QUIZ_LICENSED_VIDEO[index],index===0?['Большой кролик']:['Дракончик','Маленький дракон']);
+  const moonFilm = {
+    id:'melies-moon-title',type:'free-text',text:'Как называется немой фильм, из которого взят этот фрагмент?',
+    correctAnswer:'Путешествие на Луну',
+    acceptableAnswers:['Путешествие к Луне','Le Voyage dans la Lune','A Trip to the Moon','A Voyage to the Moon'],
+    explanation:'Капсула попадает в глаз Луны в немом фильме Жоржа Мельеса «Путешествие на Луну» (1902).',
+    source:'media-credits.html',
+    media:{type:'video',src:'assets/licensed/v03.mp4',endSeconds:11}
+  };
   const filmActivities = {
     'screen-worlds': {title:'Рассмотри сцену',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-4':'appearance'},extra:[filmSequence]},
-    'big-cinema': {title:'Что произошло в кадре',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
+    'big-cinema': {title:'Узнай фильм и деталь кадра',practice:[moonFilm,filmPractice(1)],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
     'film-cinema': {title:'Узнай деталь сцены',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-9':'scenario'},extra:[filmSequence]},
     'film-makers': {title:'Что показывает камера',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-6':'character'},extra:[filmSequence,window.QUIZ_LICENSED_VIDEO[0]]},
     'soviet-cinema': {
