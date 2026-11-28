@@ -89,5 +89,31 @@
     "changes": "Extracted the original picture, removed the later narration track, transcoded",
     "sha256": "876fe3012179a3771d47d7b8fb22f1b74bc851972f4f41f18e3450193644e1f6",
     "bytes": 522796
+  },
+  {
+    "file": "assets/licensed/a03.mp3",
+    "title": "Für Elise",
+    "attribution": "Ludwig van Beethoven; performed by V. Gao (Gaodifan)",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/FurElise.ogg",
+    "termsUrl": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 9,
+    "changes": "Extracted segment, transcoded, faded out, metadata stripped",
+    "sha256": "bf30147f8675ca1c84664e3de58e8b51bd250c8b23c52574c040527e31efa8e7",
+    "bytes": 145074
+  },
+  {
+    "file": "assets/licensed/a04.mp3",
+    "title": "Dance of the Sugar Plum Fairy",
+    "attribution": "Pyotr Ilyich Tchaikovsky; arranged by Kevin MacLeod (incompetech.com)",
+    "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dance%20of%20the%20Sugar%20Plum%20Fairy.mp3",
+    "termsUrl": "https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceStartSeconds": 10,
+    "sourceEndSeconds": 22,
+    "changes": "Extracted segment, transcoded, faded out, metadata stripped",
+    "sha256": "89e2d2a514d55f4442f5af321f49745f7f935dfd0ebdbad41b54f9c1e2679dbc",
+    "bytes": 193140
   }
 ]

@@ -328,13 +328,15 @@ const topicDescriptions={
  'Космос':'Планеты, звёзды и открытия','Физика и изобретения':'Законы природы и изобретения','Логика и числа':'Задачи на числа, закономерности и внимательность'
 };
 const topicCovers={'Музыкальные группы':'music-groups','Исполнители и хиты':'music-hits','Культовые фильмы':'film-cinema','Актёры и режиссёры':'film-makers','Марки и модели':'auto-cars','Двигатели и техника':'auto-engine','Страны и столицы':'geo-globe','Города и природа':'geo-mountains','Космос':'science-space','Физика и изобретения':'science-atom','Логика и числа':'logic-numbers'};
-const quizScenes={
- 'rock-legends':{
-  'Лёгкий':'rock-legends-scene',
-  'Средний':'rock-legends-medium-scene',
-  'Сложный':'rock-legends-hard-scene'
- }
-};
+const sceneLevelSuffix={'Средний':'medium','Сложный':'hard'};
+const separateEasyScenes=new Set(['screen-worlds','big-cinema','auto-cars','auto-engine','space-discoveries','science-space']);
+function quizScenePath(quiz,difficulty){
+ if(!quiz)return '';
+ const suffix=difficulty==='Лёгкий'&&separateEasyScenes.has(quiz.id)?'easy':sceneLevelSuffix[difficulty];
+ const artwork=suffix?quiz.id+'-'+suffix+'-scene':
+  quiz.id==='rock-legends'?'rock-legends-scene':quiz.collection?quiz.cover:quiz.id;
+ return 'assets/catalog/'+artwork+'.webp';
+}
 const questionShelves=[
  {name:'Музыка',icon:'♫',categories:['Музыка']},
  {name:'Кино',icon:'▣',categories:['Кино']},
@@ -735,9 +737,7 @@ function ask(){
   : 'Вопрос '+(round+1)+' / '+deck.length;
  $('questionStage').dataset.kind=q.media?.type||q.type;
  $('questionStage').dataset.frame=String(round%2);
- const levelScene=quizScenes[selectedQuiz?.id]?.[selectedDifficulty];
- const artwork=levelScene||(selectedQuiz?.collection?selectedQuiz.cover:selectedQuiz?.id);
- const scene=$('themeScene'),scenePath=artwork?'assets/catalog/'+artwork+'.webp':'';
+ const scene=$('themeScene'),scenePath=quizScenePath(selectedQuiz,selectedDifficulty);
  if(scenePath&&scene.getAttribute('src')!==scenePath)scene.src=scenePath;
  if(!scenePath)scene.removeAttribute('src');
  scene.hidden=!scenePath;

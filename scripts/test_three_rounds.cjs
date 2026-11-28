@@ -53,12 +53,15 @@ fs.mkdirSync(artifacts,{recursive:true});
     if(firstRules!==deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n'))throw Error(q.id+' changed rules on replay');
    }
    const card=document.querySelector('[data-qi="'+quizzes.indexOf(q)+'"][data-level-key="'+level.color+'"]');
-   return {id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,types:rounds.map(r=>r.type),formats,cover:card.querySelector('img').getAttribute('src'),playable};
+   return {id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,types:rounds.map(r=>r.type),formats,cover:card.querySelector('img').getAttribute('src'),scene:playable?quizScenePath(q,level.legacy):null,playable};
   })));
   fs.writeFileSync(path.join(artifacts,'coverage.json'),JSON.stringify(coverage,null,2));
   assert.equal(new Set(coverage.map(card=>card.id)).size,coverage.length);
   assert.equal(new Set(coverage.map(card=>card.cover)).size,coverage.length);
   for(const card of coverage)assert(fs.existsSync(path.join(root,card.cover)),card.cover);
+  const scenes=coverage.filter(card=>card.playable).map(card=>card.scene);
+  assert.equal(new Set(scenes).size,scenes.length,'Each playable card has its own scene');
+  for(const scene of scenes)assert(fs.existsSync(path.join(root,scene)),scene);
   assert(coverage.filter(c=>c.playable).every(c=>c.sizes.length===3));
   await host.screenshot({path:path.join(artifacts,'catalog.png')});
   const games=process.env.TV_TEST_COVERAGE_ONLY==='1'?[]:process.env.TV_TEST_QUIZZES?process.env.TV_TEST_QUIZZES.split(','):['slang-chat','rock-legends','auto-cars','geo-globe','audio-recognition','closest-numbers'];

@@ -115,6 +115,18 @@
       })[q.id]||[]))]
   };
 
+  const eliseByEar = {
+    id:'music-elise-intro',type:'free-text',text:'Послушай вступление. Как называется эта пьеса Бетховена?',
+    correctAnswer:'К Элизе',acceptableAnswers:['Для Элизы','Элизе','Für Elise','Fur Elise','For Elise','Багатель ля минор'],
+    explanation:'Это «К Элизе», багатель ля минор WoO 59. Исполняет V. Gao.',
+    source:'media-credits.html',media:{type:'audio',src:'assets/licensed/a03.mp3',endSeconds:9}
+  };
+  const balletByEar = {
+    id:'music-nutcracker-celesta',type:'free-text',text:'Из какого балета Чайковского этот танец с узнаваемым звучанием челесты?',
+    correctAnswer:'Щелкунчик',acceptableAnswers:['Балет Щелкунчик','The Nutcracker','Nutcracker'],
+    explanation:'Танец Феи Драже звучит в балете «Щелкунчик». В игре используется аранжировка Кевина Маклауда.',
+    source:'media-credits.html',media:{type:'audio',src:'assets/licensed/a04.mp3',endSeconds:12}
+  };
   const musicActivities = {
     'rock-legends': {title:'Рок на слух', practice:rockAuditions, finale:variedRockFinal},
     'queen-story': {
@@ -126,9 +138,9 @@
       formats:{'final-queen-2':'person','queen-8':'live-release','queen-11':'soundtrack'}
     },
     'pop-hits': {
-      title:'Тембры студии',
-      practice:[freeText(window.QUIZ_LICENSED_AUDIO[0], ['Укулеле сопрано','Гавайская гитара','Ukulele'])],
-      formats:{'licensed-a02':'instrument','pop-4':'music-video','pop-7':'album'}
+      title:'Узнай мелодию и тембр',
+      practice:[eliseByEar,freeText(window.QUIZ_LICENSED_AUDIO[0], ['Укулеле сопрано','Гавайская гитара','Ukulele'])],
+      formats:{[balletByEar.id]:'recording','pop-4':'music-video','pop-7':'album'},extra:[balletByEar]
     },
     'music-groups': {
       title:'Собери состав',
@@ -139,9 +151,9 @@
       formats:{'rock-3':'lineup','rock-5':'cover','rock-9':'song'}
     },
     'music-hits': {
-      title:'Распознай тембр и запись',
-      practice:[freeText(window.QUIZ_LICENSED_AUDIO[1], ['Флейты','Flute'])],
-      formats:{'licensed-a01':'instrument','pop-4':'music-video','pop-10':'song'}
+      title:'Распознай балет и тембр',
+      practice:[balletByEar,freeText(window.QUIZ_LICENSED_AUDIO[1], ['Флейты','Flute'])],
+      formats:{[eliseByEar.id]:'recording','pop-4':'music-video','pop-10':'song'},extra:[eliseByEar]
     }
   };
 
@@ -168,14 +180,21 @@
     source:'media-credits.html',
     media:{type:'video',src:'assets/licensed/v03.mp4',endSeconds:11}
   };
+  const sovietStill = {
+    id:'protazanov-mars-title',type:'free-text',text:'Как называется этот советский немой фильм Якова Протазанова о полёте на Марс?',
+    correctAnswer:'Аэлита',acceptableAnswers:['Аэлита королева Марса','Aelita','Aelita Queen of Mars'],
+    explanation:'Это «Аэлита» (1924), экранизация романа Алексея Толстого. Марсианскую правительницу сыграла Юлия Солнцева.',
+    source:'media-credits.html',
+    media:{type:'image',src:'assets/licensed/cinema-still-01.jpg',alt:'Чёрно-белый кадр с женщиной в необычном головном уборе'}
+  };
   const filmActivities = {
     'screen-worlds': {title:'Рассмотри сцену',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-4':'appearance'},extra:[filmSequence]},
     'big-cinema': {title:'Узнай фильм и деталь кадра',practice:[moonFilm,filmPractice(1)],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
     'film-cinema': {title:'Узнай деталь сцены',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-9':'scenario'},extra:[filmSequence]},
     'film-makers': {title:'Что показывает камера',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-6':'character'},extra:[filmSequence,window.QUIZ_LICENSED_VIDEO[0]]},
     'soviet-cinema': {
-      title:'Узнай фильм по событиям',
-      practice:[freeText(soviet.find(q=>q.id==='soviet-3')),freeText(soviet.find(q=>q.id==='soviet-4'))],
+      title:'Узнай фильм по кадру и сюжету',
+      practice:[sovietStill,freeText(soviet.find(q=>q.id==='soviet-3'))],
       formats:{'final-soviet-1':'character','soviet-5':'relationship'},extra:[sovietSequence]
     }
   };
