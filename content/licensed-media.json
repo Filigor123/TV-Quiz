@@ -115,5 +115,70 @@
     "changes": "Extracted segment, transcoded, faded out, metadata stripped",
     "sha256": "89e2d2a514d55f4442f5af321f49745f7f935dfd0ebdbad41b54f9c1e2679dbc",
     "bytes": 193140
+  },
+  {
+    "file": "assets/licensed/rock-02.mp3",
+    "title": "Contagion",
+    "attribution": "Scott Buckley (www.scottbuckley.com.au)",
+    "downloadUrl": "https://www.scottbuckley.com.au/wp-content/audio/sb_contagion.mp3",
+    "termsUrl": "https://www.scottbuckley.com.au/library/contagion/",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 12,
+    "changes": "Extracted introduction, added a fade-out, transcoded, stripped metadata",
+    "sha256": "fd70dbf89ac29685630d0c7e3b756aa3f2942b819e0bdf5d7fd3b9fca7fdc42a",
+    "bytes": 193140
+  },
+  {
+    "file": "assets/licensed/v04.mp4",
+    "title": "Back to the Nature (live with Mortaz, Tehran)",
+    "attribution": "Mostafa Meraji (Mostafameraji)",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/52/Mortaz_back_too_the_nature_track_part1.ogv",
+    "termsUrl": "https://commons.wikimedia.org/wiki/File:Mortaz_back_too_the_nature_track_part1.ogv",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 9,
+    "changes": "Extracted video only, removed the audio track, resized, transcoded and stripped metadata; the edited clip is distributed under the same license",
+    "sha256": "1d6139b6b28185cfb1cd7d92a1371691158571a305be76f7c53a53f1a1f1ce6a",
+    "bytes": 1976670
+  },
+  {
+    "file": "assets/licensed/v05.mp4",
+    "title": "2016 Elton John's Oscar Party – Elton John and David Furnish",
+    "attribution": "Fashion Passport TV",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/2016_ELTON_JOHN%27S_OSCAR_PARTY.webm",
+    "termsUrl": "https://commons.wikimedia.org/wiki/File:2016_ELTON_JOHN%27S_OSCAR_PARTY.webm",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceStartSeconds": 18,
+    "sourceEndSeconds": 24,
+    "changes": "Extracted video only, removed the audio track, resized, transcoded and stripped metadata",
+    "sha256": "656f4e2d0a9661797e22de509785e0071967447edbdf1a5954bb18a503a21ad3",
+    "bytes": 956975
+  },
+  {
+    "file": "assets/licensed/v06.mp4",
+    "title": "2016 Elton John's Oscar Party – Mariah Carey",
+    "attribution": "Fashion Passport TV",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/2016_ELTON_JOHN%27S_OSCAR_PARTY.webm",
+    "termsUrl": "https://commons.wikimedia.org/wiki/File:2016_ELTON_JOHN%27S_OSCAR_PARTY.webm",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceStartSeconds": 38,
+    "sourceEndSeconds": 44,
+    "changes": "Extracted video only, removed the audio track, resized, transcoded and stripped metadata",
+    "sha256": "db8dbd4427c8008ebc0ef35a53ae90dd80cd49327f5bea72c2291480147a2572",
+    "bytes": 1034868
+  },
+  {
+    "file": "assets/licensed/rock-03.mp3",
+    "title": "House Of The Rising Sun",
+    "attribution": "Traditional; performed by HoliznaCC0",
+    "downloadUrl": "https://nullrights.com/download/bdloanf2v2",
+    "termsUrl": "https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/house-of-the-rising-sun/",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 14,
+    "changes": "Extracted introduction, applied fade-out, transcoded, stripped metadata",
+    "sha256": "b89784612c4e7949dea7616fc0d8e2f45f28efc71be3edad25645d47199e9080",
+    "bytes": 225068
   }
 ]

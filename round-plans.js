@@ -93,7 +93,42 @@
     audition('rock-count', 'Сколько ударов в каждой группе: один низкий акцент и следующие за ним высокие удары?', '3', ['Три','Три удара'], 'После низкого акцента звучат два высоких удара, всего три.'),
     audition('rock-backbeat', 'Низкий и высокий удар чередуются. Напиши номер первой высокой доли при счёте «раз, два, три, четыре».', '2', ['Два','Вторая','Вторая доля'], 'Первый высокий удар приходится на вторую долю, следующий — на четвёртую.')
   ];
-  const rockOctave = audition('rock-octave', 'Послушай чередование низкой и высокой нот. Частота высокой вдвое выше. Как называется этот интервал?', 'Октава', ['Октаву','Octave'], 'У нот на расстоянии октавы отношение частот равно 2:1.', 4.2);
+  const rockGuitar = {
+    id:'rock-contagion-guitar', type:'free-text', format:'listening',
+    text:'Послушай вступление. Поверх фоновых звуков появляется мелодия с тянущимися и скользящими нотами. Какой струнный инструмент её играет?',
+    correctAnswer:'Электрогитара', acceptableAnswers:['Электрическая гитара','Гитара','Electric guitar','Guitar'],
+    explanation:'Мелодию во вступлении Contagion Скотта Бакли играет электрогитара.',
+    source:'media-credits.html', media:{type:'audio',src:'assets/licensed/rock-02.mp3',endSeconds:12}
+  };
+  const rockSongIntro = {
+    id:'rock-rising-sun-intro', type:'free-text', format:'song-intro',
+    text:'Узнай песню по вступлению. Подсказка: в 1960-х эту народную песню сделали рок-хитом The Animals.',
+    correctAnswer:'House of the Rising Sun',
+    acceptableAnswers:['The House of the Rising Sun','House of Rising Sun','Дом восходящего солнца','Дом восходящего солнышка','Дом восходящего солнца The Animals'],
+    explanation:'Это House of the Rising Sun в исполнении Holizna. The Animals записали свою версию этой народной песни в 1964 году.',
+    source:'media-credits.html', media:{type:'audio',src:'assets/licensed/rock-03.mp3',endSeconds:14}
+  };
+  const rockPerformance = {
+    id:'rock-live-violin', type:'free-text', format:'concert',
+    text:'В кадре рок-группа Mortaz. Какой смычковый инструмент держит музыкант справа, у плеча?',
+    correctAnswer:'Скрипка', acceptableAnswers:['Скрипку','Violin','Fiddle'],
+    explanation:'Справа музыкант держит скрипку. Это концертная съёмка исполнения Back to the Nature группой Mortaz.',
+    source:'media-credits.html', media:{type:'video',src:'assets/licensed/v04.mp4',endSeconds:9}
+  };
+  const eltonByVideo = {
+    id:'music-elton-video', type:'free-text', format:'performer',
+    text:'Посмотри видео. Как зовут британского музыканта в тёмных очках слева?',
+    correctAnswer:'Элтон Джон', acceptableAnswers:['Elton John','Елтон Джон','Элтон','Сэр Элтон Джон'],
+    explanation:'Слева — Элтон Джон на благотворительном вечере перед церемонией «Оскар» в 2016 году. Справа — Дэвид Ферниш.',
+    source:'media-credits.html', media:{type:'video',src:'assets/licensed/v05.mp4',endSeconds:6}
+  };
+  const mariahByVideo = {
+    id:'music-mariah-video', type:'free-text', format:'performer',
+    text:'Назови певицу в кадре. Подсказка: она записала свой рождественский хит для альбома Merry Christmas.',
+    correctAnswer:'Мэрайя Кэри', acceptableAnswers:['Mariah Carey','Мэрайа Кэри','Мэрайя Кери','Марайя Кэри','Мерайя Кэри'],
+    explanation:'Это Мэрайя Кэри. Её песня All I Want for Christmas Is You вошла в альбом Merry Christmas.',
+    source:'media-credits.html', media:{type:'video',src:'assets/licensed/v06.mp4',endSeconds:6}
+  };
   const rockTitle = {
     id:'rock-title', type:'free-text', format:'song', text:'Группа Nirvana, альбом Nevermind. Как называется первый сингл с этой пластинки?',
     correctAnswer:'Smells Like Teen Spirit', acceptableAnswers:['Смеллс лайк тин спирит'],
@@ -102,9 +137,9 @@
   };
   const rockGroup = {...freeText(music[0], ['Оазис']), id:'rock-group-writing', format:'artist'};
   const variedRockFinal = {
-    ...finales['rock-legends'], title:'На слух, по песне и по подсказкам', type:'free-text',
-    requiredFormats:['listening','song','artist'],
-    questions:[rockOctave, rockTitle, rockGroup, ...finales['rock-legends'].questions
+    ...finales['rock-legends'], title:'На слух, по песне и по концертному кадру', type:'free-text',
+    requiredFormats:['song-intro','artist','performer','listening','concert'],
+    questions:[rockSongIntro, rockGroup, eltonByVideo, rockGuitar, rockPerformance, rockTitle, ...finales['rock-legends'].questions
       .filter(q=>q.id!==music[0].id&&q.id!=='rock-4')
       .map(q=>freeText(q, ({
         'final-rock-2':['Куин','Квин'], 'rock-3':['Beatles','Битлз','Битлс','Битлз группа','The Битлз'],
@@ -140,7 +175,7 @@
     'pop-hits': {
       title:'Узнай мелодию и тембр',
       practice:[eliseByEar,freeText(window.QUIZ_LICENSED_AUDIO[0], ['Укулеле сопрано','Гавайская гитара','Ukulele'])],
-      formats:{[balletByEar.id]:'recording','pop-4':'music-video','pop-7':'album'},extra:[balletByEar]
+      formats:{[balletByEar.id]:'recording',[mariahByVideo.id]:'performer','pop-7':'album'},extra:[balletByEar,mariahByVideo]
     },
     'music-groups': {
       title:'Собери состав',
@@ -153,7 +188,7 @@
     'music-hits': {
       title:'Распознай балет и тембр',
       practice:[balletByEar,freeText(window.QUIZ_LICENSED_AUDIO[1], ['Флейты','Flute'])],
-      formats:{[eliseByEar.id]:'recording','pop-4':'music-video','pop-10':'song'},extra:[eliseByEar]
+      formats:{[eliseByEar.id]:'recording',[eltonByVideo.id]:'performer','pop-10':'song'},extra:[eliseByEar,eltonByVideo]
     }
   };
 
@@ -292,12 +327,12 @@
     }];
   }
 
-  const slangMissing = written('slang-missing-cringe','Восстанови пропущенные буквы: «кр_н_». Так называют чувство неловкости за происходящее.',
-    'Кринж',['Cringe'],'«Кринж» означает неловкость или стыд за ситуацию.');
+  const slangMissing = written('slang-missing-cringe','Восстанови пропущенные буквы: «кр_н_». В чате так называют неловкость, которую испытывают за чужой поступок.',
+    'Кринж',['Cringe'],'«Кринж» в этой реплике означает неловкость или стыд за ситуацию.');
   const shortened = written('slang-missing-aggro','Восстанови слово по подсказке: «аг_и_ься». В чате так говорят, когда кто-то резко злится в ответ.',
     'Агриться',[],'«Агриться» — реагировать раздражённо, злиться.');
   const abbreviation = written('abbr-format-svg','Что означает буква V в SVG, формате масштабируемых рисунков?',
-    'Vector',['Вектор','Векторная','Векторный'],'SVG расшифровывается как Scalable Vector Graphics.');
+    'Vector',['Вектор','Векторная','Векторные','Векторный'],'SVG расшифровывается как Scalable Vector Graphics, масштабируемая векторная графика.');
   const correction={...choice('abbr-correction-usb','Какое слово нужно поставить вместо Service в ошибочной фразе Universal Serial Service?',
     ['Bus','Bridge','Buffer','Base'],'В USB буква B обозначает Bus.','https://www.usb.org/'),type:'choice'};
   const missingLetters = written('scramble-missing-harmonica','Восстанови слово «г_рмо_ика». Так называют, например, небольшой губной музыкальный инструмент.',

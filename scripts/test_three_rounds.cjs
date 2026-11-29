@@ -53,7 +53,12 @@ fs.mkdirSync(artifacts,{recursive:true});
     if(firstRules!==deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n'))throw Error(q.id+' changed rules on replay');
    }
    const card=document.querySelector('[data-qi="'+quizzes.indexOf(q)+'"][data-level-key="'+level.color+'"]');
-   return {id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,types:rounds.map(r=>r.type),formats,cover:card.querySelector('img').getAttribute('src'),scene:playable?quizScenePath(q,level.legacy):null,playable};
+   return {
+    id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,
+    types:rounds.map(r=>r.type),challenge:playable?rounds[1].title:null,
+    formats:playable?(rounds[2].requiredFormats||formats):[],
+    cover:card.querySelector('img').getAttribute('src'),scene:playable?quizScenePath(q,level.legacy):null,playable
+   };
   })));
   fs.writeFileSync(path.join(artifacts,'coverage.json'),JSON.stringify(coverage,null,2));
   assert.equal(new Set(coverage.map(card=>card.id)).size,coverage.length);
