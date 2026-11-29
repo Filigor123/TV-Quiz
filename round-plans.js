@@ -72,9 +72,6 @@
     'Какая группа выпустила «Smells Like Teen Spirit»?',
   ];
   for (const id of ['pop-hits','music-hits']) finales[id].excludeTexts = ['Какой певец известен альбомом Purple Rain?'];
-  for (const id of ['screen-worlds','big-cinema','film-cinema','film-makers']) finales[id].excludeTexts = [
-    'Как зовут мальчика, который путешествует во времени в трилогии «Назад в будущее»?',
-  ];
 
   const freeText = (question, acceptableAnswers = []) => {
     const {answers, correct, ...prompt} = question;
