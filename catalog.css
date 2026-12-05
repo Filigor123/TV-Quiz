@@ -43,6 +43,35 @@ body.catalog-mode #setup {
   border-color: #91e7bc;
   background: #91e7bc;
 }
+.catalog-guide {
+  position: absolute;
+  top: 2.45vh;
+  left: 50%;
+  z-index: 1;
+  display: none;
+  gap: clamp(18px, 2.2vw, 74px);
+  margin: 0;
+  color: #dce5f6;
+  font-size: clamp(14px, 1.05vw, 34px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.catalog-guide kbd {
+  display: inline-block;
+  min-width: 1.45em;
+  padding: .14em .27em;
+  border: 1px solid #8397b799;
+  border-radius: .26em;
+  background: #0b182dd9;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+body.catalog-mode .catalog-guide { display: flex; }
+html[data-tv-input="dpad"] body.catalog-mode,
+html[data-tv-input="dpad"] #catalogHome button { cursor: none; }
 #catalogHome .quiz-grid { gap: 1.25vh; }
 #catalogHome .shelf { margin: 0; }
 #catalogHome .shelf-heading { margin: 0 0 .65vh; min-height: 3.8vh; }
@@ -81,10 +110,10 @@ body.catalog-mode #setup {
 #catalogHome .catalog-card::before { display: none; }
 #catalogHome .catalog-card:hover { border-color: #ffffffb3; transform: none; box-shadow: 0 0 0 2px #ffffff70; }
 #catalogHome .catalog-card:focus {
-  outline: clamp(3px,.24vw,9px) solid #8cf5c4;
+  outline: clamp(4px,.29vw,10px) solid #a4ffda;
   outline-offset: 0;
   border-color: transparent;
-  box-shadow: 0 0 22px #70e9bd35;
+  box-shadow: 0 0 26px #70e9bd65;
   transform: none;
 }
 #catalogHome .catalog-card:focus::after {
@@ -104,7 +133,7 @@ body.catalog-mode #setup {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #02050deb, #03060a52 30%, transparent 65%);
+  background: linear-gradient(0deg, #02050df5, #03060a88 32%, transparent 68%);
 }
 #catalogHome .card-copy {
   width: 100%; max-width: 100%; padding: 0; margin: 0;
@@ -151,6 +180,7 @@ body.catalog-mode #setup {
 #catalogHome .catalog-card:focus .quiz-meta, #catalogHome .catalog-card:hover .quiz-meta { opacity: 1; }
 #catalogHome .unavailable-card { opacity: .79; filter: saturate(.8); }
 #catalogHome .unavailable-card .level-chip { background:#a4abbc; color:#172031; }
+@media(max-width:1000px) { body.catalog-mode .catalog-guide { display: none; } }
 @media(max-width:700px) {
   body.catalog-mode { padding: 20px 16px 35px; }
   body.catalog-mode > h1 { font-size: 32px; margin-bottom: 18px; }

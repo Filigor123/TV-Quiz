@@ -178,7 +178,9 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 </head>
 <body class="catalog-mode">
 <div class="catalog-backdrop" aria-hidden="true"></div>
-<h1>TV QUIZ</h1><div id="status" aria-live="polite"></div>
+<h1>TV QUIZ</h1>
+<p class="catalog-guide"><span><kbd>←</kbd> <kbd>→</kbd> Квизы</span><span><kbd>↑</kbd> <kbd>↓</kbd> Темы</span><span><kbd>OK</kbd> Открыть</span></p>
+<div id="status" aria-live="polite"></div>
 <section class="screen panel" id="setup">
 <div id="catalogHome" class="catalog-step active">
 <button type="button" id="staticLightToggle" aria-pressed="false">Статичный фон</button>
@@ -389,7 +391,7 @@ function restoreCatalogReturn(){
   window.scrollTo(0,y);
   const cards=[...document.querySelectorAll('.catalog-card:not(:disabled)')];
   const card=cards.find(item=>item.dataset.cardId===catalogReturnId)||cards[0];
-  if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'})}
+  if(card){if(window.TVNavigation)window.TVNavigation.focus(card);else card.focus()}
  });
 }
 function rememberCompletedQuiz(){const key=[selectedCategory,selectedTopic,selectedDifficulty].join('|');try{const done=readCatalogList('tvquiz.completed');if(!done.includes(key))done.push(key);localStorage.setItem('tvquiz.completed',JSON.stringify(done))}catch(e){}}
@@ -516,6 +518,7 @@ function openRoom(){
  document.body.classList.remove('catalog-mode');
  history.pushState({tvQuiz:true,step:'lobby'},'');
  $('setup').style.display='none';$('lobby').style.display='block';phase='lobby';$('status').textContent='Создаём игровую комнату…';
+ window.TVNavigation?.focus($('backLobby'));
  void QuizAudio.unlock();
  if(!window.QuizTransport){$('status').textContent='Не загрузилась библиотека связи. Обнови страницу.';return}
  peer=QuizTransport.host();
@@ -602,7 +605,9 @@ function renderLivePlayers(){
 }
 async function start(){
  if(phase!=='lobby'||!roster().length||!roster().every(p=>p.ready))return;phase='game';
- await QuizAudio.unlock();lastPresentedRound=null;roundBreakActive=false;QuizAudio.playStart();if(QuizAudio.getSettings().music)void QuizAudio.startMusic();
+ const unlocked=QuizAudio.unlock();
+ if(QuizAudio.getSettings().music)void QuizAudio.startMusic();
+ await unlocked;lastPresentedRound=null;roundBreakActive=false;QuizAudio.playStart();
  $('lobby').style.display='none';$('game').style.display='block';$('status').textContent='';phase='game';roster().forEach(p=>{p.score=0;p.correctCount=0;p.answer=null;p.wagerUsed=false;p.currentWager=false});round=0;
  ask();
 }
@@ -637,7 +642,7 @@ function showRoundBreak(){
  $('roundProgress').textContent=(config.roundCounts?'Вопросов по раундам: '+config.roundCounts.join(' / ')+'. ':'')+(q.roundIndex>0?'Раунд '+q.roundIndex+' завершён. Промежуточный счёт:':'');
  $('roundScores').innerHTML=q.roundIndex>0?roster().slice().sort((a,b)=>b.score-a.score).map(p=>'<div class="player">'+safe(p.name)+' — '+p.score+' очков<small>За раунд: '+(p.score-(roundStartScores.get(p.id)||0))+'</small></div>').join(''):'';
  $('beginRound').textContent='Начать раунд '+(q.roundIndex+1);
- broadcast(roundBreakMessage());requestAnimationFrame(()=>window.TVNavigation?.focus($('beginRound')));
+ broadcast(roundBreakMessage());window.TVNavigation?.focus($('beginRound'));
 }
 $('beginRound').addEventListener('click',()=>{
  if(!roundBreakActive||phase!=='game')return;
@@ -647,6 +652,7 @@ $('beginRound').addEventListener('click',()=>{
 $('playAgain').addEventListener('click',()=>{
  if(phase!=='results')return;
  $('results').style.display='none';$('lobby').style.display='block';phase='lobby';
+ window.TVNavigation?.focus($('backLobby'));
  roster().forEach(p=>{p.ready=false;p.score=0;p.correctCount=0;p.answer=null;p.wagerUsed=false;p.currentWager=false;p.awarded=0;p.isCorrect=false});
  if(selectedQuiz)makeDeck();
  broadcast({type:'new-game',players:publicRoster()});broadcastWagerStatuses();updateLobby();
@@ -662,7 +668,7 @@ function hideMediaActions(){
  $('continueQuestionBtn').hidden=true;
  $('skipQuestionMediaBtn').hidden=true;
 }
-function openAnswerWindow(q){if(phase!=='game'||roundBreakActive||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);answerWindowOpen=true;QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('timer').textContent=seconds+' сек.';broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds--;$('timer').textContent=seconds+' сек.';if(seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000)}
+function openAnswerWindow(q){if(phase!=='game'||roundBreakActive||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);answerWindowOpen=true;QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('questionStage').dataset.phase='answering';$('timer').textContent=seconds+' сек.';broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds--;$('timer').textContent=seconds+' сек.';if(seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000)}
 function offerMediaRecovery(q,media,token,message){
  if(token!==currentQuestionToken||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;
  clearTimeout(q.mediaLoadTimeout);
@@ -739,6 +745,7 @@ function ask(){
   : 'Вопрос '+(round+1)+' / '+deck.length;
  $('questionStage').dataset.kind=q.media?.type||q.type;
  $('questionStage').dataset.frame=String(round%2);
+ $('questionStage').dataset.phase='preparing';
  const scene=$('themeScene'),scenePath=quizScenePath(selectedQuiz,selectedDifficulty);
  if(scenePath&&scene.getAttribute('src')!==scenePath)scene.src=scenePath;
  if(!scenePath)scene.removeAttribute('src');
@@ -758,6 +765,7 @@ function reveal(){
  $('answerHint').hidden=true;
 
  $('answers').dataset.revealed='1';clearInterval(timer);clearTimeout(revealTimeout);const q=deck[round];clearTimeout(q.mediaLoadTimeout);QuizAudio.playReveal();
+ $('questionStage').dataset.phase=q.mediaLoadFailed?'preparing':'revealed';
  let revealData;
  if(q.mediaLoadFailed){
   $('timer').textContent='Медиа не загрузилось. Вопрос пропущен без очков.';
@@ -793,6 +801,7 @@ function finish(){
  rememberCompletedQuiz();
  phase='results';answerWindowOpen=false;roundBreakActive=false;currentQuestionToken++;clearInterval(timer);clearTimeout(revealTimeout);$('game').style.display='none';$('results').style.display='block';
  $('resultsQuiz').textContent=config.category;
+ window.TVNavigation?.focus($('playAgain'));
  const sorted=roster().sort((a,b)=>b.score-a.score);$('finalScores').innerHTML=sorted.map((p,i)=>'<div class="player">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'🎮')+' '+safe(p.name)+'<small>'+p.score+' очк. · '+p.correctCount+' верно</small></div>').join('');
  broadcast({type:'game-over',players:QuizGameModel.toPublicRoster(sorted)});
 }

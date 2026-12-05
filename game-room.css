@@ -40,13 +40,29 @@ body:not(.catalog-mode)::before {
 }
 .game-room #roundInfo { text-align: left; font-size: clamp(15px, 1.12vw, 42px); color: var(--room-muted); }
 .game-room #timer {
-  margin-bottom: .55em;
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: .6em;
+  padding: .32em .64em;
+  border: 1px solid #f6cc8470;
+  border-radius: .48em;
+  background: #d09b3124;
   color: #ffe09c;
   font-size: clamp(20px, 2.1vw, 41px);
   line-height: 1.15;
   text-align: left;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+.question-stage[data-phase="preparing"] #timer {
+  color: #deebff;
+  border-color: #9ab8e575;
+  background: #6f9cde29;
+}
+.question-stage[data-phase="revealed"] #timer {
+  color: #b7ffe3;
+  border-color: #6acdaa80;
+  background: #308c6750;
 }
 .game-prompt {
   display: grid;
@@ -114,7 +130,7 @@ body:not(.catalog-mode)::before {
   text-align: left;
   overflow-wrap: anywhere;
 }
-.game-room .answer.correct { background: #23644f; }
+.game-room .answer.correct { background: #23644f; box-shadow: inset 0 0 0 2px #8cf2c5; }
 .game-room .answer.wrong { opacity: .55; }
 .game-room .answer:only-child { grid-column: 1 / -1; }
 .game-room #explanation {

@@ -26,17 +26,17 @@
     "bytes": 193140
   },
   {
-    "file": "assets/licensed/background.mp3",
-    "title": "Carefree",
-    "attribution": "Kevin MacLeod (incompetech.com)",
-    "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
-    "termsUrl": "https://incompetech.com/music/royalty-free/licenses/",
+    "file": "assets/licensed/background-ambient.mp3",
+    "title": "At The End Of All Things",
+    "attribution": "Scott Buckley (www.scottbuckley.com.au)",
+    "downloadUrl": "https://www.scottbuckley.com.au/library/wp-content/uploads/2024/06/AtTheEndOfAllThings.mp3",
+    "termsUrl": "https://www.scottbuckley.com.au/library/at-the-end-of-all-things/",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "sourceStartSeconds": 30,
-    "sourceEndSeconds": 62,
-    "changes": "Extracted segment, transcoded, metadata stripped; audio-only clips have fades",
-    "sha256": "2360eb69b6843a3f26e68064d2ca4c426d6d58930db7018a6918f8af4573af8d",
-    "bytes": 512878
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 316.9,
+    "changes": "Six-second end-to-start crossfade, gentle compression, attenuated, transcoded and stripped metadata",
+    "sha256": "76b09e04eed3cd11f3cef15534dd84a6410309a09f51baf0dffaba959d03c10d",
+    "bytes": 4353506
   },
   {
     "file": "assets/licensed/v01.mp4",
