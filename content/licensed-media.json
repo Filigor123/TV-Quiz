@@ -180,5 +180,18 @@
     "changes": "Extracted introduction, applied fade-out, transcoded, stripped metadata",
     "sha256": "b89784612c4e7949dea7616fc0d8e2f45f28efc71be3edad25645d47199e9080",
     "bytes": 225068
+  },
+  {
+    "file": "assets/licensed/a05.mp3",
+    "title": "Apollo 11 — One Small Step",
+    "attribution": "NASA; Neil Armstrong, Apollo 11 air-to-ground recording",
+    "downloadUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/a11step.aiff",
+    "termsUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourceStartSeconds": 0,
+    "sourceEndSeconds": 7.15,
+    "changes": "The NASA archive excerpt was transcoded to mono MP3",
+    "sha256": "7dd8c8374049f78e351ea5d7771f4961f6070e4eb7a2c73c37062c76fcf06a88",
+    "bytes": 72524
   }
 ]

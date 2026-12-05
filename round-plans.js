@@ -77,6 +77,9 @@
     const {answers, correct, ...prompt} = question;
     return {...prompt, type:'free-text', correctAnswer:answers[correct], acceptableAnswers};
   };
+  const written = (id, text, correctAnswer, acceptableAnswers, explanation, media) =>
+    ({id,type:'free-text',text,correctAnswer,acceptableAnswers,explanation,media});
+  const photo = (file, alt) => ({type:'image',src:'assets/licensed/'+file+'.webp',alt});
   const audition = (id, text, correctAnswer, acceptableAnswers, explanation, endSeconds = 4.8) => ({
     id, type:'free-text', format:'listening', text, correctAnswer, acceptableAnswers, explanation,
     media:{type:'audio', src:'assets/quiz-media/'+id+'.wav', endSeconds}
@@ -219,39 +222,76 @@
     source:'media-credits.html',
     media:{type:'image',src:'assets/licensed/cinema-still-01.jpg',alt:'Чёрно-белый кадр с женщиной в необычном головном уборе'}
   };
+  const vertovFrame = photo('cinema-still-02','Чёрно-белый кадр с большим аппаратом и фигурой человека');
+  const vertovFilm = written('vertov-film-title','Как называется документальный фильм Дзиги Вертова, который открывается этим трюком?',
+    'Человек с киноаппаратом',['Человек с кино аппаратом','Man with a Movie Camera'],
+    'В начале фильма «Человек с киноаппаратом» (1929) оператор с маленькой камерой появляется на огромном киноаппарате.',vertovFrame);
+  const vertovTechnique = written('vertov-frame-technique','Оператор кажется крошечным рядом с аппаратом. Как называется приём, при котором два изображения совмещают в одном кадре?',
+    'Наложение изображений',['Наложение','Совмещение','Совмещение изображений','Двойная экспозиция','Мультиэкспозиция','Суперимпозиция','Комбинированная съёмка'],
+    'Изображение маленького оператора наложено на изображение крупного аппарата.',vertovFrame);
+  const animationClue = written('animation-secret-identity','На острове злодей испытывает боевых роботов. Он собирается публично победить собственного робота и прославиться. Под каким именем он известен в «Суперсемейке»?',
+    'Синдром',['Syndrome'],'Антагонист «Суперсемейки» Бадди Пайн выдаёт себя за героя по имени Синдром.');
+  const missingSound = written('film-sound-offscreen','Камера показывает пустой коридор. Слышны шаги персонажа из соседней комнаты, а сам он в кадр не попадает. Как называют такой звук?',
+    'Внекадровый звук',['Закадровый звук','Звук за кадром','Звук вне кадра','Внекадровый','Закадровый'],
+    'Персонаж находится внутри мира фильма, но источник звука расположен вне кадра.');
   const filmActivities = {
-    'screen-worlds': {title:'Рассмотри сцену',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-4':'appearance'},extra:[filmSequence]},
-    'big-cinema': {title:'Узнай фильм и деталь кадра',practice:[moonFilm,filmPractice(1)],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
-    'film-cinema': {title:'Узнай деталь сцены',practice:[filmPractice(0)],formats:{'licensed-v02':'scene','film-9':'scenario'},extra:[filmSequence]},
-    'film-makers': {title:'Что показывает камера',practice:[filmPractice(1)],formats:{'licensed-v01':'scene','film-6':'character'},extra:[filmSequence,window.QUIZ_LICENSED_VIDEO[0]]},
+    'screen-worlds': {title:'Узнай героя по сцене',practice:[filmPractice(0),animationClue],formats:{'licensed-v02':'scene','film-4':'appearance'},extra:[filmSequence]},
+    'big-cinema': {title:'Узнай фильм и деталь кадра',practice:[moonFilm,filmPractice(1),missingSound],formats:{'licensed-v01':'scene','film-7':'scenario'},extra:[filmSequence]},
+    'film-cinema': {title:'Узнай деталь сцены',practice:[filmPractice(0),moonFilm],formats:{'licensed-v02':'scene','film-9':'scenario'},extra:[filmSequence]},
+    'film-makers': {title:'Разбери приём съёмки',practice:[vertovTechnique,missingSound,filmPractice(1)],formats:{'licensed-v01':'scene','film-6':'character'},extra:[filmSequence,window.QUIZ_LICENSED_VIDEO[0]]},
     'soviet-cinema': {
       title:'Узнай фильм по кадру и сюжету',
-      practice:[sovietStill,freeText(soviet.find(q=>q.id==='soviet-3'))],
+      practice:[sovietStill,vertovFilm,freeText(soviet.find(q=>q.id==='soviet-3'))],
       formats:{'final-soviet-1':'character','soviet-5':'relationship'},extra:[sovietSequence]
     }
   };
-  const written = (id, text, correctAnswer, acceptableAnswers, explanation, media) =>
-    ({id,type:'free-text',text,correctAnswer,acceptableAnswers,explanation,media});
   const estimate = (question, format) => ({...question,type:'closest',format});
+  const f40 = written('auto-model-photo','Назови модель Ferrari по фотографии. Подсказка: это купе выпустили к сорокалетию марки.',
+    'Ferrari F40',['F40','Феррари Ф40','Ф40'],'На снимке Ferrari F40, представленная в 1987 году.',
+    photo('car-01','Красное спортивное купе с клиновидным кузовом'));
+  const autoTread = written('auto-wet-road','Вода остаётся между шиной и дорогой, и сцепление резко пропадает. Как называют это явление?',
+    'Аквапланирование',['Гидропланирование','Аквапланирование шин'],'При аквапланировании водяная плёнка отделяет шину от дороги.');
   const autoPart = written('engine-part-diagram','Как называется выделенная деталь двигателя?', 'Поршень',
     ['Поршень двигателя','Поршень ДВС'],'Стрелка указывает на поршень: он движется в цилиндре и через шатун передаёт усилие коленвалу.',
     {type:'image',src:'assets/quiz-media/auto-i02.svg',alt:'Схема двигателя со стрелкой'});
   const autoPhoto = written('engine-part-photo','На какую деталь двигателя указывает стрелка на фотографии?', 'Шатун',
     ['Шатун двигателя','Шатун поршня'],'Шатун соединяет поршень с коленчатым валом.',
     {type:'image',src:'assets/licensed/auto-part-01.webp',alt:'Фотография двух деталей двигателя со стрелкой'});
+  const autoStarter = written('engine-belt-charge','После обрыва приводного ремня зажглась лампа зарядки. Какой узел обычно перестал вращаться и заряжать аккумулятор?',
+    'Генератор',['Автомобильный генератор','Генератор переменного тока'],'Ремень приводит генератор во вращение. Без него электрическая система расходует запас аккумулятора.');
   const autoDiagnosis = {...written('engine-start-diagnosis',
     'Стартер вращает двигатель, но в бензиновом моторе измеритель подтверждает отсутствие искры на всех свечах. Какую систему следует проверить первой?',
     'Зажигание',['Система зажигания','Систему зажигания'],'Проверки системы зажигания помогут найти общую причину отсутствия искры.'),format:'diagnosis'};
   const autoCapacity = estimate(number('engine-displacement','В двигателе четыре цилиндра. Рабочий объём каждого — 400 см³. Сколько кубических сантиметров составляет общий рабочий объём?',
     1600,'Четыре цилиндра по 400 см³ дают 1600 см³.'),'estimate');
+  const carRange = estimate(number('car-electric-range','Электромобиль расходует 16 кВт·ч на 100 км. Доступно 48 кВт·ч. На сколько километров хватит заряда при таком расходе?',
+    300,'На 48 кВт·ч можно проехать три отрезка по 100 км.'),'estimate');
+  const carSpeed = {...written('car-wheel-speed','На машину поставили шины большего диаметра. Спидометр по-прежнему переводит обороты колёс в скорость по старому диаметру. При одинаковом показании реальная скорость стала выше или ниже?',
+    'Выше',['Стала выше','Повысилась','Больше','Выше прежней'],'Большее колесо проходит больший путь за один оборот.'),format:'diagnosis'};
   const flag = (index, aliases=[]) => freeText(window.QUIZ_BANK_SUPPLEMENTS['geo-globe'].filter(q=>q.media)[index],aliases);
   const route = {...written('map-route-compass',
     'Старт лицом на север. Поверни направо, пройди прямо и поверни ещё раз направо. Какая сторона света теперь перед тобой?',
     'Юг',['На юг','К югу'],'Два правых поворота по 90° разворачивают тебя на юг.'),format:'route'};
   const atlas = {...choice('map-route-scale','На бумажной карте 1 см соответствует 5 км. Как обозначить масштаб?',
     ['1:500 000','1:50 000','1:5 000','1:5 000 000'],'В 5 км 500 000 сантиметров.',''),type:'choice',format:'scale'};
+  const agraPhoto = photo('location-01','Большое белое здание с куполом и четырьмя башнями');
+  const agraCity = written('geo-agra-city','На фотографии Тадж-Махал. В каком городе находится этот мавзолей?', 'Агра',
+    ['В Агре','Agra'],'Тадж-Махал стоит на берегу реки Ямуны в Агре.',agraPhoto);
+  const indiaPhoto = written('geo-india-landmark','Назови страну по знаменитому зданию на фотографии.', 'Индия',
+    ['Республика Индия','India'],'Это Тадж-Махал в индийском городе Агра.',agraPhoto);
+  const cityOffset = written('geo-time-east','Два города живут по UTC+2 и UTC+5. В первом городе 14:20. Какое время во втором? Введи часы и минуты.',
+    '17:20',['17 20','17.20','1720'],'Разница составляет три часа. Во втором городе 17:20.');
+  const travelDirection = {...written('travel-city-detour','По схеме станция к северу от музея, а гостиница к востоку от станции. В каком направлении гостиница от музея?',
+    'Северо-восток',['На северо-восток','Северо восток','На северо востоке','СВ'],'От музея до гостиницы нужно сместиться и к северу, и к востоку.'),format:'route'};
+  const terrainDirection = {...written('terrain-stream-slope','На схеме ручей пересекает горизонтали 300, 250 и 200 м. Отметка 300 м севернее, 200 м южнее. В какую сторону течёт ручей?',
+    'На юг',['Юг','К югу','С севера на юг'],'Ручей течёт от более высоких отметок к более низким, с севера на юг.'),format:'route'};
   const orbit = written('orbit-simulation','В учебной модели Луна перекрыла наблюдателю диск Солнца. Как называется это явление?',
     'Солнечное затмение',['Затмение Солнца'],'Наблюдатель оказывается в лунной тени.');
+  const jupiterPhoto = written('space-voyager-photo','Посмотри на полосы облаков и овальный вихрь. Какую планету сфотографировал «Вояджер»?',
+    'Юпитер',['Jupiter','Планета Юпитер'],'Это Юпитер. Овал в нижней части диска — Большое красное пятно, огромный вихрь.',
+    photo('planet-01','Полосатая планета с овальным вихрем'));
+  const moonSignal = written('space-lunar-light','Сигнал от Земли до Луны идёт 1,3 секунды. Сколько секунд занимает путь сигнала туда и обратно? Введи число.',
+    '2,6',['2.6','2,6 секунды'],'Сигнал проходит два одинаковых отрезка пути: 1,3 × 2 = 2,6 секунды.');
   const plasma = {...written('space-log-signal','Радиосигнал от аппарата не приходит, пока тот скрыт за Луной. Что на пути радиосигнала?',
     'Луна',['Лунный диск','Тело Луны'],'В модели прямой путь сигнала перекрыт телом Луны.'),format:'diagnosis'};
   const orbitOrder = {...choice('space-orbit-order','Каков порядок планет от Солнца?',
@@ -259,6 +299,11 @@
     'Первые четыре планеты — Меркурий, Венера, Земля, Марс.','https://science.nasa.gov/solar-system/planets/'),type:'choice',format:'sequence'};
   const experiment = written('physics-experiment','С равной высоты в вакууме одновременно отпустили молоток и перо. Как они достигнут пола?',
     'Одновременно',['Вместе','В одно и то же время','Упадут одновременно'],'В вакууме сопротивление воздуха отсутствует, поэтому ускорение одинаково.');
+  const experimentGlass = written('physics-glass-refraction','В прозрачном стакане соломинка кажется надломленной у поверхности воды. Как называется явление, которое это объясняет?',
+    'Преломление',['Преломление света','Рефракция'],'На границе воды и воздуха лучи меняют направление. Из-за этого видимая линия соломинки смещается.');
+  const experimentFloating = written('physics-ice-volume','Кусок чистого льда плавает в стакане с водой. Лёд растаял, плотность воды считаем постоянной. Уровень воды поднялся, опустился или остался прежним?',
+    'Остался прежним',['Не изменился','Не изменится','Остался таким же','Таким же','Прежним','Останется прежним','На том же уровне','Без изменений'],
+    'Плавающий лёд вытесняет столько воды по массе, сколько сам добавляет при таянии.');
   const experimentOrder = {...choice('physics-boil-order','В каком порядке вода меняет состояние при обычном нагревании, если начали со льда?',
     ['Лёд → вода → водяной пар','Водяной пар → вода → лёд','Вода → лёд → водяной пар','Лёд → водяной пар → вода'],
     'При атмосферном давлении лёд тает, затем жидкая вода может закипеть.',''),type:'choice',format:'sequence'};
@@ -266,6 +311,10 @@
     'Конденсация',['Конденсация пара','Конденсация воды'],'Водяной пар рядом с холодной поверхностью охлаждается и конденсируется.'),format:'diagnosis'};
   const pattern = written('logic-pattern-step','Последовательность строится чередованием «+3, ×2»: 2 → 5 → 10 → 13 → 26 → ?. Запиши следующее число.',
     '29',['Двадцать девять'],'После умножения снова прибавляем 3: 26 + 3 = 29.');
+  const mirrorSteps = written('logic-pattern-shift','Символы идут по кругу: круг, квадрат, треугольник, круг. Какой символ стоит на 11-м месте?',
+    'Квадрат',['Квадратик','Square'],'Символы повторяются тройками. После девяти символов начинаются круг и квадрат.');
+  const numberedSeats = written('logic-seats-pairs','На каждой из четырёх сторон стола посчитали по четыре стула. Каждый угловой стул посчитали у двух соседних сторон. Сколько разных стульев вокруг стола?',
+    '12',['Двенадцать','12 стульев'],'Сумма по сторонам равна 16. Четыре угловых стула посчитаны дважды, поэтому остаётся 12.');
   const orderLogic = {...written('logic-order-line','Аня стоит впереди Бориса, Борис впереди Вики, а Глеб сзади Вики. Кто второй в очереди?',
     'Борис',['Боря'],'Единственный порядок с этими условиями: Аня, Борис, Вика, Глеб.'),format:'sequence'};
   const logicTrial = {...choice('logic-trial-deductions','Известно только, что всё синее лежит в коробке, а ручка лежит в коробке. Какой вывод верен?',
@@ -273,37 +322,36 @@
     'Условие ничего не говорит о цвете остальных предметов в коробке.',''),type:'choice',format:'deduction'};
   const autoActivity = {title:'Найди деталь по схеме',practice:[autoPart],formats:{'auto-3':'marking'},
     extra:[autoDiagnosis,autoCapacity]};
-  const geoActivity = (mapIndex,a,b) => {
+  const geoActivity = (mapIndex,a,b,title,application,direction) => {
     const country=flag(a);
     const map={...country,text:'Назови страну, выделенную цветом на карте.',
       explanation:'На карте выделена страна '+country.correctAnswer+'.',
       media:{type:'image',src:'assets/licensed/map-0'+mapIndex+'.webp',alt:'Карта с выделенной страной'}};
-    return {title:'Узнай страну по карте и флагу',practice:[map,flag(b,b===3?['Южная Африка','Южно-Африканская Республика']:[])],
-      formats:{'final-geo-1':'estimate'},extra:[route,atlas]};
+    return {title,practice:[map,flag(b,b===3?['Южная Африка','Южно-Африканская Республика']:[]),application],
+      formats:{'final-geo-1':'estimate'},extra:[direction,atlas]};
   };
-  const spaceActivity = {title:'Предскажи исход наблюдения',practice:[orbit],
+  const spaceActivity = {title:'Рассмотри снимок и предскажи результат',practice:[jupiterPhoto,orbit,moonSignal],
     formats:{'final-space-1':'estimate'},extra:[plasma,orbitOrder]};
-  const logicActivity = {title:'Продолжи закономерность',practice:[pattern],
+  const logicActivity = {title:'Продолжи закономерность',practice:[pattern,mirrorSteps,numberedSeats],
     formats:{'final-logic-1':'estimate'},extra:[orderLogic,logicTrial]};
   const activities = {
     ...musicActivities,...filmActivities,
-    'auto-cars':{...autoActivity,title:'Найди деталь по фотографии',practice:[autoPhoto]},
-    'auto-engine':{...autoActivity,title:'Опознай детали двигателя',practice:[autoPart,autoPhoto]},
-    'world-travel':geoActivity(1,0,1),'geo-globe':geoActivity(2,2,3),'geo-mountains':geoActivity(3,4,5),
+    'auto-cars':{...autoActivity,title:'Узнай модель по фото и разбери ситуацию',practice:[f40,autoTread],extra:[carSpeed,carRange]},
+    'auto-engine':{...autoActivity,title:'Опознай детали двигателя',practice:[autoPart,autoPhoto,autoStarter]},
+    'world-travel':geoActivity(1,0,1,'Узнай страну по карте, флагу и фото',indiaPhoto,travelDirection),
+    'geo-globe':geoActivity(2,2,3,'Узнай страну и определи местное время',cityOffset,route),
+    'geo-mountains':geoActivity(3,4,5,'Узнай страны и город по фото',agraCity,terrainDirection),
     'space-discoveries':spaceActivity,'science-space':spaceActivity,
-    'science-atom':{title:'Предскажи результат опыта',practice:[experiment],formats:{'final-physics-1':'estimate'},extra:[experimentOrder,experimentDiagnosis]},
+    'science-atom':{title:'Предскажи результат опыта',practice:[experiment,experimentGlass,experimentFloating],formats:{'final-physics-1':'estimate'},extra:[experimentOrder,experimentDiagnosis]},
     'visual-logic':logicActivity,'logic-numbers':logicActivity
   };
 
-  function activityRoundPlan(activity, warmup, challenge, challengeSize, finale) {
+  function activityRoundPlan(activity, warmup, finale) {
     const {title, practice, formats, extra = [], finale: customFinal} = activity;
     const reservedIds = new Set(practice.map(question=>question.id));
     return [
       {title:'Разминка',type:'choice',questions:warmup},
-      {title,type:'free-text',allowWager:true,questions:[
-        ...practice, ...challenge.slice(0,Math.max(0,challengeSize-practice.length))
-          .map(question=>({...question,type:'choice'}))
-      ]},
+      {title,type:'free-text',allowWager:true,questions:practice},
       {...(customFinal||{
         ...finale, title:'Разные задания', requiredFormats:[...new Set([
           ...Object.values(formats),...extra.map(question=>question.format||formats[question.id]).filter(Boolean)
@@ -340,12 +388,19 @@
     media:{type:'image',src:'assets/quiz-media/closest-count.webp',alt:'Цветные кружки на тёмном поле'}};
   const estimatePractice=number('closest-numeric-practice','Представь, что 17 одинаковых коробок стоят в одном ряду без зазоров. Каждая шириной 24 см. Сколько сантиметров занимает ряд?',
     408,'17 × 24 см = 408 см.');
+  const nasaVoice = written('sound-nasa-first-step','Послушай запись радиосвязи. Кто произнёс эту фразу, впервые ступив на Луну?',
+    'Нил Армстронг',['Армстронг','Neil Armstrong','Armstrong'],'Голос Нила Армстронга записан во время высадки экипажа «Аполлона-11».',
+    {type:'audio',src:'assets/licensed/a05.mp3',endSeconds:7.15});
 
   function plan(quiz, pool) {
     if (quiz.multiRound) return withFinalFormats(extendFinal(window.QUIZ_SLENG.rounds,extra.slang),
       {chat:['slang-chat-imba','slang-chat-crush'],restore:[slangMissing.id,shortened.id],usage:['slang-chat-skuf']},[slangMissing,shortened]);
-    if (quiz.multiQuiz === window.QUIZ_AUDIO) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_AUDIO),
-      {intro:['music-003','music-004','music-005','music-006','music-007'],instrument:['licensed-a01','licensed-a02'],rhythm:['rock-count']},[rockAuditions.find(question=>question.id==='rock-count')]);
+    if (quiz.multiQuiz === window.QUIZ_AUDIO) {
+      const [first,second,final]=quiz.multiQuiz.rounds;
+      const challenge={...second,questions:[...second.questions,nasaVoice]};
+      return withFinalFormats(extendFinal([first,challenge,final], window.QUIZ_LICENSED_AUDIO),
+        {intro:['music-003','music-004','music-005','music-006','music-007'],instrument:['licensed-a01','licensed-a02'],rhythm:['rock-count']},[rockAuditions.find(question=>question.id==='rock-count')]);
+    }
     if (quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_VIDEO),
       {scene:['licensed-v01','licensed-v02'],instrument:['licensed-a02'],rhythm:['rock-riff']},[window.QUIZ_LICENSED_AUDIO[1],rockAuditions[0]]);
     if (quiz.multiQuiz === window.QUIZ_FACTS) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds,extra.facts),
@@ -369,11 +424,10 @@
     const usedIds=new Set((activity?.practice||[]).map(question=>question.id));
     const unique = [...new Map(pool.filter(q=>!(finale.excludeTexts||[]).includes(q.text))
       .map(q => [q.text+'\0'+(q.media?.src||''),q])).values()];
-    const questionCount=Math.min(20,unique.length);
-    const split=Math.ceil(questionCount/2);
-    if (activity && questionCount>split) {
+    const split=Math.ceil(Math.min(20,unique.length)/2);
+    if (activity && unique.length>1) {
       const eligible=unique.filter(question=>!usedIds.has(question.id));
-      return activityRoundPlan(activity,eligible.slice(0,split),eligible.slice(split),questionCount-split,finale);
+      if (eligible.length) return activityRoundPlan(activity,eligible.slice(0,10),finale);
     }
     return [
       {title:'Разминка',type:'choice',questions:unique.slice(0,split)},

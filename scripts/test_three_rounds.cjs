@@ -12,7 +12,8 @@ fs.mkdirSync(artifacts,{recursive:true});
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   fs.readFile(file,(e,data)=>{if(e){res.writeHead(404).end();return;}res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.mp3')?'audio/mpeg':file.endsWith('.mp4')?'video/mp4':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.jpg')?'image/jpeg':file.endsWith('.png')?'image/png':'application/octet-stream');if(file.endsWith('relay-transport.js'))data=data.toString().replace('https://tv-quiz-rooms.cleverpineapple8.chatgpt.site',relay.url);res.end(data);});
  });
- await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base=(process.env.TV_TEST_BASE||'http://127.0.0.1:'+server.address().port).replace(/\/$/,'');
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const context=await browser.newContext();
@@ -32,6 +33,10 @@ fs.mkdirSync(artifacts,{recursive:true});
     selectedQuiz=q;selectedDifficulty=(q.multiQuiz||q.multiRound)?'multi':level.legacy;
     if(!makeDeck()||deck.length!==sizes.reduce((a,b)=>a+b,0))throw Error(q.id+' deck mismatch');
     if(deck.some(item=>item.allowWager&&(item.roundIndex!==1||item.type==='closest')))throw Error(q.id+' invalid wager');
+    if(!q.multiQuiz&&!q.multiRound&&q.id!=='closest-numbers'){
+     if(deck.some(item=>item.roundIndex===0&&!['choice','media-choice'].includes(item.type)))throw Error(q.id+' non-choice warmup');
+     if(deck.some(item=>item.roundIndex===1&&(item.type!=='free-text'||item.answers?.length)))throw Error(q.id+' non-written challenge');
+    }
     const keys=deck.map(item=>item.id||item.text);
     if(new Set(keys).size!==keys.length)throw Error(q.id+' duplicated question');
     for(const index of [0,1,2]){
@@ -118,7 +123,7 @@ fs.mkdirSync(artifacts,{recursive:true});
    const partyCount=Number(process.env.TV_TEST_PARTIES||1);
    const rules=new Map();
    for(let party=0;party<partyCount;party++){
-   let expected=[0,0],boundaries=[],count=await host.evaluate(()=>deck.length);
+   let expected=[0,0],correctCounts=[0,0],boundaries=[],count=await host.evaluate(()=>deck.length);
    for(let i=0;i<count;i++){
     console.log('QUESTION',id,i+1,'/',count);
     const q=await host.evaluate(i=>deck[i],i);
@@ -141,6 +146,8 @@ fs.mkdirSync(artifacts,{recursive:true});
      await host.locator('#hostMedia audio,#hostMedia video').evaluate(media=>{media.playbackRate=16});
     }
     await host.waitForFunction(()=>answerWindowOpen,{},{timeout:20000});
+    assert.equal(await host.locator('#livePlayers .player-avatar').count(),2);
+    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
     for(const phone of phones)await phone.waitForFunction(text=>currentQuestion?.text===text&&currentQuestion.answerOpen===true,q.text);
     const wager=q.allowWager&&q.roundQuestionNumber===1;
     for(let p=0;p<2;p++){
@@ -166,16 +173,21 @@ fs.mkdirSync(artifacts,{recursive:true});
       assert.deepEqual(await host.evaluate(()=>roster().map(player=>[player.id,player.score,player.answer])),before);
      }
      // Before closing, nobody's choice or wager appears on the TV or in public roster.
-     assert.equal(await host.locator('.vote-chip').count(),0);
+     assert.equal(await host.locator('#answers .player-avatar,#answers .vote-chip').count(),0);
      assert.equal(await host.locator('.picked').filter({hasText:'Ответ: '}).count(),0);
      assert.equal(await host.evaluate(()=>publicRoster().some(p=>'answer'in p||'currentWager'in p)),false);
      await phone.evaluate(()=>send({type:'answer',answer:0,wager:true}));
     }
-    if(q.type==='closest'){const ticks=await host.evaluate(()=>seconds);for(let t=0;t<ticks;t++)await host.clock.fastForward(1000);expected=expected.map(x=>x+1);}
+    if(q.type==='closest'){const ticks=await host.evaluate(()=>seconds);for(let t=0;t<ticks;t++)await host.clock.fastForward(1000);expected=expected.map(x=>x+1);correctCounts[1]++;}
     else{await host.clock.fastForward(2501);expected[0]+=wager?2:1;expected[1]+=wager?-1:0;}
+    correctCounts[0]++;
     await host.waitForFunction(()=>document.getElementById('answers').dataset.revealed==='1');
+    assert.equal(await host.locator('#answers .player-avatar,#answers .vote-chip').count(),0);
+    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
+    if(q.answers?.length)assert.equal(await host.locator('#answers .correct').count(),1);
     assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
     await host.evaluate(()=>reveal());assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
+    assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.correctCount)),correctCounts);
     assert.equal(await host.evaluate(()=>answerWindowOpen),false);
     await phones[0].waitForFunction(()=>document.getElementById('phoneTimer').textContent==='Раунд завершён');
     if(q.media?.revealEndSeconds)await host.waitForFunction(()=>!document.querySelector('#hostMedia audio,#hostMedia video')||document.querySelector('#hostMedia audio,#hostMedia video').paused,{},{timeout:20000});

@@ -15,14 +15,12 @@ const root=path.resolve(__dirname,'..');
   await page.goto('http://127.0.0.1:'+server.address().port);
   assert.equal(await page.evaluate(()=>'speakQuestion' in QuizAudio),false);
   await page.evaluate(()=>{document.getElementById('setup').style.display='none';document.getElementById('game').style.display='block';QuizAudio.setEffectsEnabled(false);phase='game'});
-  await page.locator('#musicEnabled').uncheck();await page.locator('#musicEnabled').check();
+  assert.equal(await page.locator('#game .audio-controls,#musicEnabled,#musicVolume,#clipVolume').count(),0);
+  await page.evaluate(async()=>{ await QuizAudio.unlock();QuizAudio.setMusicEnabled(true);void QuizAudio.startMusic(); });
   await page.waitForFunction(()=>QuizAudio.getSettings().musicTrack==='Carefree — Kevin MacLeod');
-  await page.locator('#musicVolume').focus();
-  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',keyCode:39,bubbles:true,cancelable:true})));
-  assert.equal(await page.evaluate(()=>QuizAudio.getSettings().musicVolume),0.14);
-  await page.locator('#musicVolume').fill('23');await page.locator('#musicVolume').dispatchEvent('input');
+  await page.evaluate(()=>QuizAudio.setMusicVolume(0.23));
   assert.equal(await page.evaluate(()=>QuizAudio.getSettings().musicVolume),0.23);
-  await page.locator('#musicEnabled').uncheck();assert.equal(await page.evaluate(()=>QuizAudio.getSettings().music),false);
+  await page.evaluate(()=>QuizAudio.setMusicEnabled(false));assert.equal(await page.evaluate(()=>QuizAudio.getSettings().music),false);
   const ids=await page.evaluate(()=>[...QUIZ_LICENSED_AUDIO,...QUIZ_LICENSED_VIDEO].map(q=>q.id));
   for(const id of ids){
    await page.evaluate(id=>{
@@ -32,8 +30,7 @@ const root=path.resolve(__dirname,'..');
     const publicQ=QuizGameModel.toPlayerQuestion(deck[0]);if(publicQ.correct!==undefined||publicQ.source||publicQ.media.src)throw Error('Answer or source leak');
    },id);
    assert.equal(await page.evaluate(()=>answerWindowOpen),false);
-   await page.locator('#clipVolume').fill('42');await page.locator('#clipVolume').dispatchEvent('input');
-   await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>{if(m.volume!==0.42)throw Error('Clip volume');m.playbackRate=4});
+   await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>{if(m.volume!==1)throw Error('Clip volume');m.playbackRate=4});
    await page.waitForFunction(()=>answerWindowOpen,{}, {timeout:20000});
    assert.equal(await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>m.error),null);
    assert(await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>m.currentTime>0&&m.duration>8));

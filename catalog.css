@@ -27,7 +27,7 @@ body.catalog-mode #setup {
   backdrop-filter: none;
 }
 #staticLightToggle {
-  position: absolute;
+  position: fixed;
   top: 2.6vh;
   right: 2.45vw;
   padding: .55em .85em;
