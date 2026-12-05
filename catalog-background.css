@@ -1,10 +1,3 @@
-/* Independent backdrop: replace only --catalog-backdrop-image or these colors. */
-:root {
-  --catalog-night: #080e22;
-  --catalog-violet: #742e91b0;
-  --catalog-blue: #214e9a99;
-  --catalog-cyan: #167f939e;
-}
 .catalog-backdrop {
   display: none;
   position: fixed;
@@ -12,15 +5,10 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background-color: var(--catalog-night);
-  background-image: var(--catalog-backdrop-image,
-    radial-gradient(ellipse at 13% 5%, var(--catalog-violet), transparent 39%),
-    radial-gradient(ellipse at 38% 65%, #42237180, transparent 52%),
-    radial-gradient(ellipse at 98% 93%, var(--catalog-cyan), transparent 38%),
-    radial-gradient(ellipse at 80% 20%, var(--catalog-blue), transparent 40%),
-    linear-gradient(145deg, #100b25, #08132c 65%, #041d32));
-  background-size: cover;
-  background-position: center;
+  background:
+    radial-gradient(ellipse at 88% 73%, #283e84, transparent 63%),
+    radial-gradient(ellipse at 3% 95%, #134b51, transparent 62%),
+    linear-gradient(158deg, #0b1c29, #080f24 60%, #121b36);
 }
 body.catalog-mode .catalog-backdrop { display: block; }
 body.catalog-mode > h1,
@@ -30,28 +18,31 @@ body.catalog-mode > #setup { position: relative; z-index: 1; }
 .catalog-backdrop::after {
   content: "";
   position: absolute;
-  inset: -12%;
   pointer-events: none;
 }
 .catalog-backdrop::before {
+  inset: -17% 5%;
   background:
-    radial-gradient(ellipse 52% 13% at 34% 26%, #d89dff88, #925bda35 52%, transparent 100%),
-    radial-gradient(ellipse 46% 14% at 73% 70%, #63bde866, #288cdd29 55%, transparent 100%);
-  transform: rotate(-22deg);
-  animation: catalog-beam 28s ease-in-out infinite;
+    radial-gradient(ellipse 53% 24% at 48% 32%, #48d2bbad, #138e837d 50%, #0c8b8433 72%, transparent),
+    radial-gradient(ellipse 46% 35% at 51% 69%, #298ebe8c, #1d5e953d 62%, transparent);
+  transform: translateX(-27%) rotate(-19deg);
+  animation: catalog-beam 16s ease-in-out infinite;
 }
 .catalog-backdrop::after {
-  background: radial-gradient(ellipse at 90% 20%, #239fca91, transparent 44%);
-  opacity: .52;
-  animation: catalog-glow 24s ease-in-out infinite;
+  inset: -12% 9%;
+  background:
+    radial-gradient(ellipse 47% 22% at 57% 28%, #ffc17aab, #bf692b88 50%, #a6582038 73%, transparent),
+    radial-gradient(ellipse 43% 33% at 48% 75%, #ec9c5f96, #8b461943 66%, transparent);
+  transform: translateX(26%) rotate(18deg);
+  animation: catalog-glow 20s ease-in-out infinite;
 }
 @keyframes catalog-beam {
-  0%, 100% { transform: translate3d(-8%, 1%, 0) rotate(-23deg); }
-  50% { transform: translate3d(16%, 3%, 0) rotate(-13deg); }
+  0%, 100% { transform: translate3d(-27%, 0, 0) rotate(-19deg); }
+  50% { transform: translate3d(30%, 6%, 0) rotate(7deg); }
 }
 @keyframes catalog-glow {
-  0%, 100% { opacity: .32; }
-  50% { opacity: .65; }
+  0%, 100% { transform: translate3d(26%, 0, 0) rotate(18deg); }
+  50% { transform: translate3d(-34%, 4%, 0) rotate(-9deg); }
 }
 .static-light .catalog-backdrop::before,
 .static-light .catalog-backdrop::after,

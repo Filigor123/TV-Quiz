@@ -84,6 +84,38 @@ html[data-tv-input="dpad"] #catalogHome button { cursor: none; }
   letter-spacing: -.025em;
 }
 #catalogHome .shelf-heading h3 > span, #catalogHome .shelf-heading > span { display: none; }
+#catalogHome .shelf[data-shelf="0"] { --heading-accent: #80ffe1; }
+#catalogHome .shelf[data-shelf="1"] { --heading-accent: #ffd499; }
+#catalogHome .shelf[data-shelf="2"] { --heading-accent: #c3d6ff; }
+#catalogHome .shelf:nth-child(-n+3) .shelf-heading {
+  justify-content: flex-start;
+  gap: clamp(12px, 1.05vw, 35px);
+}
+#catalogHome .shelf:nth-child(-n+3) .shelf-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: .28em;
+  color: var(--heading-accent);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(25px, 2.45vw, 94px);
+  font-weight: 850;
+  line-height: 1;
+  text-shadow: 0 2px 6px #030913;
+}
+#catalogHome .shelf:nth-child(-n+3) .shelf-heading h3::before {
+  content: "";
+  width: .105em;
+  height: .66em;
+  border-radius: .06em;
+  background: currentColor;
+}
+#catalogHome .shelf:nth-child(-n+3) .shelf-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--heading-accent), transparent 82%);
+  opacity: .42;
+}
 #catalogHome .shelf-track {
   gap: .85vw;
   padding: .6vh .35vw .7vh;
