@@ -1,0 +1,122 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "prompts": [
+    {
+      "template": "One original portrait 4:5 cinematic photoreal background for the left panel of a quiz question on TV, alongside a large separate question panel. Depict {subject}. Contained soft atmosphere and clear silhouette, subdued blue-violet grade, details held softly so the scene never gives away a quiz answer. No lettering, logos, face closeups or recognizable celebrity, no identifiable films, visual trademarks, posters or screenshots. One scene, no collage.",
+      "subjects": {
+        "queen-story": [
+          "the wings of a theatrical rock concert, anonymous pianist from the rear at a black upright, silhouetted dancers of light but no costumes, rich indigo",
+          "a grand empty recording room through the control room glass, crossed beams over microphones, reflected ceiling, no identifiable equipment or musicians"
+        ],
+        "pop-hits": [
+          "nighttime arena seen from a side aisle, anonymous crowd silhouettes and staggered magenta suspended light rings",
+          "a backlit soundstage viewed through streaming confetti, distant performer silhouette from behind, glossy indigo floor and reflected ribbons"
+        ],
+        "music-groups": [
+          "inside a dark rehearsal warehouse behind three anonymous players standing in a broad circle, contrasting cool and warm spots",
+          "a large open-air gig seen through silhouettes of anonymous stage crew behind the backline, light shafts and vapor"
+        ],
+        "music-hits": [
+          "empty recording vocal booth with out-of-focus baffles from a side window, a faint purple desk light and a single generic microphone",
+          "a nighttime radio broadcast studio with blurred screens from the empty guest chair, sunset city lights through smeared glass"
+        ],
+        "screen-worlds": [
+          "an invented fantasy observatory above a dark mountain valley, amber lanterns leading through a colossal arch with distant fog",
+          "a fictional subterranean chamber seen down a stepped vault, cobalt light streams through a ceiling aperture onto empty stone"
+        ],
+        "big-cinema": [
+          "empty cinema from behind the last row, a cobalt projector beam and a featureless dim screen with a violet curtain",
+          "view from the inside of a film projection booth, two warm apertures and dark reels as foreground shadows, no film images"
+        ],
+        "soviet-cinema": [
+          "a generic mid-century film pavilion from the edge of the lighting grid, blurred empty apartment set, warm tungsten and blue shadows",
+          "vintage studio projector room with blank film loops and rows of unmarked tins, long oblique shadows, no identifiable films or Soviet insignia"
+        ],
+        "film-cinema": [
+          "unmarked vintage theater entrance from under an awning, glass door reflections and evening fog, no legible signage",
+          "vast soundstage from behind black drapery, generic outdoor backdrop seen out of focus beyond cones of light"
+        ],
+        "film-makers": [
+          "an empty film soundstage seen through the legs of a camera dolly, lighting rigs silhouetted against neutral lavender diffusion cloth",
+          "overhead view through industrial scaffolding to a broad filmmaking stage with movable light stands and blank flats, tiny anonymous crew from behind"
+        ]
+      }
+    },
+    {
+      "template": "One original portrait 4:5 cinematic photorealistic background for the left panel of a TV quiz question, alongside a separate large text panel. Depict {subject}. Subdued cool blue-violet overall grade, clear sense of depth and enough soft dark atmosphere for a subtle push-in. This scene must never disclose a possible quiz answer. No text, logos, readable screen, notable landmark, faces, maps with identifiable outlines, resolution markings or collage.",
+      "subjects": {
+        "auto-cars": [
+          "unbranded car-shaped silhouette behind frosted glass at a dealership at night, violet shadow and quiet amber pools",
+          "test facility viewed from the outside through a dark railing, an unidentifiable prototype blurred deep in the frame and muted tracing light"
+        ],
+        "auto-engine": [
+          "dim workshop from the far corner under a skylight, cabinets and closed tool drawers behind haze, all parts covered with canvas",
+          "quiet test bench viewed through protective glass, wiring trays and blurred instruments with no visible digits, generic housings"
+        ],
+        "world-travel": [
+          "coastal ship deck before sunrise, anonymous unmarked shoreline in the distance and blue sea haze",
+          "unlabeled highland footpath descending toward a cloud layer, mellow amber lights where path bends, fictional terrain"
+        ],
+        "geo-globe": [
+          "dim cartographers' room with featureless translucent map sheets suspended against warm light, no actual borders or place names",
+          "travel rail platform from a waiting corridor in blue dusk, generic rails vanishing into mist and no destination boards"
+        ],
+        "geo-mountains": [
+          "a fictional mountain river seen between pines at blue hour, no distinctive landmark or flag",
+          "a fictional cliffside settlement in deep violet mist, empty foreground overlook and high cloud layers"
+        ],
+        "space-discoveries": [
+          "generic spacecraft preparation hangar with blank surfaces, empty service gantry and diffused backlight, no distinctive rocket",
+          "from distant side of an invented mission operations floor, luminous out-of-focus screens, no text or known spacecraft"
+        ],
+        "science-space": [
+          "unidentifiable star field through a generic station viewport with no prominent planet, abstract indigo nebula",
+          "fictional empty observatory under a star field, arc of the architectural dome in silhouette and very soft violet light"
+        ],
+        "science-atom": [
+          "empty modern demonstration lab with a few frosted glass protective panels, blue diagonal reflections, unmarked equipment",
+          "old experimental laboratory seen from a corridor, submerged amber glints inside blurred sealed cabinets, no recognizable apparatus"
+        ],
+        "visual-logic": [
+          "abstract architectural hall with repeated open arches at two depths, lavender indirect light, no solvable pattern",
+          "nonrepresentational interlocking matte blocks in deep shadow from a low angle, asymmetrical composition with no puzzle or numerals"
+        ],
+        "logic-numbers": [
+          "top view of sparse translucent rounded shapes on a dark slate table, gentle cyan reflections, no countable rows or digits",
+          "a broad fictional room with a curved abstract kinetic metal surface and soft amber highlights, no grids, diagrams or numbers"
+        ]
+      }
+    }
+  ],
+  "replacementPrompt": {
+    "template": "A single full-bleed portrait 4:5 cinematic photograph, the entire frame is one continuous real scene with depth. Depict {subject}. Photoreal deep blue-violet shadows. Fill left, middle and right edges with the continuous physical environment, in mid-distance. No empty graphic area, letterforms, interface, borders, split layout, panel overlay, design mockup, graphics, framing, signage or logos. No recognizable celebrities or landmarks. One complete standalone vertical photograph.",
+    "files": [
+      "auto-cars-medium-scene.webp",
+      "big-cinema-hard-scene.webp",
+      "film-cinema-hard-scene.webp",
+      "geo-globe-hard-scene.webp",
+      "geo-globe-medium-scene.webp",
+      "geo-mountains-medium-scene.webp",
+      "music-groups-medium-scene.webp",
+      "music-hits-hard-scene.webp",
+      "pop-hits-medium-scene.webp",
+      "queen-story-hard-scene.webp",
+      "queen-story-medium-scene.webp",
+      "science-space-hard-scene.webp",
+      "soviet-cinema-hard-scene.webp",
+      "world-travel-hard-scene.webp",
+      "world-travel-medium-scene.webp"
+    ]
+  },
+  "easyPrompt": {
+    "template": "A single full-bleed cinematic photograph, vertical 4:5, the entire frame is one continuous physical environment with elegant depth. Depict {subject}. Photoreal with subdued blue-purple shadows. Fill all edges with scene. No interface, borders, split screens, graphics, text, logos, famous landmarks, people, or answer clues.",
+    "subjects": {
+      "screen-worlds": "an invented theatrical scenery storage corridor with neutral unpainted wood flats and pools of cobalt light, arches at several depths, no person or film props",
+      "big-cinema": "empty screening room from low in a side aisle, seat backs in silhouette and diffuse lavender light spilling across a blank sidewall",
+      "auto-cars": "closed bays of a neat garage seen from the end of the pit lane, soft light and reflections from Blue Hour, no car visible",
+      "auto-engine": "a generic workshop viewed through high factory windows, dark workbenches and closed tool chests, blurred utility cables and soft cobalt daylight, no visible identifiable parts",
+      "space-discoveries": "interior of a generic observation dome with anonymous equipment in silhouette, tall curved architecture and faint stars beyond the window, no planetary objects",
+      "science-space": "view past an out-of-focus dark generic antenna into a nameless patch of faint stars and blue dust, no planets, rings, or recognizable astronomy objects"
+    }
+  }
+}

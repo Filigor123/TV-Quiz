@@ -11,18 +11,36 @@ const root=path.resolve(__dirname,'..');
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   const create=AudioContext.prototype.createMediaElementSource;
+   AudioContext.prototype.createMediaElementSource=function(element){
+    const node=create.call(this,element);
+    window.testBackground=element;
+    const connect=node.connect.bind(node);
+    node.connect=volume=>{
+     const connectVolume=volume.connect.bind(volume);
+     volume.connect=bus=>{window.testBackgroundBus=bus;return connectVolume(bus);};
+     return connect(volume);
+    };
+    return node;
+   };
+  });
   await page.route('https://unpkg.com/**',r=>r.abort());await page.route('https://cdnjs.cloudflare.com/**',r=>r.abort());
   await page.goto('http://127.0.0.1:'+server.address().port);
   assert.equal(await page.evaluate(()=>'speakQuestion' in QuizAudio),false);
-  await page.evaluate(()=>{document.getElementById('setup').style.display='none';document.getElementById('game').style.display='block';QuizAudio.setEffectsEnabled(false);phase='game'});
-  await page.locator('#musicEnabled').uncheck();await page.locator('#musicEnabled').check();
-  await page.waitForFunction(()=>QuizAudio.getSettings().musicTrack==='Carefree — Kevin MacLeod');
-  await page.locator('#musicVolume').focus();
-  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',keyCode:39,bubbles:true,cancelable:true})));
-  assert.equal(await page.evaluate(()=>QuizAudio.getSettings().musicVolume),0.14);
-  await page.locator('#musicVolume').fill('23');await page.locator('#musicVolume').dispatchEvent('input');
+  assert.equal(await page.evaluate(()=>Boolean(window.testBackground)),false);
+  await page.evaluate(()=>{
+   QuizAudio.setEffectsEnabled(false);
+   selectedQuiz=quizzes.find(quiz=>quiz.id==='rock-legends');selectedDifficulty='Лёгкий';makeDeck();
+   players.set('tv-check',{id:'tv-check',name:'Игрок',avatar:'🎮',color:'#ffffff',ready:true,score:0,correctCount:0,answer:null});
+   $('setup').style.display='none';$('lobby').style.display='block';phase='lobby';updateLobby();
+  });
+  assert.equal(await page.locator('#game .audio-controls,#musicEnabled,#musicVolume,#clipVolume').count(),0);
+  await page.locator('#startGame').click();
+  await page.waitForFunction(()=>QuizAudio.getSettings().musicTrack==='At The End Of All Things — Scott Buckley'
+   &&testBackground.currentTime>0.5&&testBackground.duration>300);
+  await page.evaluate(()=>QuizAudio.setMusicVolume(0.23));
   assert.equal(await page.evaluate(()=>QuizAudio.getSettings().musicVolume),0.23);
-  await page.locator('#musicEnabled').uncheck();assert.equal(await page.evaluate(()=>QuizAudio.getSettings().music),false);
   const ids=await page.evaluate(()=>[...QUIZ_LICENSED_AUDIO,...QUIZ_LICENSED_VIDEO].map(q=>q.id));
   for(const id of ids){
    await page.evaluate(id=>{
@@ -32,9 +50,10 @@ const root=path.resolve(__dirname,'..');
     const publicQ=QuizGameModel.toPlayerQuestion(deck[0]);if(publicQ.correct!==undefined||publicQ.source||publicQ.media.src)throw Error('Answer or source leak');
    },id);
    assert.equal(await page.evaluate(()=>answerWindowOpen),false);
-   await page.locator('#clipVolume').fill('42');await page.locator('#clipVolume').dispatchEvent('input');
-   await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>{if(m.volume!==0.42)throw Error('Clip volume');m.playbackRate=4});
+   await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>{if(m.volume!==1)throw Error('Clip volume');m.playbackRate=4});
+   await page.waitForFunction(()=>testBackgroundBus.gain.value<0.08&&!testBackground.paused);
    await page.waitForFunction(()=>answerWindowOpen,{}, {timeout:20000});
+   await page.waitForFunction(()=>testBackgroundBus.gain.value>0.98&&!testBackground.paused);
    assert.equal(await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>m.error),null);
    assert(await page.locator('#hostMedia audio,#hostMedia video').evaluate(m=>m.currentTime>0&&m.duration>8));
    await page.evaluate(()=>{reveal();clearTimeout(revealTimeout);clearInterval(timer)});
@@ -42,7 +61,10 @@ const root=path.resolve(__dirname,'..');
    await page.evaluate(()=>{const m=document.querySelector('#hostMedia audio, #hostMedia video');m.dispatchEvent(new Event('ended'));if(answerWindowOpen)throw Error('Late media event reopened answer window')});
    console.log('PASS decoded clip, timer gate, volume, source and late-event guard:',id);
   }
+  await page.evaluate(()=>QuizAudio.setMusicEnabled(false));
+  await page.waitForFunction(()=>testBackground.paused&&!QuizAudio.getSettings().music);
+  assert.equal(await page.evaluate(()=>QuizAudio.getSettings().musicTrack),'');
   assert.deepEqual(errors,[]);
-  console.log('PASS: recorded background, mute/volume, no voice, all four licensed clips.');
+  console.log('PASS: background starts through lobby, plays for a five-minute loop, ducks during clips and stops when disabled.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});
