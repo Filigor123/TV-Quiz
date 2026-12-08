@@ -64,6 +64,20 @@ async function main() {
   assert.equal(await page.locator('.audio-controls:visible').count(),0);
   assert.equal(await page.locator('#customRoundOpen').count(),0);
   assert.match(await focused().getAttribute('data-card-id'),/Музыка.*easy/);
+  const firstCard=await focused().getAttribute('data-card-id');
+  await page.evaluate(()=>document.activeElement.blur());
+  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',code:'ArrowRight',bubbles:true,cancelable:true})));
+  assert.match(await focused().getAttribute('data-card-id'),/Queen-medium$/,'first arrow recovers focus and moves without a pointer');
+  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Right',repeat:true,bubbles:true,cancelable:true})));
+  assert.match(await focused().getAttribute('data-card-id'),/Мировые хиты-hard$/,'held direction keeps moving');
+  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'OK',repeat:true,bubbles:true,cancelable:true})));
+  assert.equal(await page.locator('#setup').isVisible(),true,'held OK does not activate a card');
+  assert.equal(await focused().evaluate(element=>getComputedStyle(element).cursor),'none','D-pad prioritizes the focus outline');
+  await page.mouse.move(160,105);
+  assert.notEqual(await focused().evaluate(element=>getComputedStyle(element).cursor),'none','pointer movement restores the CSS cursor');
+  assert.match(await focused().getAttribute('data-card-id'),/Мировые хиты-hard$/,'pointer movement alone does not move focus');
+  await legacy(37);await legacy(37);
+  assert.equal(await focused().getAttribute('data-card-id'),firstCard);
   assert.deepEqual(await page.evaluate(()=>audioCalls),[],'catalog is silent');
   // Three complete rows and no page-wide horizontal overflow at both TV sizes.
   const out=process.env.TV_TEST_ARTIFACTS||path.join(require('node:os').tmpdir(),'tv-quiz-test-artifacts');fs.mkdirSync(out,{recursive:true});
@@ -138,7 +152,10 @@ async function main() {
    const result=await page.evaluate(()=>({mode:config.timerMode,count:deck.length,types:deck.map(q=>q.type),times:deck.map(q=>questionTime(q)),rounds:deck.map(q=>q.roundIndex),numbers:deck.map(q=>q.roundQuestionNumber)}));
    assert.equal(result.mode,'staged',id);assert.ok(result.count>0,id);
    for(let n=0;n<result.times.length;n++){
-    if(result.numbers[n]===1)assert.equal(result.times[n],result.types[n]==='free-text'?50:40,id+' starts with ample time');
+    if(result.numbers[n]===1){
+     const hasWritten=result.types.some((type,i)=>result.rounds[i]===result.rounds[n]&&type==='free-text');
+     assert.equal(result.times[n],hasWritten?50:40,id+' starts with ample time');
+    }
     if(n&&result.rounds[n]===result.rounds[n-1])assert.ok(result.times[n]<=result.times[n-1],id+' descending timer');
    }
    await legacy(461);
@@ -157,6 +174,18 @@ async function main() {
   await fallback.setViewportSize({width:390,height:844});
   assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'narrow host has no horizontal overflow');
   await fallback.screenshot({path:path.join(out,'tv-catalog-mobile.png')});
+  await fallback.goto(url+'#editor');
+  await fallback.reload();
+  await fallback.locator('#customQuestion').focus();
+  await fallback.locator('#customQuestion').fill('Проверка ввода');
+  await fallback.keyboard.press('End');
+  await fallback.keyboard.press('ArrowLeft');
+  assert.equal(await fallback.locator('#customQuestion').evaluate(el=>el.selectionStart),13);
+  for(const key of ['ArrowUp','ArrowDown','Enter','Escape']){
+   assert.equal(await fallback.locator('#customQuestion').evaluate((el,key)=>
+    el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true})),key),true);
+  }
+  assert.equal(await fallback.locator('#customQuestion:focus').count(),1);
   assert.deepEqual(errors,[]);
   console.log('PASS: catalog 1080p/4K/mobile, initial focus, arrows and LG key codes, Back/history, room cleanup, two simulated players, launch/audio, reveal, prepared closest quiz, unavailable voice/storage.');
  } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}

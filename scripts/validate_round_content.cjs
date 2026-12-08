@@ -2,6 +2,14 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const context={window:{}};
 for(const f of ['questions.js','slang-quiz.js','scrambled-words.js','audio-quiz.js','facts-quiz.js','closest-quiz.js','media-preview-quiz.js','question-review.js','finale-extras.js','bank-supplements.js','licensed-media.js','game-model.js','round-plans.js'])vm.runInNewContext(fs.readFileSync(f,'utf8'),context);
 const w=context.window,excluded=JSON.parse(fs.readFileSync('content/question-exclusions.json'));
+for(const question of w.QUIZ_QUESTIONS){
+ assert(question.text&&question.explanation,question.text);
+ assert.equal(question.answers.length,4,question.text);
+ assert.equal(new Set(question.answers).size,4,question.text);
+ assert(Number.isInteger(question.correct)&&question.correct>=0&&question.correct<question.answers.length,question.text);
+ assert(['Лёгкий','Средний','Сложный','Эксперт','Экстрим'].includes(question.difficulty),question.text);
+}
+console.log('PASS:',w.QUIZ_QUESTIONS.length,'base questions have distinct choices and valid keys.');
 assert.deepEqual([...w.QUIZ_EXCLUDED_TEXTS],excluded.map(r=>r.text));
 for(const r of excluded)assert.equal(w.QUIZ_QUESTIONS.filter(q=>q.text===r.text).length,1);
 const finals=[...new Map(Object.values(w.QuizRoundPlans.finales).flatMap(r=>r.questions.map(q=>[q.id,{...q,type:r.type}]))).values()];

@@ -2,6 +2,8 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const artifacts=process.env.TV_TEST_ARTIFACTS||path.join(process.env.TEMP,'tvquiz-rounds');
+const qrScript=process.env.TV_TEST_QR_SCRIPT;
+const decodeQR=qrScript?require(process.env.TV_TEST_QR_DECODER||'jsqr'):null;
 fs.mkdirSync(artifacts,{recursive:true});
 (async()=>{
  const relay=await (await import('./relay-test-server.mjs')).startRelay();
@@ -10,13 +12,14 @@ fs.mkdirSync(artifacts,{recursive:true});
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   fs.readFile(file,(e,data)=>{if(e){res.writeHead(404).end();return;}res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.mp3')?'audio/mpeg':file.endsWith('.mp4')?'video/mp4':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.jpg')?'image/jpeg':file.endsWith('.png')?'image/png':'application/octet-stream');if(file.endsWith('relay-transport.js'))data=data.toString().replace('https://tv-quiz-rooms.cleverpineapple8.chatgpt.site',relay.url);res.end(data);});
  });
- await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base=(process.env.TV_TEST_BASE||'http://127.0.0.1:'+server.address().port).replace(/\/$/,'');
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const context=await browser.newContext();
   context.setDefaultTimeout(15000);
   await context.route('https://unpkg.com/**',r=>r.abort());
-  await context.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:'window.QRCode=class {static CorrectLevel={M:0};constructor(el,options){el.dataset.url=options.text}}'}));
+  await context.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:qrScript?fs.readFileSync(qrScript,'utf8'):'window.QRCode=class {static CorrectLevel={M:0};constructor(el,options){el.dataset.url=options.text}}'}));
   const host=await context.newPage(),errors=[];host.on('pageerror',e=>errors.push(e.message));
   await host.setViewportSize({width:1920,height:1080});await host.goto(base);
   await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
@@ -25,21 +28,50 @@ fs.mkdirSync(artifacts,{recursive:true});
   const coverage=await host.evaluate(()=>shelves.flatMap(shelf=>catalogEntries(shelf).map(({q,level})=>{
    const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds);
    const playable=sizes.length===3&&sizes.every(n=>n>0);
+   let formats=[];
    if(playable){
     selectedQuiz=q;selectedDifficulty=(q.multiQuiz||q.multiRound)?'multi':level.legacy;
     if(!makeDeck()||deck.length!==sizes.reduce((a,b)=>a+b,0))throw Error(q.id+' deck mismatch');
     if(deck.some(item=>item.allowWager&&(item.roundIndex!==1||item.type==='closest')))throw Error(q.id+' invalid wager');
+    if(!q.multiQuiz&&!q.multiRound&&q.id!=='closest-numbers'){
+     if(deck.some(item=>item.roundIndex===0&&!['choice','media-choice'].includes(item.type)))throw Error(q.id+' non-choice warmup');
+     if(deck.some(item=>item.roundIndex===1&&(item.type!=='free-text'||item.answers?.length)))throw Error(q.id+' non-written challenge');
+    }
     const keys=deck.map(item=>item.id||item.text);
     if(new Set(keys).size!==keys.length)throw Error(q.id+' duplicated question');
     for(const index of [0,1,2]){
      const group=deck.filter(item=>item.roundIndex===index);
      if(group.length!==sizes[index]||group[0].roundQuestionNumber!==1)throw Error(q.id+' round mismatch');
-     if(questionTime(group[0])!==(group[0].type==='free-text'?50:40))throw Error(q.id+' timer not reset');
+     if(questionTime(group[0])!==(group.some(question=>question.type==='free-text')?50:40))throw Error(q.id+' timer not reset');
+     for(const question of group){
+      if(question.type==='free-text'&&!QuizGameModel.isFreeTextCorrect(question,question.correctAnswer))throw Error(q.id+' missing written key');
+      if(question.type==='closest'&&QuizGameModel.answerDistance(question,question.correctValue)!==0)throw Error(q.id+' invalid numeric key');
+      if(!['free-text','closest'].includes(question.type)&&!question.answers[question.correct])throw Error(q.id+' missing choice key');
+     }
     }
+    const finale=rounds[2],requirements=finale.requiredFormats||[];
+    formats=deck.filter(item=>item.roundIndex===2).map(item=>item.format).filter(Boolean);
+    if(requirements.some(format=>!formats.includes(format)))throw Error(q.id+' missing finale format');
+    const firstRules=deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n');
+    if(!makeDeck())throw Error(q.id+' replay not available');
+    if(requirements.some(format=>!deck.some(item=>item.roundIndex===2&&item.format===format)))throw Error(q.id+' missing finale format on replay');
+    if(firstRules!==deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n'))throw Error(q.id+' changed rules on replay');
    }
-   return {id:q.id,title:q.title,level:level.label,sizes,types:rounds.map(r=>r.type),playable};
+   const card=document.querySelector('[data-qi="'+quizzes.indexOf(q)+'"][data-level-key="'+level.color+'"]');
+   return {
+    id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,
+    types:rounds.map(r=>r.type),challenge:playable?rounds[1].title:null,
+    formats:playable?(rounds[2].requiredFormats||formats):[],
+    cover:card.querySelector('img').getAttribute('src'),scene:playable?quizScenePath(q,level.legacy):null,playable
+   };
   })));
   fs.writeFileSync(path.join(artifacts,'coverage.json'),JSON.stringify(coverage,null,2));
+  assert.equal(new Set(coverage.map(card=>card.id)).size,coverage.length);
+  assert.equal(new Set(coverage.map(card=>card.cover)).size,coverage.length);
+  for(const card of coverage)assert(fs.existsSync(path.join(root,card.cover)),card.cover);
+  const scenes=coverage.filter(card=>card.playable).map(card=>card.scene);
+  assert.equal(new Set(scenes).size,scenes.length,'Each playable card has its own scene');
+  for(const scene of scenes)assert(fs.existsSync(path.join(root,scene)),scene);
   assert(coverage.filter(c=>c.playable).every(c=>c.sizes.length===3));
   await host.screenshot({path:path.join(artifacts,'catalog.png')});
   const games=process.env.TV_TEST_COVERAGE_ONLY==='1'?[]:process.env.TV_TEST_QUIZZES?process.env.TV_TEST_QUIZZES.split(','):['slang-chat','rock-legends','auto-cars','geo-globe','audio-recognition','closest-numbers'];
@@ -49,17 +81,34 @@ fs.mkdirSync(artifacts,{recursive:true});
    await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
    const qi=await host.evaluate(id=>quizzes.findIndex(q=>q.id===id),id);
    const level=process.env.TV_TEST_LEVEL;
-   await host.locator(`[data-qi="${qi}"]:not(:disabled)${level?`[data-level-key="${level}"]`:''}`).first().click();
+   const card=host.locator(`[data-qi="${qi}"]:not(:disabled)${level?`[data-level-key="${level}"]`:''}`).first();
+   if(!await card.evaluate(node=>document.activeElement===node))await card.focus();
+   await host.keyboard.press('Enter');
    await host.waitForFunction(()=>peer?.id?.startsWith('r1-')&&!document.getElementById('joinLink').hidden);
    const room=await host.evaluate(()=>peer.id),phones=[];
+   let phoneUrl=base+'/join.html?host='+room;
+   if(decodeQR){
+    const qr=await host.locator('#qr canvas').evaluate(canvas=>({pixels:Array.from(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data),width:canvas.width,height:canvas.height}));
+    const decoded=new URL(decodeQR(Uint8ClampedArray.from(qr.pixels),qr.width,qr.height).data);
+    assert.equal(decoded.href,await host.locator('#joinLink').evaluate(link=>link.href));
+    assert.equal(decoded.searchParams.get('host'),room);
+    phoneUrl=base+'/'+decoded.pathname.split('/').pop()+decoded.search;
+   }
    for(let i=0;i<2;i++){
-    const phone=await context.newPage();phones.push(phone);phone.on('pageerror',e=>errors.push(e.message));await phone.setViewportSize({width:390,height:844});await phone.goto(base+'/join.html?host='+room);
+    const phone=await context.newPage();phones.push(phone);phone.on('pageerror',e=>errors.push(e.message));await phone.setViewportSize({width:390,height:844});await phone.goto(phoneUrl);
     await phone.locator('#playerName').fill('Игрок '+i);await phone.locator('#connectBtn').click();await phone.locator('#readyBtn').waitFor({state:'visible'});await phone.locator('#readyBtn').click();
    }
-   await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').click();
+   await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').focus();await host.keyboard.press('Enter');
    if(process.env.TV_TEST_MEDIA_FAILURE==='1'){
-    await host.route('**/sound-001.mp3',route=>route.abort());
+    let failedRequests=0;
+    await host.route('**/sound-001.mp3',route=>{failedRequests++;return route.abort()});
     await host.locator('#beginRound').click();
+    await host.locator('#continueQuestionBtn').waitFor({state:'visible'});
+    await host.keyboard.press('Enter');
+    await host.waitForFunction(()=>$('skipQuestionMediaBtn').hidden===false);
+    assert(failedRequests>=2,'retry triggered another load');
+    await host.keyboard.press('ArrowRight');
+    await host.keyboard.press('Enter');
     await host.waitForFunction(()=>document.getElementById('answers').dataset.revealed==='1');
     await phones[0].waitForFunction(()=>document.getElementById('answerMessage').textContent.includes('пропущен'));
     assert.deepEqual(await host.evaluate(()=>roster().map(p=>[p.score,p.wagerUsed])),[[0,false],[0,false]]);
@@ -71,13 +120,19 @@ fs.mkdirSync(artifacts,{recursive:true});
     await host.evaluate(()=>{clearInterval(timer);clearTimeout(revealTimeout);peer.destroy()});for(const phone of phones)await phone.close();
     continue;
    }
-   let expected=[0,0],boundaries=[],count=await host.evaluate(()=>deck.length);
+   const partyCount=Number(process.env.TV_TEST_PARTIES||1);
+   const rules=new Map();
+   for(let party=0;party<partyCount;party++){
+   let expected=[0,0],correctCounts=[0,0],boundaries=[],count=await host.evaluate(()=>deck.length);
    for(let i=0;i<count;i++){
     console.log('QUESTION',id,i+1,'/',count);
     const q=await host.evaluate(i=>deck[i],i);
     if(q.roundQuestionNumber===1){
      await host.locator('#roundBreak').waitFor({state:'visible'});boundaries.push(q.roundIndex);
      await phones[0].locator('#roundWait').waitFor({state:'visible'});
+     const roundRules=await host.locator('#roundRules').textContent();
+     if(party>0)assert.equal(roundRules,rules.get(q.roundIndex));
+     else rules.set(q.roundIndex,roundRules);
      assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
      assert.equal(await host.evaluate(()=>answerWindowOpen),false);
      await phones[0].evaluate(()=>send({type:'answer',answer:0,wager:true}));
@@ -91,6 +146,8 @@ fs.mkdirSync(artifacts,{recursive:true});
      await host.locator('#hostMedia audio,#hostMedia video').evaluate(media=>{media.playbackRate=16});
     }
     await host.waitForFunction(()=>answerWindowOpen,{},{timeout:20000});
+    assert.equal(await host.locator('#livePlayers .player-avatar').count(),2);
+    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
     for(const phone of phones)await phone.waitForFunction(text=>currentQuestion?.text===text&&currentQuestion.answerOpen===true,q.text);
     const wager=q.allowWager&&q.roundQuestionNumber===1;
     for(let p=0;p<2;p++){
@@ -108,17 +165,29 @@ fs.mkdirSync(artifacts,{recursive:true});
      }
      else await phone.locator('.choice').nth(p===0?q.correct:(q.correct+1)%q.answers.length).click();
      await host.waitForFunction(p=>roster()[p].answer!==null,p);
+     if(i===1&&p===0&&party===0&&process.env.TV_TEST_RECONNECT==='1'){
+      const before=await host.evaluate(()=>roster().map(player=>[player.id,player.score,player.answer]));
+      await phone.reload();
+      await phone.locator('#playerName').fill('Игрок 0');await phone.locator('#connectBtn').click();
+      await phone.locator('#answerMessage').filter({hasText:'Ответ принят'}).waitFor({state:'visible'});
+      assert.deepEqual(await host.evaluate(()=>roster().map(player=>[player.id,player.score,player.answer])),before);
+     }
      // Before closing, nobody's choice or wager appears on the TV or in public roster.
-     assert.equal(await host.locator('.vote-chip').count(),0);
+     assert.equal(await host.locator('#answers .player-avatar,#answers .vote-chip').count(),0);
      assert.equal(await host.locator('.picked').filter({hasText:'Ответ: '}).count(),0);
      assert.equal(await host.evaluate(()=>publicRoster().some(p=>'answer'in p||'currentWager'in p)),false);
      await phone.evaluate(()=>send({type:'answer',answer:0,wager:true}));
     }
-    if(q.type==='closest'){const ticks=await host.evaluate(()=>seconds);for(let t=0;t<ticks;t++)await host.clock.fastForward(1000);expected=expected.map(x=>x+1);}
+    if(q.type==='closest'){const ticks=await host.evaluate(()=>seconds);for(let t=0;t<ticks;t++)await host.clock.fastForward(1000);expected=expected.map(x=>x+1);correctCounts[1]++;}
     else{await host.clock.fastForward(2501);expected[0]+=wager?2:1;expected[1]+=wager?-1:0;}
+    correctCounts[0]++;
     await host.waitForFunction(()=>document.getElementById('answers').dataset.revealed==='1');
+    assert.equal(await host.locator('#answers .player-avatar,#answers .vote-chip').count(),0);
+    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
+    if(q.answers?.length)assert.equal(await host.locator('#answers .correct').count(),1);
     assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
     await host.evaluate(()=>reveal());assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
+    assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.correctCount)),correctCounts);
     assert.equal(await host.evaluate(()=>answerWindowOpen),false);
     await phones[0].waitForFunction(()=>document.getElementById('phoneTimer').textContent==='Раунд завершён');
     if(q.media?.revealEndSeconds)await host.waitForFunction(()=>!document.querySelector('#hostMedia audio,#hostMedia video')||document.querySelector('#hostMedia audio,#hostMedia video').paused,{},{timeout:20000});
@@ -126,13 +195,13 @@ fs.mkdirSync(artifacts,{recursive:true});
    }
    await host.locator('#results').waitFor({state:'visible'});await phones[0].locator('#phoneResults').waitFor({state:'visible'});
    assert.deepEqual(boundaries,[0,1,2]);assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
-   if(id==='slang-chat'){
+   if(party+1<partyCount){
     await host.locator('#playAgain').click();for(const phone of phones){await phone.locator('#readyBtn').waitFor({state:'visible'});await phone.locator('#readyBtn').click();}
-    await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').click();await host.locator('#beginRound').click();
+    await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').focus();await host.keyboard.press('Enter');
     assert.deepEqual(await host.evaluate(()=>roster().map(p=>[p.score,p.wagerUsed])),[[0,false],[0,false]]);
-    await phones[0].locator('.choice').first().waitFor({state:'visible'});
    }
-   console.log('PASS',id,count,'questions; boundaries',boundaries,'scores',expected);
+   console.log('PASS',id,'party',party+1,count,'questions; boundaries',boundaries,'scores',expected);
+   }
    await host.evaluate(()=>{clearInterval(timer);clearTimeout(revealTimeout);peer.destroy()});for(const phone of phones)await phone.close();
   }
   assert.deepEqual(errors,[]);console.log('PASS: selected scenarios; all playable card decks/counts/timers. Artifacts:',artifacts);
