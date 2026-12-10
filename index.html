@@ -264,6 +264,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="bank-supplements.js"></script>
 <script src="licensed-media.js"></script>
 <script src="written-questions.js"></script>
+<script src="expert-questions.js"></script>
 <script src="round-plans.js"></script>
 <script src="room-link.js"></script>
 <script src="peer-id.js"></script>
@@ -311,7 +312,7 @@ const quizLevels=[
  {label:'Лёгкий',legacy:'Лёгкий',color:'easy'},
  {label:'Средний',legacy:'Средний',color:'medium'},
  {label:'Сложный',legacy:'Сложный',color:'hard'},
- {label:'Эксперт',legacy:null,color:'expert'},
+ {label:'Эксперт',legacy:'Эксперт',color:'expert'},
  {label:'Экстрим',legacy:null,color:'extreme'}
 ];
 const topicDescriptions={
@@ -326,6 +327,7 @@ const sceneLevelSuffix={'Средний':'medium','Сложный':'hard'};
 const separateEasyScenes=new Set(['screen-worlds','big-cinema','auto-cars','auto-engine','space-discoveries','science-space']);
 function quizScenePath(quiz,difficulty){
  if(!quiz)return '';
+ if(difficulty==='Эксперт')return 'assets/catalog/'+quiz.id+'-expert.webp';
  const suffix=difficulty==='Лёгкий'&&separateEasyScenes.has(quiz.id)?'easy':sceneLevelSuffix[difficulty];
  const artwork=suffix?quiz.id+'-'+suffix+'-scene':
   quiz.id==='rock-legends'?'rock-legends-scene':quiz.collection?quiz.cover:quiz.id;
@@ -367,7 +369,10 @@ function quizPool(q,level){
  const additions=(window.QUIZ_BANK_SUPPLEMENTS[q.id]||[]).filter(item=>item.difficulty===level);
  return [...original,...additions];
 }
-function quizPlan(q,level){return QuizRoundPlans.plan(q,quizPool(q,level))}
+function quizPlan(q,level){
+ if(level==='Эксперт')return window.QUIZ_EXPERT_DECKS[q.id]||[];
+ return QuizRoundPlans.plan(q,quizPool(q,level));
+}
 function catalogEntries(shelf){
  const entries=shelf.items.flatMap(q=>{
   const levels=q.media?[{label:'Скоро',legacy:null,color:'soon'}]:q.fixedQuiz?[{label:'Лёгкий',legacy:'Лёгкий',color:'easy'}]:(q.multiRound||q.multiQuiz)?[{label:'3 раунда',legacy:'multi',color:'medium'}]:quizLevels;
@@ -444,7 +449,7 @@ function rememberCompletedQuiz(){const key=[selectedCategory,selectedTopic,selec
 function renderCatalog(){
  const done=readCatalogList('tvquiz.completed');
  $('quizCatalog').innerHTML=shelves.map((shelf,index)=>'<section class="shelf" data-shelf="'+index+'" aria-label="'+safe(shelf.name)+'"><div class="shelf-heading"><h3><span aria-hidden="true">'+shelf.icon+'</span> '+safe(shelf.name)+'</h3><div class="shelf-scroll-controls">'+shelfScrollButton(-1,shelf.name,'shelf-track-'+index)+shelfScrollButton(1,shelf.name,'shelf-track-'+index)+'</div></div><div class="shelf-track" id="shelf-track-'+index+'">'+catalogEntries(shelf).map(({q,level},cardIndex)=>{
-  const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds),count=sizes.reduce((sum,n)=>sum+n,0),summary=QuizRoundPlans.label(rounds);
+  const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds),count=sizes.reduce((sum,n)=>sum+n,0),summary=sizes.length?QuizRoundPlans.label(rounds):'';
   const available=!q.media&&sizes.length===3&&sizes.every(n=>n>0),key=[q.category,q.topic,level.legacy||level.label].join('|'),completed=done.includes(key),cardId=q.category+'-'+q.topic+'-'+level.color;
   const unavailableText=q.media?'Нет подготовленного контента':level.legacy?'Недостаточно вопросов для 3 раундов':'Скоро · нет вопросов';
   return '<button type="button" class="catalog-card quiz-card '+(available?'':'unavailable-card')+'" data-qi="'+quizzes.indexOf(q)+'" data-level-key="'+level.color+'" data-card-id="'+safe(cardId)+'" '+(available?'':'disabled aria-disabled="true"')+' aria-label="'+safe(q.title+', '+level.label+(available?', '+summary:' — пока недоступен'))+'"><span class="level-chip" data-level="'+safe(level.label)+'">'+safe(level.label)+'</span><span class="card-copy"><span class="card-eyebrow">'+safe(q.category)+' · квиз</span><strong>'+safe(q.title)+(completed?' ✓':'')+'</strong><small>'+safe(q.desc)+'</small></span><span class="card-art">'+catalogArtwork(q,level,cardIndex)+'</span><span class="quiz-meta">'+(available?summary+(completed?' · пройден':''):unavailableText)+'</span></button>'

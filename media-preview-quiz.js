@@ -1,428 +1,112 @@
 (() => {
   'use strict';
+  const base = (id, text, explanation, media) => ({
+    id:'preview-'+id, text, explanation, media, source:'media-credits.html'
+  });
+  const image = (file, alt) => ({type:'image',src:'assets/'+file,alt});
+  const clip = (type, file, endSeconds) => ({type,src:'assets/licensed/'+file,endSeconds});
+  const pick = (id,text,answers,why,media,format) => ({...base(id,text,why,media),type:'choice',answers,correct:0,format});
+  const write = (id,text,correctAnswer,acceptableAnswers,why,media,format) => ({
+    ...base(id,text,why,media),type:'free-text',correctAnswer,acceptableAnswers,format
+  });
+  const sound = (asset, seconds) => clip('audio','sounds/s'+asset+'.mp3',seconds);
+  const flag = id => image('quiz-media/geo-'+id+'.jpg','Государственный флаг');
+
   window.QUIZ_MEDIA_PREVIEW = Object.freeze({
-  "category": "Медиапакет",
-  "topic": "Редакторский предпросмотр",
-  "title": "Предпросмотр медиапакета",
-  "description": "15 вопросов с кадрами, видео и звуком · редакторский пилот",
-  "cover": "film-cinema",
-  "previewOnly": true,
-  "rounds": [
-    {
-      "title": "Кино и короткая сцена",
-      "type": "choice",
-      "questions": [
-        {
-          "id": "film-i01",
-          "category": "Кино",
-          "topic": "Культовые фильмы",
-          "text": "Из какого фильма этот кадр?",
-          "answers": [
-            "Иван Васильевич меняет профессию",
-            "Операция «Ы»",
-            "Кавказская пленница",
-            "Бриллиантовая рука"
-          ],
-          "correct": 0,
-          "correctAnswer": "Иван Васильевич меняет профессию",
-          "acceptableAnswers": [
-            "Иван Васильевич меняет профессию"
-          ],
-          "explanation": "Правильный ответ: Иван Васильевич меняет профессию.",
-          "source": "https://mosfilm.ru/cinema/films/ivan-vasilevich-menyaet-professiyu/",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/film-i01.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "film-i02",
-          "category": "Кино",
-          "topic": "Культовые фильмы",
-          "text": "Из какого фильма этот кадр?",
-          "answers": [
-            "Бриллиантовая рука",
-            "Джентльмены удачи",
-            "Берегись автомобиля",
-            "Афоня"
-          ],
-          "correct": 0,
-          "correctAnswer": "Бриллиантовая рука",
-          "acceptableAnswers": [
-            "Бриллиантовая рука"
-          ],
-          "explanation": "Правильный ответ: Бриллиантовая рука.",
-          "source": "https://mosfilm.ru/cinema/films/brilliantovaya-ruka/",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/film-i02.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "film-v01",
-          "category": "Кино",
-          "topic": "Культовые фильмы",
-          "text": "Из какого фильма эта сцена?",
-          "answers": [
-            "Джентльмены удачи",
-            "Бриллиантовая рука",
-            "Афоня",
-            "Мимино"
-          ],
-          "correct": 0,
-          "correctAnswer": "Джентльмены удачи",
-          "acceptableAnswers": [
-            "Джентльмены удачи"
-          ],
-          "explanation": "Сцена «Куда пошёл?»; публикация канала «Киноконцерн Мосфильм».",
-          "source": "https://rutube.ru/video/9ae1034e76b7883f4ae21b65053eff47/",
-          "editorialStatus": "frame_checked_audio_pending",
-          "media": {
-            "type": "video",
-            "src": "assets/quiz-media/film-v01.mp4",
-            "startSeconds": 0,
-            "endSeconds": 12,
-            "revealEndSeconds": 12
-          }
-        },
-        {
-          "id": "film-i04",
-          "category": "Кино",
-          "topic": "Культовые фильмы",
-          "text": "Из какого фильма этот кадр?",
-          "answers": [
-            "Джентльмены удачи",
-            "Афоня",
-            "Мимино",
-            "Двенадцать стульев"
-          ],
-          "correct": 0,
-          "correctAnswer": "Джентльмены удачи",
-          "acceptableAnswers": [
-            "Джентльмены удачи"
-          ],
-          "explanation": "Правильный ответ: Джентльмены удачи.",
-          "source": "https://mosfilm.ru/cinema/films/dzhentlmeny-udachi/",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/film-i04.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "film-i05",
-          "category": "Кино",
-          "topic": "Культовые фильмы",
-          "text": "Из какого фильма этот кадр?",
-          "answers": [
-            "Любовь и голуби",
-            "Москва слезам не верит",
-            "Служебный роман",
-            "Ирония судьбы"
-          ],
-          "correct": 0,
-          "correctAnswer": "Любовь и голуби",
-          "acceptableAnswers": [
-            "Любовь и голуби"
-          ],
-          "explanation": "Правильный ответ: Любовь и голуби.",
-          "source": "https://mosfilm.ru/cinema/films/lyubov-i-golubi/",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/film-i05.jpg",
-            "startSeconds": 0
-          }
-        }
-      ]
-    },
-    {
-      "title": "Мемы: ответ своими словами",
-      "type": "free-text",
-      "questions": [
-        {
-          "id": "meme-i02",
-          "category": "Мемасики",
-          "topic": "Мем-квизы",
-          "text": "Как обычно называют этот мем?",
-          "answers": [
-            "Отвлёкшийся парень",
-            "Дрейк",
-            "Девушка-катастрофа",
-            "Две кнопки"
-          ],
-          "correct": 0,
-          "correctAnswer": "Отвлёкшийся парень",
-          "acceptableAnswers": [
-            "Отвлёкшийся парень",
-            "Distracted Boyfriend"
-          ],
-          "explanation": "Правильный ответ: Отвлёкшийся парень.",
-          "source": "https://www.meme-arsenal.com/en/create/chose?sort=latest&tag=guy+looks+back+at+girl+meme+template&type=all",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/meme-i02.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "meme-i03",
-          "category": "Мемасики",
-          "topic": "Мем-квизы",
-          "text": "Как обычно называют этот мем?",
-          "answers": [
-            "Две кнопки",
-            "Скрывающий боль Гарольд",
-            "Дрейк",
-            "Женщина кричит на кота"
-          ],
-          "correct": 0,
-          "correctAnswer": "Две кнопки",
-          "acceptableAnswers": [
-            "Две кнопки",
-            "Two Buttons"
-          ],
-          "explanation": "Правильный ответ: Две кнопки.",
-          "source": "https://www.meme-arsenal.com/en/create/template/11617571",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/meme-i03.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "meme-i05",
-          "category": "Мемасики",
-          "topic": "Мем-квизы",
-          "text": "Как обычно называют этот мем?",
-          "answers": [
-            "Скрывающий боль Гарольд",
-            "Дрейк",
-            "Гигачад",
-            "Грустный Киану"
-          ],
-          "correct": 0,
-          "correctAnswer": "Скрывающий боль Гарольд",
-          "acceptableAnswers": [
-            "Скрывающий боль Гарольд",
-            "Hide the Pain Harold"
-          ],
-          "explanation": "Правильный ответ: Скрывающий боль Гарольд.",
-          "source": "https://img-webcalypt.ru/tools/meme-generator/31474",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/meme-i05.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "meme-i06",
-          "category": "Мемасики",
-          "topic": "Мем-квизы",
-          "text": "Как обычно называют этот мем?",
-          "answers": [
-            "Женщина кричит на кота",
-            "Кот за ноутбуком",
-            "Наташа, мы всё уронили",
-            "Вы продоёте рыбов"
-          ],
-          "correct": 0,
-          "correctAnswer": "Женщина кричит на кота",
-          "acceptableAnswers": [
-            "Женщина кричит на кота",
-            "Woman Yelling At Cat"
-          ],
-          "explanation": "Правильный ответ: Женщина кричит на кота.",
-          "source": "https://www.pinterest.com/pin/woman-yelling-at-cat-blank-meme-template--74027987616078228/",
-          "editorialStatus": "image_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/meme-i06.jpg",
-            "startSeconds": 0
-          }
-        },
-        {
-          "id": "auto-i02",
-          "category": "Автомобили",
-          "topic": "Двигатели и техника",
-          "text": "Как называется выделенная цветом деталь, на которую указывает стрелка?",
-          "answers": [
-            "Поршень",
-            "Шатун",
-            "Коленвал",
-            "Распредвал"
-          ],
-          "correct": 0,
-          "correctAnswer": "Поршень",
-          "acceptableAnswers": [
-            "Поршень"
-          ],
-          "explanation": "Собственная схематическая иллюстрация. Правильный ответ: Поршень.",
-          "source": "scripts/content design: original SVG in repository",
-          "editorialStatus": "diagram_checked",
-          "media": {
-            "type": "image",
-            "src": "assets/quiz-media/auto-i02.svg",
-            "startSeconds": 0
-          }
-        }
-      ]
-    },
-    {
-      "title": "Музыкальные фрагменты",
-      "type": "choice",
-      "questions": [
-        {
-          "id": "music-008",
-          "category": "Музыка",
-          "topic": "Музыкальные группы",
-          "text": "Кто исполняет этот фрагмент?",
-          "answers": [
-            "Daft Punk",
-            "The Chemical Brothers",
-            "Justice",
-            "The Prodigy"
-          ],
-          "correct": 0,
-          "correctAnswer": "Daft Punk",
-          "acceptableAnswers": [
-            "Daft Punk",
-            "Дафт Панк"
-          ],
-          "explanation": "Запись: Daft Punk, Pharrell Williams & Nile Rodgers — Get Lucky. Использован фрагмент магазинного превью; не интро полной песни.",
-          "source": "https://music.apple.com/us/album/get-lucky/617154241?i=617154366&uo=4",
-          "editorialStatus": "needs_review",
-          "media": {
-            "type": "audio",
-            "src": "assets/quiz-media/music-008.mp3",
-            "startSeconds": 0,
-            "endSeconds": 9.984,
-            "revealEndSeconds": 9.984
-          }
-        },
-        {
-          "id": "music-009",
-          "category": "Музыка",
-          "topic": "Исполнители и хиты",
-          "text": "Кто исполняет этот фрагмент?",
-          "answers": [
-            "Britney Spears",
-            "Christina Aguilera",
-            "Madonna",
-            "Kylie Minogue"
-          ],
-          "correct": 0,
-          "correctAnswer": "Britney Spears",
-          "acceptableAnswers": [
-            "Britney Spears",
-            "Бритни Спирс"
-          ],
-          "explanation": "Запись: Britney Spears — Toxic. Использован фрагмент магазинного превью; не интро полной песни.",
-          "source": "https://music.apple.com/us/album/toxic/251947909?i=251948354&uo=4",
-          "editorialStatus": "needs_review",
-          "media": {
-            "type": "audio",
-            "src": "assets/quiz-media/music-009.mp3",
-            "startSeconds": 0,
-            "endSeconds": 9.984,
-            "revealEndSeconds": 9.984
-          }
-        },
-        {
-          "id": "music-010",
-          "category": "Музыка",
-          "topic": "Исполнители и хиты",
-          "text": "Кто исполняет этот фрагмент?",
-          "answers": [
-            "Michael Jackson",
-            "Prince",
-            "Stevie Wonder",
-            "Lionel Richie"
-          ],
-          "correct": 0,
-          "correctAnswer": "Michael Jackson",
-          "acceptableAnswers": [
-            "Michael Jackson",
-            "Майкл Джексон"
-          ],
-          "explanation": "Запись: Michael Jackson — Billie Jean. Использован фрагмент магазинного превью; не интро полной песни.",
-          "source": "https://music.apple.com/us/album/billie-jean/269572838?i=269573364&uo=4",
-          "editorialStatus": "needs_review",
-          "media": {
-            "type": "audio",
-            "src": "assets/quiz-media/music-010.mp3",
-            "startSeconds": 0,
-            "endSeconds": 9.984,
-            "revealEndSeconds": 9.984
-          }
-        },
-        {
-          "id": "music-011",
-          "category": "Музыка",
-          "topic": "Музыкальные группы",
-          "text": "Кто исполняет этот фрагмент?",
-          "answers": [
-            "a-ha",
-            "Duran Duran",
-            "Depeche Mode",
-            "Pet Shop Boys"
-          ],
-          "correct": 0,
-          "correctAnswer": "a-ha",
-          "acceptableAnswers": [
-            "a-ha",
-            "А-ха",
-            "Aha"
-          ],
-          "explanation": "Запись: a-ha — Take On Me. Использован фрагмент магазинного превью; не интро полной песни.",
-          "source": "https://music.apple.com/us/album/take-on-me/380907762?i=380907765&uo=4",
-          "editorialStatus": "needs_review",
-          "media": {
-            "type": "audio",
-            "src": "assets/quiz-media/music-011.mp3",
-            "startSeconds": 0,
-            "endSeconds": 10.008,
-            "revealEndSeconds": 10.008
-          }
-        },
-        {
-          "id": "music-012",
-          "category": "Музыка",
-          "topic": "Исполнители и хиты",
-          "text": "Кто исполняет этот фрагмент?",
-          "answers": [
-            "Rick Astley",
-            "George Michael",
-            "Billy Idol",
-            "Phil Collins"
-          ],
-          "correct": 0,
-          "correctAnswer": "Rick Astley",
-          "acceptableAnswers": [
-            "Rick Astley",
-            "Рик Эстли"
-          ],
-          "explanation": "Запись: Rick Astley — Never Gonna Give You Up. Использован фрагмент магазинного превью; не интро полной песни.",
-          "source": "https://music.apple.com/us/album/never-gonna-give-you-up/1559885420?i=1559885421&uo=4",
-          "editorialStatus": "needs_review",
-          "media": {
-            "type": "audio",
-            "src": "assets/quiz-media/music-012.mp3",
-            "startSeconds": 0,
-            "endSeconds": 10.008,
-            "revealEndSeconds": 10.008
-          }
-        }
-      ]
-    }
-  ]
-});
+    category:'Медиапакет', topic:'Редакторский предпросмотр', title:'Предпросмотр медиапакета',
+    description:'Кинокадры, фотографии, короткие записи и задания на внимание',
+    cover:'film-cinema', previewOnly:true,
+    rounds:[
+      {title:'Кадры и детали',type:'choice',questions:[
+        pick('moon-film','Как называется немой фильм с этим кадром?',[
+          'Путешествие на Луну','Аэлита','Метрополис','Космический рейс'
+        ],'Это сцена прилунения у Жоржа Мельеса.',clip('video','v03.mp4',11)),
+        pick('bunny','Кто выходит из норы?',[
+          'Кролик','Медведь','Белка','Лиса'
+        ],'Это главный герой короткометражки Big Buck Bunny.',clip('video','v01.mp4',12)),
+        pick('aelita','В каком немом фильме появляется эта героиня?',[
+          'Аэлита','Метрополис','Женщина на Луне','Космический рейс'
+        ],'Юлия Солнцева сыграла марсианскую правительницу в «Аэлите» Якова Протазанова.',
+        image('licensed/cinema-still-01.jpg','Чёрно-белый кинокадр с женщиной в необычном головном уборе')),
+        pick('vertov','Какой приём делает фигуру оператора крошечной на фоне камеры?',[
+          'Наложение изображений','Съёмка с рук','Замедленная съёмка','Панорамирование'
+        ],'В фильме Дзиги Вертова «Человек с киноаппаратом» объединены изображения аппарата и оператора.',
+        image('licensed/cinema-still-02.webp','Чёрно-белый кадр с большим аппаратом и фигурой человека')),
+        pick('ferrari','Как называется это купе Ferrari, выпущенное к сорокалетию марки?',[
+          'F40','F50','Testarossa','288 GTO'
+        ],'Ferrari F40 представили в 1987 году.',
+        image('licensed/car-01.webp','Красное клиновидное купе')),
+        pick('jupiter','Как называется вихрь, видимый к югу от экватора планеты?',[
+          'Большое красное пятно','Большое тёмное пятно','Гексагон','Малое тёмное пятно'
+        ],'Большое красное пятно — устойчивый антициклон на Юпитере.',
+        image('licensed/planet-01.webp','Полосатая планета с овальным вихрем')),
+        pick('canada','Флаг какой страны в кадре?',[
+          'Канада','Австрия','Дания','Перу'
+        ],'Кленовый лист в центре — элемент канадского флага.',flag('03')),
+        pick('japan','Какое государство использует этот флаг?',[
+          'Япония','Бангладеш','Палау','Тунис'
+        ],'На флаге Японии красный круг расположен на белом поле.',flag('02')),
+        pick('drums','Как называется этот короткий музыкальный приём?',[
+          'Барабанная дробь','Гитарное тремоло','Оркестровое пиццикато','Глиссандо'
+        ],'Быстро повторяемые удары по барабану создают дробь.',sound(424927,8)),
+        pick('door','Какой бытовой сигнал звучит?',[
+          'Дверной звонок','Гудок телефона','Цикл будильника','Сигнал духовки'
+        ],'Это запись дверного звонка.',sound(151893,2.52))
+      ]},
+      {title:'Назови увиденное и услышанное',type:'free-text',questions:[
+        write('sintel','Какое существо появляется рядом с героиней?', 'Дракон',['Дракончик','Dragon','Маленький дракон'],
+          'Героиня короткометражного фильма Sintel встречает маленького дракона.',clip('video','v02.mp4',9)),
+        write('elton','Как зовут музыканта в тёмных очках слева?', 'Элтон Джон',['Elton John','Элтон','Сэр Элтон Джон'],
+          'Слева британский музыкант Элтон Джон, справа его супруг Дэвид Ферниш.',clip('video','v05.mp4',6)),
+        write('taj','В каком городе стоит здание на фотографии?', 'Агра',['В Агре','Agra'],
+          'Тадж-Махал находится в индийском городе Агра.',
+          image('licensed/location-01.webp','Светлое здание с куполом и четырьмя минаретами')),
+        write('engine-part','Какую деталь указывает стрелка?', 'Шатун',['Шатун двигателя','Шатун поршня'],
+          'Шатун передаёт усилие поршня на коленвал.',image('licensed/auto-part-01.webp','Две металлические детали со стрелкой')),
+        write('switzerland','Назови страну по её квадратному флагу.', 'Швейцария',['Switzerland','Швейцарская Конфедерация'],
+          'Квадратное красное полотнище с белым крестом принадлежит Швейцарии.',flag('06')),
+        write('focus','Какой прибор сфокусировался и сделал снимок?', 'Фотоаппарат',['Камера','Фотокамера','Фотоаппарат Nikon'],
+          'Слышны автофокус и затвор фотоаппарата Nikon.',sound(398412,.4)),
+        write('typewriter','На чём печатают?', 'Печатная машинка',['Машинка','Пишущая машинка','Печатная машина'],
+          'Это механические удары клавиш пишущей машинки.',sound(204465,7.58)),
+        write('pour','Во что наливают воду?', 'Стакан',['В стакан','Стеклянный стакан'],
+          'На записи в стакан наливают воду.',sound(420867,4.92)),
+        write('elise','Назови пьесу Бетховена по первым нотам.', 'К Элизе',['К Элизе Бетховен','Für Elise','Fur Elise','For Elise'],
+          'Это фортепианная пьеса «К Элизе» в исполнении V. Gao.',clip('audio','a03.mp3',9)),
+        write('ballet','Из какого балета взята тема, которую слышно в записи?', 'Щелкунчик',['The Nutcracker','Nutcracker','Балет Щелкунчик'],
+          'У Петра Чайковского это танец Феи Драже из «Щелкунчика». Звучит аранжировка Кевина Маклауда.',clip('audio','a04.mp3',12))
+      ]},
+      {title:'Медиафинал',type:'choice',requiredFormats:['video','listening','estimate','detail'],questions:[
+        write('mariah','Назови певицу в кадре. Подсказка: её рождественский альбом называется Merry Christmas.',
+          'Мэрайя Кэри',['Mariah Carey','Мэрайа Кэри','Мэрайя Кери','Мерайя Кэри'],
+          'На видео Мэрайя Кэри на благотворительном мероприятии.',clip('video','v06.mp4',6),'video'),
+        write('train','Назови транспорт по звуку. Подсказка: его приводит в движение паровая машина.',
+          'Паровоз',['Паровой поезд','Паровой локомотив','Поезд'],'В записи паровоз шотландского поезда Jacobite.',sound(203175,8),'listening'),
+        {...base('dots','Оцени, сколько кружков на изображении. Побеждает ближайший ответ.',
+          'В сетке 63 места, 7 пустых, значит на рисунке 56 кружков.',
+          image('quiz-media/closest-count.webp','Цветные кружки на тёмном поле')),
+          type:'closest',format:'estimate',correctValue:'56',answerMode:'number',unit:''},
+        pick('instrument','Какой инструмент держит музыкант у плеча справа?',[
+          'Скрипка','Виолончель','Кларнет','Мандолина'
+        ],'В концертной записи Mortaz справа видна скрипка.',clip('video','v04.mp4',9),'detail'),
+        pick('ukulele','Какой инструмент передаёт лёгкий щипковый рисунок?',[
+          'Укулеле','Труба','Виолончель','Малый барабан'
+        ],'В Carefree Кевина Маклауда звучит укулеле.',clip('audio','a01.mp3',12)),
+        pick('harmonica','Какой инструмент звучит в записи?',[
+          'Губная гармоника','Аккордеон','Мелодика','Кларнет'
+        ],'Исполнитель играет на губной гармонике.',sound(116872,2.99)),
+        write('accordion','Какой клавишный инструмент с мехом звучит в записи?',
+          'Аккордеон',['Баян','Гармонь','Accordion'],'В исходной записи звучит аккордеон.',sound(424598,8)),
+        pick('neptune','Какую планету сфотографировал «Вояджер-2»?',[
+          'Нептун','Уран','Земля','Сатурн'
+        ],'Это снимок Нептуна PIA01492, NASA/JPL.',image('quiz-media/science-i01.jpg','Синяя планета на чёрном фоне')),
+        pick('glass','Что повредилось в этой записи?',[
+          'Оконное стекло','Пластиковая крышка','Глиняная кружка','Керамическая плитка'
+        ],'Источник звука — разбитое оконное стекло.',sound(389793,2.25)),
+        write('armstrong','Чей голос звучит в радиозаписи первого шага человека на Луне?',
+          'Нил Армстронг',['Армстронг','Neil Armstrong','Armstrong'],
+          'Это архив NASA, радиосвязь экспедиции «Аполлон-11».',clip('audio','a05.mp3',7.15))
+      ]}
+    ]
+  });
 })();

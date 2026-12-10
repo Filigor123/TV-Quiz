@@ -395,9 +395,7 @@
   function plan(quiz, pool) {
     if (quiz.multiRound) return withFinalFormats(extendFinal(window.QUIZ_SLENG.rounds,extra.slang),
       {chat:['slang-chat-imba','slang-chat-crush'],restore:[slangMissing.id,shortened.id],usage:['slang-chat-skuf']},[slangMissing,shortened]);
-    if (quiz.multiQuiz === window.QUIZ_AUDIO) return quiz.multiQuiz.rounds;
-    if (quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_VIDEO),
-      {scene:['licensed-v01','licensed-v02'],instrument:['licensed-a02'],rhythm:['rock-riff']},[window.QUIZ_LICENSED_AUDIO[1],rockAuditions[0]]);
+    if (quiz.multiQuiz === window.QUIZ_AUDIO || quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return quiz.multiQuiz.rounds;
     if (quiz.multiQuiz === window.QUIZ_FACTS) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds,extra.facts),
       {claim:['fact-nasa','fact-pdf'],letter:[abbreviation.id],correction:[correction.id]},[abbreviation,correction]);
     if (quiz.multiQuiz === window.QUIZ_SCRAMBLED) {

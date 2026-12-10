@@ -62,5 +62,5 @@ const quiz = {
 };
 
 const output = `(() => {\n  'use strict';\n  window.QUIZ_MEDIA_PREVIEW = Object.freeze(${JSON.stringify(quiz, null, 2)});\n})();\n`;
-fs.writeFileSync(path.join(root, 'media-preview-quiz.js'), output);
-console.log(`Wrote ${quiz.rounds.reduce((sum, round) => sum + round.questions.length, 0)} media-preview questions.`);
+// Export the historical editorial pack to stdout. The catalog uses the cleared deck.
+process.stdout.write(output);
