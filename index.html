@@ -313,8 +313,9 @@ const quizLevels=[
  {label:'Средний',legacy:'Средний',color:'medium'},
  {label:'Сложный',legacy:'Сложный',color:'hard'},
  {label:'Эксперт',legacy:'Эксперт',color:'expert'},
- {label:'Экстрим',legacy:null,color:'extreme'}
+ {label:'Экстрим',legacy:'Экстрим',color:'extreme'}
 ];
+const advancedDecks={'Эксперт':window.QUIZ_EXPERT_DECKS,'Экстрим':window.QUIZ_EXTREME_DECKS};
 const topicDescriptions={
  'Музыкальные группы':'Группы и исполнители разных эпох','Исполнители и хиты':'Голоса, песни и музыкальные альбомы',
  'Культовые фильмы':'Герои, сцены и фильмы','Актёры и режиссёры':'Лица большого кино и авторы картин',
@@ -327,7 +328,10 @@ const sceneLevelSuffix={'Средний':'medium','Сложный':'hard'};
 const separateEasyScenes=new Set(['screen-worlds','big-cinema','auto-cars','auto-engine','space-discoveries','science-space']);
 function quizScenePath(quiz,difficulty){
  if(!quiz)return '';
- if(difficulty==='Эксперт')return 'assets/catalog/'+quiz.id+'-expert.webp';
+ if(advancedDecks[difficulty]){
+  const level=quizLevels.find(level=>level.legacy===difficulty);
+  return 'assets/catalog/'+quiz.id+'-'+level.color+'.webp';
+ }
  const suffix=difficulty==='Лёгкий'&&separateEasyScenes.has(quiz.id)?'easy':sceneLevelSuffix[difficulty];
  const artwork=suffix?quiz.id+'-'+suffix+'-scene':
   quiz.id==='rock-legends'?'rock-legends-scene':quiz.collection?quiz.cover:quiz.id;
@@ -370,7 +374,7 @@ function quizPool(q,level){
  return [...original,...additions];
 }
 function quizPlan(q,level){
- if(level==='Эксперт')return window.QUIZ_EXPERT_DECKS[q.id]||[];
+ if(advancedDecks[level])return advancedDecks[level][q.id]||[];
  return QuizRoundPlans.plan(q,quizPool(q,level));
 }
 function catalogEntries(shelf){
