@@ -53,7 +53,9 @@ fs.mkdirSync(artifacts,{recursive:true});
     formats=deck.filter(item=>item.roundIndex===2).map(item=>item.format).filter(Boolean);
     if(requirements.some(format=>!formats.includes(format)))throw Error(q.id+' missing finale format');
     const firstRules=deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n');
+    const firstDeck=deck.map(item=>[item.id||item.text,item.type,item.format]);
     if(!makeDeck())throw Error(q.id+' replay not available');
+    if(JSON.stringify(firstDeck)!==JSON.stringify(deck.map(item=>[item.id||item.text,item.type,item.format])))throw Error(q.id+' changed ordered questions or formats on replay');
     if(requirements.some(format=>!deck.some(item=>item.roundIndex===2&&item.format===format)))throw Error(q.id+' missing finale format on replay');
     if(firstRules!==deck.filter(item=>item.roundQuestionNumber===1).map(rulesForRound).join('\n'))throw Error(q.id+' changed rules on replay');
    }
@@ -101,7 +103,7 @@ fs.mkdirSync(artifacts,{recursive:true});
    await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').focus();await host.keyboard.press('Enter');
    if(process.env.TV_TEST_MEDIA_FAILURE==='1'){
     let failedRequests=0;
-    await host.route('**/sound-001.mp3',route=>{failedRequests++;return route.abort()});
+    await host.route('**/s398412.mp3',route=>{failedRequests++;return route.abort()});
     await host.locator('#beginRound').click();
     await host.locator('#continueQuestionBtn').waitFor({state:'visible'});
     await host.keyboard.press('Enter');

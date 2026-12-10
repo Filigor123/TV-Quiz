@@ -321,7 +321,10 @@
     ['О цвете ручки сведений недостаточно','Ручка обязательно синяя','Ручка точно не синяя','В коробке лежат только синие вещи'],
     'Условие ничего не говорит о цвете остальных предметов в коробке.',''),type:'choice',format:'deduction'};
   const autoActivity = {title:'Найди деталь по схеме',practice:[autoPart],formats:{'auto-3':'marking'},
-    extra:[autoDiagnosis,autoCapacity]};
+    extra:[autoDiagnosis,autoCapacity,{...written('auto-listen-start',
+      'Слышно краткий механический звук, затем устойчивый шум мотора. Двигатель запустился или заглох?',
+      'Запустился',['Завёлся','Запустился двигатель','Завелся двигатель','Завелся мотор'],'Сначала ненадолго включается стартер, затем двигатель работает самостоятельно.',
+      {type:'audio',src:'assets/licensed/sounds/s405322.mp3',endSeconds:8}),format:'engine-sound'}]};
   const geoActivity = (mapIndex,a,b,title,application,direction) => {
     const country=flag(a);
     const map={...country,text:'Назови страну, выделенную цветом на карте.',
@@ -346,12 +349,13 @@
     'visual-logic':logicActivity,'logic-numbers':logicActivity
   };
 
-  function activityRoundPlan(activity, warmup, finale) {
+  function activityRoundPlan(quizId, activity, warmup, finale) {
     const {title, practice, formats, extra = [], finale: customFinal} = activity;
-    const reservedIds = new Set(practice.map(question=>question.id));
+    const challenge = [...practice,...(window.QUIZ_WRITTEN_ADDITIONS?.[quizId] || [])].slice(0,10);
+    const reservedIds = new Set(challenge.map(question=>question.id));
     return [
       {title:'Разминка',type:'choice',questions:warmup},
-      {title,type:'free-text',allowWager:true,questions:practice},
+      {title,type:'free-text',allowWager:true,questions:challenge},
       {...(customFinal||{
         ...finale, title:'Разные задания', requiredFormats:[...new Set([
           ...Object.values(formats),...extra.map(question=>question.format||formats[question.id]).filter(Boolean)
@@ -388,19 +392,10 @@
     media:{type:'image',src:'assets/quiz-media/closest-count.webp',alt:'Цветные кружки на тёмном поле'}};
   const estimatePractice=number('closest-numeric-practice','Представь, что 17 одинаковых коробок стоят в одном ряду без зазоров. Каждая шириной 24 см. Сколько сантиметров занимает ряд?',
     408,'17 × 24 см = 408 см.');
-  const nasaVoice = written('sound-nasa-first-step','Послушай запись радиосвязи. Кто произнёс эту фразу, впервые ступив на Луну?',
-    'Нил Армстронг',['Армстронг','Neil Armstrong','Armstrong'],'Голос Нила Армстронга записан во время высадки экипажа «Аполлона-11».',
-    {type:'audio',src:'assets/licensed/a05.mp3',endSeconds:7.15});
-
   function plan(quiz, pool) {
     if (quiz.multiRound) return withFinalFormats(extendFinal(window.QUIZ_SLENG.rounds,extra.slang),
       {chat:['slang-chat-imba','slang-chat-crush'],restore:[slangMissing.id,shortened.id],usage:['slang-chat-skuf']},[slangMissing,shortened]);
-    if (quiz.multiQuiz === window.QUIZ_AUDIO) {
-      const [first,second,final]=quiz.multiQuiz.rounds;
-      const challenge={...second,questions:[...second.questions,nasaVoice]};
-      return withFinalFormats(extendFinal([first,challenge,final], window.QUIZ_LICENSED_AUDIO),
-        {intro:['music-003','music-004','music-005','music-006','music-007'],instrument:['licensed-a01','licensed-a02'],rhythm:['rock-count']},[rockAuditions.find(question=>question.id==='rock-count')]);
-    }
+    if (quiz.multiQuiz === window.QUIZ_AUDIO) return quiz.multiQuiz.rounds;
     if (quiz.multiQuiz === window.QUIZ_MEDIA_PREVIEW) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds, window.QUIZ_LICENSED_VIDEO),
       {scene:['licensed-v01','licensed-v02'],instrument:['licensed-a02'],rhythm:['rock-riff']},[window.QUIZ_LICENSED_AUDIO[1],rockAuditions[0]]);
     if (quiz.multiQuiz === window.QUIZ_FACTS) return withFinalFormats(extendFinal(quiz.multiQuiz.rounds,extra.facts),
@@ -427,7 +422,7 @@
     const split=Math.ceil(Math.min(20,unique.length)/2);
     if (activity && unique.length>1) {
       const eligible=unique.filter(question=>!usedIds.has(question.id));
-      if (eligible.length) return activityRoundPlan(activity,eligible.slice(0,10),finale);
+      if (eligible.length) return activityRoundPlan(quiz.id,activity,eligible.slice(0,10),finale);
     }
     return [
       {title:'Разминка',type:'choice',questions:unique.slice(0,split)},
@@ -437,30 +432,15 @@
   }
   function extendFinal(rounds,questions){return rounds.map((r,i)=>i===2?{...r,questionLimit:Math.min(10,r.questions.length),questions:[...r.questions,...questions]}:r);}
   function counts(rounds) {return rounds.map(r => Math.min(r.questionLimit||10,r.questions.length));}
-  const previousFinals=new Map();
-  function select(rounds,key,random=Math.random){
-    return rounds.map((r,i)=>{
-      const count=counts([r])[0];
-      if(i!==2)return r.questions.slice(0,count);
-      const pool=r.questions.slice();
-      for(let j=pool.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]];}
+  function select(rounds){
+    return rounds.map((round,index)=>{
+      const count=counts([round])[0];
+      if(index!==2)return round.questions.slice(0,count);
       const id=q=>q.id||q.text;
-      const requirements=r.requiredFormats|| (r.requireMedia?['media']:[]);
       const format=q=>q.format||(q.media?'media':'text');
-      const reserved=requirements.map(kind=>pool.find(q=>format(q)===kind)).filter(Boolean);
-      const reservedIds=new Set(reserved.map(id));
-      const picked=[...reserved,...pool.filter(q=>!reservedIds.has(id(q)))].slice(0,count);
-      const previous=previousFinals.get(key);
-      // A replay must change the set, even when the random draw repeats it.
-      if(previous&&pool.length>count&&picked.every(q=>previous.has(id(q)))){
-        const replacement=pool.find(q=>!previous.has(id(q)));
-        if(replacement){
-          const replaceAt=picked.length>reserved.length?picked.length-1:picked.findIndex(q=>format(q)===format(replacement));
-          if(replaceAt>=0)picked[replaceAt]=replacement;
-        }
-      }
-      previousFinals.set(key,new Set(picked.map(id)));
-      return picked;
+      const requirements=round.requiredFormats||(round.requireMedia?['media']:[]);
+      const reserved=requirements.map(kind=>round.questions.find(q=>format(q)===kind)).filter(Boolean);
+      return [...new Map([...reserved,...round.questions].map(q=>[id(q),q])).values()].slice(0,count);
     });
   }
   function label(rounds) {

@@ -89,6 +89,34 @@ async function main() {
    assert.ok(third.y+third.height<=height,`third shelf fits ${width}: ${third.y+third.height}`);
    await page.screenshot({path:path.join(out,`tv-catalog-${width}.png`)});
   }
+  // The pointer controls reach even the last locked card in each horizontal shelf.
+  for(const [width,height] of [[1920,1080],[3840,2160],[390,844]]){
+   await page.setViewportSize({width,height});
+   for(const shelf of await page.locator('.shelf').all()){
+    const track=shelf.locator('.shelf-track');
+    const left=shelf.locator('[data-scroll="-1"]'),right=shelf.locator('[data-scroll="1"]');
+    const overflow=await track.evaluate(el=>el.scrollWidth>el.clientWidth+1);
+    if(!overflow){await left.waitFor({state:'hidden',timeout:3000});continue;}
+    await left.waitFor({state:'visible',timeout:3000});
+    await left.scrollIntoViewIfNeeded();
+    assert.equal(await left.getAttribute('aria-disabled'),'true');
+    const count=await track.locator('.catalog-card').count();
+    let clicks=0;
+    while(await right.getAttribute('aria-disabled')==='false'&&clicks<count){
+     const x=await track.evaluate(el=>el.scrollLeft);
+     await right.click();
+     assert.ok(await track.evaluate(el=>el.scrollLeft)>x,'right arrow must scroll');
+     clicks++;
+    }
+    assert.equal(await right.getAttribute('aria-disabled'),'true');
+    assert(await track.evaluate(el=>el.lastElementChild.getBoundingClientRect().right<=el.getBoundingClientRect().right+2));
+    await left.click();
+    assert.equal(await right.getAttribute('aria-disabled'),'false');
+    await track.evaluate(el=>el.scrollLeft=0);
+   }
+  }
+  await page.goto(url);
+  await page.waitForFunction(()=>document.activeElement?.classList.contains('catalog-card'));
   await page.setViewportSize({width:1920,height:1080});
   assert.equal(await page.locator('#gameSettings,#questionCount,#timeLimit,#timerMode').count(),0,'no setup controls');
   assert.equal(await page.locator('.hero,.level-legend,.remote-hint').count(),0,'approved clean header');
@@ -98,6 +126,7 @@ async function main() {
   assert.match(await focused().getAttribute('data-card-id'),/Queen-easy$/,'newly playable Queen card after skipping unavailable expert/extreme');
   await legacy(40);assert.match(await focused().getAttribute('data-card-id'),/^Кино/);
   const selected=await focused().getAttribute('data-card-id');
+  const shelfPosition=await focused().evaluate(el=>el.closest('.shelf-track').scrollLeft);
   await legacy(13);assert.equal(await focused().getAttribute('id'),'backLobby','card opens QR directly');
   assert.equal(await page.locator('#startGame').isDisabled(),true);
   await key('ArrowDown');assert.equal(await focused().getAttribute('id'),'joinLink');
@@ -106,6 +135,7 @@ async function main() {
   assert.equal(await page.locator('#joinLink').getAttribute('href'),await page.locator('#qr').getAttribute('data-url'));
   assert.deepEqual(await page.evaluate(()=>audioCalls),[],'lobby is silent');
   await legacy(461);assert.equal(await focused().getAttribute('data-card-id'),selected,'LG Back restores card');
+  assert.equal(await focused().evaluate(el=>el.closest('.shelf-track').scrollLeft),shelfPosition,'Back restores the shelf position');
   assert.equal(await page.evaluate(()=>testPeers[0].destroyed),true,'Back destroys old room');
   await key('Enter');await page.goBack();await page.waitForFunction(id=>document.activeElement?.dataset.cardId===id,selected);
   assert.equal(await focused().getAttribute('data-card-id'),selected,'browser Back restores card');
