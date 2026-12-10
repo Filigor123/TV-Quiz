@@ -263,6 +263,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="finale-extras.js"></script>
 <script src="bank-supplements.js"></script>
 <script src="licensed-media.js"></script>
+<script src="written-questions.js"></script>
 <script src="round-plans.js"></script>
 <script src="room-link.js"></script>
 <script src="peer-id.js"></script>
@@ -380,29 +381,75 @@ function catalogArtwork(quiz,level,index){
  return '<img src="assets/catalog/'+cover+'.webp" alt="" '+priority+'>';
 }
 function readCatalogList(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
-function quizCountLabel(count){const lastDigit=count%10,lastTwo=count%100,word=lastDigit===1&&lastTwo!==11?'квиз':lastDigit>=2&&lastDigit<=4&&(lastTwo<12||lastTwo>14)?'квиза':'квизов';return count+' '+word}
-function saveCatalogReturn(btn){catalogReturnId=btn.dataset.cardId;try{localStorage.setItem('tvquiz.return-focus',btn.dataset.cardId);localStorage.setItem('tvquiz.return-y',String(window.scrollY));localStorage.setItem('tvquiz.return-x',JSON.stringify([...document.querySelectorAll('.shelf-track')].map(track=>track.scrollLeft)))}catch(e){}}
-let catalogReturnId='';
+function shelfScrollButton(direction,name,trackId){
+ const label=direction<0?'Прокрутить влево':'Прокрутить вправо';
+ return '<button class="shelf-scroll" type="button" data-scroll="'+direction+'" aria-controls="'+trackId+'" aria-label="'+safe(label+' · '+name)+'">'+(direction<0?'‹':'›')+'</button>';
+}
+function setUpShelfScroll(shelf){
+ const track=shelf.querySelector('.shelf-track');
+ const [previous,next]=shelf.querySelectorAll('.shelf-scroll');
+ const update=()=>{
+  const maximum=track.scrollWidth-track.clientWidth;
+  previous.parentElement.hidden=maximum<=1;
+  previous.setAttribute('aria-disabled',String(track.scrollLeft<=1));
+  next.setAttribute('aria-disabled',String(track.scrollLeft>=maximum-1));
+ };
+ for(const button of [previous,next]){
+  button.addEventListener('click',()=>{
+   if(button.getAttribute('aria-disabled')==='true')return;
+   const [first,second]=track.children;
+   track.scrollLeft+=Number(button.dataset.scroll)*(second.offsetLeft-first.offsetLeft);
+   update();
+  });
+ }
+ track.addEventListener('scroll',update,{passive:true});
+ if(typeof ResizeObserver==='function')new ResizeObserver(update).observe(track);
+ else window.addEventListener('resize',update);
+ update();
+}
+function saveCatalogReturn(btn){
+ catalogReturn={
+  cardId:btn.dataset.cardId,
+  y:window.scrollY,
+  positions:Array.from(document.querySelectorAll('.shelf-track'),track=>track.scrollLeft)
+ };
+ try{
+  localStorage.setItem('tvquiz.return-focus',catalogReturn.cardId);
+  localStorage.setItem('tvquiz.return-y',String(catalogReturn.y));
+  localStorage.setItem('tvquiz.return-x',JSON.stringify(catalogReturn.positions));
+ }catch(e){}
+}
+let catalogReturn;
 function restoreCatalogReturn(){
- requestAnimationFrame(()=>{
-  let positions=[],y=0;
-  try{catalogReturnId=localStorage.getItem('tvquiz.return-focus')||catalogReturnId;positions=JSON.parse(localStorage.getItem('tvquiz.return-x')||'[]');y=Number(localStorage.getItem('tvquiz.return-y'))||0}catch(e){}
-  document.querySelectorAll('.shelf-track').forEach((track,index)=>track.scrollLeft=positions[index]||0);
-  window.scrollTo(0,y);
-  const cards=[...document.querySelectorAll('.catalog-card:not(:disabled)')];
-  const card=cards.find(item=>item.dataset.cardId===catalogReturnId)||cards[0];
-  if(card){if(window.TVNavigation)window.TVNavigation.focus(card);else card.focus()}
+ let cardId='',y=0,positions=[];
+ if(catalogReturn)({cardId,y,positions}=catalogReturn);
+ else try{
+  cardId=localStorage.getItem('tvquiz.return-focus')||'';
+  y=Number(localStorage.getItem('tvquiz.return-y'))||0;
+  positions=readCatalogList('tvquiz.return-x');
+ }catch(e){}
+ document.querySelectorAll('.shelf-track').forEach((track,index)=>{
+  track.scrollLeft=positions[index]||0;
+  track.dispatchEvent(new Event('scroll'));
  });
+ window.scrollTo({top:y,left:0,behavior:'instant'});
+ const cards=[...document.querySelectorAll('.catalog-card:not(:disabled)')];
+ const card=cards.find(item=>item.dataset.cardId===cardId)||cards[0];
+ if(card){
+  if(window.TVNavigation)window.TVNavigation.focus(card);
+  else card.focus({preventScroll:true});
+ }
 }
 function rememberCompletedQuiz(){const key=[selectedCategory,selectedTopic,selectedDifficulty].join('|');try{const done=readCatalogList('tvquiz.completed');if(!done.includes(key))done.push(key);localStorage.setItem('tvquiz.completed',JSON.stringify(done))}catch(e){}}
 function renderCatalog(){
- const questions=window.QUIZ_QUESTIONS||[],done=readCatalogList('tvquiz.completed');
- $('quizCatalog').innerHTML=shelves.map((shelf,index)=>'<section class="shelf" data-shelf="'+index+'" aria-label="'+safe(shelf.name)+'"><div class="shelf-heading"><h3><span aria-hidden="true">'+shelf.icon+'</span> '+safe(shelf.name)+'</h3><span>'+quizCountLabel(shelf.items.length)+'</span></div><div class="shelf-track">'+catalogEntries(shelf).map(({q,level},cardIndex)=>{
+ const done=readCatalogList('tvquiz.completed');
+ $('quizCatalog').innerHTML=shelves.map((shelf,index)=>'<section class="shelf" data-shelf="'+index+'" aria-label="'+safe(shelf.name)+'"><div class="shelf-heading"><h3><span aria-hidden="true">'+shelf.icon+'</span> '+safe(shelf.name)+'</h3><div class="shelf-scroll-controls">'+shelfScrollButton(-1,shelf.name,'shelf-track-'+index)+shelfScrollButton(1,shelf.name,'shelf-track-'+index)+'</div></div><div class="shelf-track" id="shelf-track-'+index+'">'+catalogEntries(shelf).map(({q,level},cardIndex)=>{
   const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds),count=sizes.reduce((sum,n)=>sum+n,0),summary=QuizRoundPlans.label(rounds);
   const available=!q.media&&sizes.length===3&&sizes.every(n=>n>0),key=[q.category,q.topic,level.legacy||level.label].join('|'),completed=done.includes(key),cardId=q.category+'-'+q.topic+'-'+level.color;
   const unavailableText=q.media?'Нет подготовленного контента':level.legacy?'Недостаточно вопросов для 3 раундов':'Скоро · нет вопросов';
   return '<button type="button" class="catalog-card quiz-card '+(available?'':'unavailable-card')+'" data-qi="'+quizzes.indexOf(q)+'" data-level-key="'+level.color+'" data-card-id="'+safe(cardId)+'" '+(available?'':'disabled aria-disabled="true"')+' aria-label="'+safe(q.title+', '+level.label+(available?', '+summary:' — пока недоступен'))+'"><span class="level-chip" data-level="'+safe(level.label)+'">'+safe(level.label)+'</span><span class="card-copy"><span class="card-eyebrow">'+safe(q.category)+' · квиз</span><strong>'+safe(q.title)+(completed?' ✓':'')+'</strong><small>'+safe(q.desc)+'</small></span><span class="card-art">'+catalogArtwork(q,level,cardIndex)+'</span><span class="quiz-meta">'+(available?summary+(completed?' · пройден':''):unavailableText)+'</span></button>'
  }).join('')+'</div></section>').join('');
+ document.querySelectorAll('.shelf').forEach(setUpShelfScroll);
  document.querySelectorAll('[data-qi]:not(:disabled)').forEach(btn=>btn.addEventListener('click',()=>{
   const q=quizzes[Number(btn.dataset.qi)],level=quizLevels.find(item=>item.color===btn.dataset.levelKey);
    selectedQuiz=q;selectedCategory=q.category;selectedTopic=q.topic;selectedDifficulty=(q.multiRound||q.multiQuiz)?'multi':level.legacy;selectedMultiQuiz=q.multiQuiz||null;selectedFixedQuiz=q.collection?collectionPool(q).filter(item=>item.difficulty===level.legacy):q.fixedQuiz||null;
@@ -477,7 +524,7 @@ function makeDeck(){
  if(!quiz)return false;
  const rounds=quizPlan(quiz,selectedDifficulty),counts=QuizRoundPlans.counts(rounds);
  if(counts.length!==3||counts.some(n=>!n)){$('status').textContent='Для трёх раундов ещё не хватает вопросов.';return false}
- const selectedRounds=QuizRoundPlans.select(rounds,quiz.id+':'+selectedDifficulty);
+ const selectedRounds=QuizRoundPlans.select(rounds);
  const writingRounds=rounds.map(item=>item.questions.some(question=>(question.type||item.type)==='free-text'));
  deck=rounds.flatMap((item,roundIndex)=>selectedRounds[roundIndex].map((q,index)=>{
   const type=q.type||item.type;

@@ -29,10 +29,20 @@
   function refresh() {
     const root = scope();
     const active = document.activeElement;
-    if (!root || (root.contains(active) && visible(active) && (active.matches(controls)||active.closest(editable)))) return;
+    if (!root || (root.contains(active) && (visible(active) || active.matches('.shelf-scroll')) && (active.matches(controls)||active.closest(editable)))) return;
     focus(root.id === 'catalogHome' ? (visible(lastCard) ? lastCard : firstCard(root)) : items()[0]);
   }
   function moveCatalog(root, current, key) {
+    if (current.matches('.shelf-scroll')) {
+      const row = current.closest('.shelf');
+      const track = row.querySelector('.shelf-track');
+      const left = track.getBoundingClientRect().left;
+      const cards = Array.from(track.querySelectorAll('.catalog-card')).filter(visible);
+      const nearest = cards.reduce((best,card) =>
+        !best || Math.abs(card.getBoundingClientRect().left-left)<Math.abs(best.getBoundingClientRect().left-left) ? card : best, null);
+      focus(nearest || firstCard(root));
+      return;
+    }
     if (!current.matches('.catalog-card')) {
       if (key === 'ArrowDown' || key === 'ArrowRight') focus(visible(lastCard) ? lastCard : firstCard(root));
       return;
@@ -78,10 +88,10 @@
     if (key === 'Back') { document.dispatchEvent(new CustomEvent('tv-back')); return; }
     refresh();
     const current = document.activeElement, list = items();
-    if (!list.includes(current)) return;
+    if (!list.includes(current) && !current.matches('.shelf-scroll')) return;
     if (key === 'Enter') {
       if (current.tagName === 'SELECT') focus(list[list.indexOf(current) + 1]);
-      else current.click();
+      else if (current.getAttribute('aria-disabled') !== 'true') current.click();
       return;
     }
     const root=scope();

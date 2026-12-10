@@ -116,6 +116,26 @@ html[data-tv-input="dpad"] #catalogHome button { cursor: none; }
   background: linear-gradient(90deg, var(--heading-accent), transparent 82%);
   opacity: .42;
 }
+#catalogHome .shelf-scroll-controls:not([hidden]) {
+  order: 1;
+  display: flex;
+  gap: clamp(6px, .55vw, 18px);
+}
+#catalogHome .shelf-scroll {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 3vw, 108px);
+  height: max(32px, 3.8vh);
+  padding: 0;
+  font: 600 clamp(25px, 2.2vw, 76px)/.8 system-ui, sans-serif;
+  color: #eef4ff;
+  background: #131d38;
+  border: 1px solid #879dd477;
+  border-radius: .45em;
+}
+#catalogHome .shelf-scroll[aria-disabled="true"] { opacity: .42; cursor: default; }
+#catalogHome .shelf-scroll[aria-disabled="false"]:hover,
+#catalogHome .shelf-scroll:focus-visible { color: #fff; border-color: #fff; background: #304477; }
 #catalogHome .shelf-track {
   gap: .85vw;
   padding: .6vh .35vw .7vh;
