@@ -34,6 +34,15 @@
     focus(root.id === 'catalogHome' ? (visible(lastCard) ? lastCard : firstCard(root)) : items()[0]);
   }
   function moveCatalog(root, current, key) {
+    if(!document.body.classList.contains('episode-list-open')){
+      if(current.id==='playEpisode'&&(key==='ArrowLeft'||key==='ArrowRight')){window.QuizEpisodeSelection?.move(key==='ArrowRight'?1:-1);return;}
+      if(current.id==='oldCatalog'&&key==='ArrowDown'){window.QuizEpisodeSelection?.focusSelected();return;}
+      if(current.matches('.episode-tab')){
+        if(key==='ArrowLeft'||key==='ArrowRight')window.QuizEpisodeSelection?.move(key==='ArrowRight'?1:-1,true);
+        else if(key==='ArrowUp')focus(document.getElementById('playEpisode'));
+        return;
+      }
+    }
     if (current.matches('.shelf-scroll')) {
       const row = current.closest('.shelf');
       const track = row.querySelector('.shelf-track');

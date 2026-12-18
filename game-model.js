@@ -120,6 +120,11 @@
 
   function isFreeTextCorrect(question, answer) {
     if (typeof answer !== 'string' || !question) return false;
+    if(question.editorial){
+      if(question.numericInput)return answer.trim()===String(question.correctValue).trim();
+      const editorialNormalize=value=>String(value).trim().toLocaleLowerCase('ru-RU').replace(/ё/g,'е');
+      return [question.correctAnswer,...(question.acceptableAnswers||[])].some(value=>editorialNormalize(value)===editorialNormalize(answer));
+    }
     const normalize = (value) => String(value).normalize('NFKC').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/[’'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
     const submitted = normalize(answer);
     const accepted = [question.correctAnswer, ...(question.acceptableAnswers || [])].filter(Boolean).map(normalize);
