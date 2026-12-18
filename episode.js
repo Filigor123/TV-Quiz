@@ -5,6 +5,8 @@
   const pilotNumbers = new Set([1, 4, 13, 20, 24, 30]);
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   let episode;
+  let suitcaseEpisode;
+  let cancelClicks = null;
   let activeMedia = null;
   let cancelMedia = null;
   let activeTone = null;
@@ -12,18 +14,19 @@
   let narration = true;
   try { narration = localStorage.getItem('tvquiz.episode.narration') !== 'off'; } catch (error) {}
 
-  async function load() {
-    if (!episode) {
+  async function load(id='remember-case-01') {
+    if(id!=='remember-case-01') {episode=await QuizEditorial.load(id);return episode;}
+    if (!suitcaseEpisode) {
       const response = await fetch(root + 'episode.json');
       if (!response.ok) throw Error('Не удалось загрузить выпуск');
-      episode = await response.json();
-      if (episode.rounds.length !== 3 || episode.rounds.some(r => r.questions.length !== 10)) throw Error('Неполный выпуск');
+      suitcaseEpisode = await response.json();
+      if (suitcaseEpisode.rounds.length !== 3 || suitcaseEpisode.rounds.some(r => r.questions.length !== 10)) throw Error('Неполный выпуск');
     }
-    return episode;
+    episode=suitcaseEpisode;return episode;
   }
   function deck() {
     return episode.rounds.flatMap(r => {
-      const questions = r.questions.filter(q => !pilot || pilotNumbers.has(q.n));
+      const questions = r.questions.filter(q => episode.editorial || !pilot || pilotNumbers.has(q.n));
       return questions.map((q, i) => QuizGameModel.normalizeQuestion({ ...q,
         episodeId: episode.id, allowWager: r.allowWager, roundIndex: r.roundIndex,
         roundTitle: r.title, roundRules: r.rules, roundQuestionNumber: i + 1,
@@ -39,6 +42,7 @@
       text: open ? q.text : (q.before ? 'Запоминайте / слушайте' : 'Смотрите на ТВ'),
       answers: open ? q.answers || [] : [], allowWager: open && q.allowWager };
     if (open && q.type === 'closest') Object.assign(result, { answerMode: 'number', unit: 'с' });
+    if(open&&q.numericInput)result.numericInput=true;
     return result;
   }
   function setNarration(enabled) {
@@ -46,9 +50,10 @@
     try { localStorage.setItem('tvquiz.episode.narration', narration ? 'on' : 'off'); } catch (error) {}
   }
   function unlock() {
-    try { audioContext ||= new AudioContext();return audioContext.resume(); } catch (error) { return Promise.reject(error); }
+    try { const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw Error('Звук недоступен');audioContext ||= new Context();return audioContext.resume(); } catch (error) { return Promise.reject(error); }
   }
   function stop() {
+    if (cancelClicks) cancelClicks();
     if (cancelMedia) cancelMedia();
     if (activeMedia) { activeMedia.pause();activeMedia.removeAttribute('src');activeMedia.load();activeMedia = null; }
     if (activeTone) { try { activeTone.stop(); } catch (error) {} activeTone = null; }
@@ -73,14 +78,15 @@
     } finally { media.pause();if (activeMedia === media) activeMedia = null; }
   }
   function clip(src, onTime, onStart) { return playMedia(new Audio(src), onTime, onStart); }
-  async function speak(id, fallbackMs = 900) {
+  async function speakFile(src, fallbackMs=900) {
     if (!narration) { await wait(fallbackMs);return; }
-    try { await clip(root + 'voice/' + id + '.mp3'); } catch (error) { await wait(fallbackMs); }
+    try { await clip(src); } catch (error) { await wait(fallbackMs); }
   }
+  function speak(id,fallbackMs){return speakFile(root+'voice/'+id+'.mp3',fallbackMs);}
   function preload(q) {
     if(!q)return;
     const sources=[...(q.scene.audio||[]), ...(q.scene.video?[q.scene.video]:[])];
-    if(narration){sources.push(root+'voice/'+voiceId(q,'question')+'.mp3');if(q.before)sources.push(root+'voice/'+voiceId(q,'before')+'.mp3');}
+    if(narration){sources.push(q.editorial?QuizEditorial.voicePath(q):root+'voice/'+voiceId(q,'question')+'.mp3');if(q.before)sources.push(root+'voice/'+voiceId(q,'before')+'.mp3');}
     for(const src of sources)void fetch(src,{cache:'force-cache'}).catch(()=>{});
   }
   function voiceId(q, phase) { return String(q.n).padStart(2, '0') + '-' + phase; }
@@ -88,7 +94,7 @@
     const container = document.getElementById('episodeScene');
     container.hidden = false;
     container.dataset.state = state;
-    container.innerHTML = EpisodeArt.draw(q, state);
+    container.innerHTML = q.editorial?QuizEditorial.draw(q,state):EpisodeArt.draw(q, state);
   }
   async function video(q, src, state, circular = false, onStart) {
     const container = document.getElementById('episodeScene');
@@ -123,7 +129,52 @@
       q.correctValue = (Math.round(elapsed / 100) / 10).toFixed(1);
     } finally { document.removeEventListener('visibilitychange',visibility); }
   }
+  async function playClicks(q,isCurrent) {
+    await Promise.race([unlock(),wait(1800).then(()=>{throw Error('Не удалось включить звук')})]);
+    if(audioContext.state!=='running'||document.hidden||!isCurrent())throw Error('Не удалось начать запись');
+    QuizAudio.setMusicDucked(true,0);
+    const nodes=[];
+    await new Promise((resolve,reject)=>{
+      const start=audioContext.currentTime+.12;
+      const last=q.clicksMs[q.clicksMs.length-1]/1000;
+      let settled=false,timeout;
+      const contextChanged=()=>{if(audioContext.state!=='running')end(Error('Звук прерван'))};
+      const visibilityChanged=()=>{if(document.hidden)end(Error('Звук прерван'))};
+      function end(error){
+        if(settled)return;settled=true;clearTimeout(timeout);cancelClicks=null;
+        document.removeEventListener('visibilitychange',visibilityChanged);audioContext.removeEventListener('statechange',contextChanged);
+        for(const node of nodes){node.onended=null;try{node.stop()}catch(e){}node.disconnect()}
+        error?reject(error):resolve();
+      }
+      cancelClicks=()=>end(Error('Воспроизведение остановлено'));
+      document.addEventListener('visibilitychange',visibilityChanged);audioContext.addEventListener('statechange',contextChanged);
+      timeout=setTimeout(()=>end(Error('Звук прерван')),(last+1.5)*1000);
+      try{
+        q.clicksMs.forEach((offset,index)=>{
+          const time=start+offset/1000,duration=.06;
+          const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+          oscillator.type='sine';oscillator.frequency.value=q.id==='tape-13'&&index===0?380:900;
+          gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(.18,time+.004);gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+          oscillator.connect(gain);gain.connect(audioContext.destination);nodes.push(oscillator);
+          if(index===q.clicksMs.length-1)oscillator.onended=()=>{if(!isCurrent()||audioContext.state!=='running'||document.hidden)end(Error('Звук прерван'));else end()};
+          oscillator.start(time);oscillator.stop(time+duration);
+        });
+        q.mediaPlayed=true;
+      }catch(error){end(error)}
+    });
+  }
+  async function prepareEditorial(q,isCurrent,setText){
+    q.mediaPlayed=false;
+    if(q.n===1){prepareScene(q,'intro');setText(q.episodeIntro);await wait(3000);}
+    if(!isCurrent())return;
+    prepareScene(q,'question');setText(q.text);
+    await speakFile(QuizEditorial.voicePath(q),800);
+    if(!isCurrent())return;
+    if(q.clicksMs){prepareScene(q,'listening');await playClicks(q,isCurrent);if(isCurrent())prepareScene(q,'question');}
+    if(isCurrent())await wait(300);
+  }
   async function prepare(q, isCurrent, setText) {
+    if(q.editorial){await prepareEditorial(q,isCurrent,setText);return;}
     q.mediaPlayed = false;
     prepareScene(q, q.scene.exposureMs ? 'waiting' : q.before ? 'before' : 'question');
     if (q.roundQuestionNumber === 1) {
@@ -161,6 +212,7 @@
   }
   async function revealPresentation(q, isCurrent, showExplanation) {
     const show = () => { if (isCurrent()) { prepareScene(q,'reveal');showExplanation(); } };
+    if(q.editorial){show();await wait(5000);return;}
     try {
       if (q.n === 30) {
         if(matchMedia('(prefers-reduced-motion: reduce)').matches){

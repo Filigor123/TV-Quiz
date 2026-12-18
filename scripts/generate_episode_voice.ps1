@@ -1,14 +1,21 @@
-param([string]$Voice='Microsoft Pavel', [string]$Ffmpeg, [string[]]$Only)
+param([string]$Voice='Microsoft Pavel', [string]$Ffmpeg, [string[]]$Only, [switch]$Editorial)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Speech
 $voiceFolder=Join-Path $PSScriptRoot '../episodes/remember-case-01/voice'
 $lines=Get-Content -Raw -Encoding utf8 (Join-Path $voiceFolder 'script.json') | ConvertFrom-Json
+$entries=$lines.PSObject.Properties
+if($Editorial){
+    $voiceFolder=Join-Path $PSScriptRoot '../content/editorial/voice'
+    $pack=Get-Content -Raw -Encoding utf8 (Join-Path $PSScriptRoot '../content/editorial/season-01.json') | ConvertFrom-Json
+    $entries=foreach($episode in $pack.episodes){foreach($round in $episode.rounds){foreach($question in $round.questions){[PSCustomObject]@{Name=$question.id;Value=$question.text}}}}
+    New-Item -ItemType Directory -Force -Path $voiceFolder | Out-Null
+}
 $speaker=[System.Speech.Synthesis.SpeechSynthesizer]::new()
 try {
     $speaker.SelectVoice($Voice)
     $speaker.Rate=-1
     $speaker.Volume=90
-    foreach($line in $lines.PSObject.Properties){
+    foreach($line in $entries){
         if($Only -and $line.Name -notin $Only){continue}
         $wave=Join-Path $voiceFolder ($line.Name+'.wav')
         $target=Join-Path $voiceFolder ($line.Name+'.mp3')
