@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req
    await blockId(host);
   }
   host.on('pageerror',e=>console.log('HOST ERROR',e.message));
-   await host.goto(published||require('node:url').pathToFileURL(path.join(root,'index.html')).href);
+   await host.goto(published||require('node:url').pathToFileURL(path.join(root,'index.html')).href);if(await host.locator('#oldCatalog').isVisible())await host.locator('#oldCatalog').click();
    if(published){
     await host.locator('link[href="game-room.css"]').waitFor({state:'attached'});
     await host.locator('.catalog-card:not(:disabled)').first().waitFor();

@@ -26,7 +26,7 @@ const root=path.resolve(__dirname,'..');
    };
   });
   await page.route('https://unpkg.com/**',r=>r.abort());await page.route('https://cdnjs.cloudflare.com/**',r=>r.abort());
-  await page.goto('http://127.0.0.1:'+server.address().port);
+  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#oldCatalog').click();
   assert.equal(await page.evaluate(()=>'speakQuestion' in QuizAudio),false);
   assert.equal(await page.evaluate(()=>Boolean(window.testBackground)),false);
   await page.evaluate(()=>{
