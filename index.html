@@ -219,7 +219,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 
 </section>
 <section class="screen panel" id="lobby">
-<button class="catalog-back" id="backLobby" type="button">← К каталогу (закрыть комнату)</button>
+<button class="catalog-back" id="backLobby" type="button">← К каталогу (закрыть комнату)</button><button id="episodeNarration" type="button" class="catalog-back" hidden>Голос ведущего: вкл.</button>
 <h2>Игровая комната</h2><p class="sub">Отсканируйте QR-код, чтобы присоединиться</p><div id="qr">Создаём QR-код…</div><div id="room"></div><p id="setupNote" class="sub"></p><a id="joinLink" target="_blank" rel="noopener" hidden>Открыть подключение на телефоне</a>
 <div class="field-title" style="text-align:center">Игроки</div><div id="players"><div class="player">Ждём участников…</div></div>
 <button class="primary" id="startGame" disabled>Ждём игроков</button>
@@ -483,6 +483,8 @@ $('playEpisode').onclick=async()=>{
 };
 $('oldCatalog').onclick=()=>{document.body.classList.add('episode-list-open');window.TVNavigation?.focus($('quizCatalog').querySelector('.catalog-card:not(:disabled)'))};
 $('returnEpisodes').onclick=()=>{document.body.classList.remove('episode-list-open');window.TVNavigation?.focus($('playEpisode'))};
+function updateEpisodeVoice(){ const button=$('episodeNarration');button.hidden=!config?.episode;button.textContent='Голос ведущего: '+(QuizEpisode.getNarration()?'вкл.':'выкл.');button.setAttribute('aria-pressed',String(QuizEpisode.getNarration())) }
+$('episodeNarration').onclick=()=>{QuizEpisode.setNarration(!QuizEpisode.getNarration());updateEpisodeVoice()};
 let episodePauseRequested=false,episodePaused=false,episodeHintDue=0;
 function pauseEpisode(){
  if(episodePaused){resumeEpisode();return;}
@@ -612,7 +614,7 @@ function closeLobby(){
  $('qr').textContent='Создаём QR-код…';$('room').textContent='';$('joinLink').hidden=true;$('joinLink').removeAttribute('href');updateLobby();
 }
 function openRoom(){
- document.body.classList.remove('catalog-mode');
+ updateEpisodeVoice();document.body.classList.remove('catalog-mode');
  history.pushState({tvQuiz:true,step:'lobby'},'');
  $('setup').style.display='none';$('lobby').style.display='block';phase='lobby';$('status').textContent='Создаём игровую комнату…';
  window.TVNavigation?.focus($('backLobby'));
@@ -836,7 +838,7 @@ function ask(){
  if(round>=deck.length){finish();return}
  if(Number.isInteger(deck[round].roundIndex)&&deck[round].roundIndex!==lastPresentedRound){showRoundBreak();return}
  $('questionStage').hidden=false;$('roundBreak').hidden=true;
- const q=deck[round],token=++currentQuestionToken;q.hintShown=false;q.wasOpen=false;roster().forEach(p=>{p.answer=null;p.currentWager=false});seconds=questionTime(q);q.mediaLoadFailed=false;q.mediaClipFinished=false;answerWindowOpen=false;
+ const q=deck[round],token=++currentQuestionToken;if(q.episodeId)QuizEpisode.stop();q.hintShown=false;q.wasOpen=false;roster().forEach(p=>{p.answer=null;p.currentWager=false});seconds=questionTime(q);q.mediaLoadFailed=false;q.mediaClipFinished=false;answerWindowOpen=false;
  if(!q.episodeId)QuizAudio.playQuestion();$('answers').dataset.revealed='0';$('hostMedia').replaceChildren();
  $('gameQuiz').textContent=config.category;
  $('roundInfo').textContent=q.roundTitle
@@ -856,12 +858,18 @@ function ask(){
  $('question').classList.toggle('long-question',q.text.length>170);
  $('answers').innerHTML=(q.answers||[]).map((a,i)=>'<div class="answer">'+String.fromCharCode(1040+i)+'. '+safe(a)+'</div>').join('');
  if(q.episodeId){
-  scene.hidden=true;$('episodeScene').hidden=false;$('answers').hidden=true;$('answerHint').hidden=true;
+  scene.hidden=true;$('episodeScene').hidden=false;$('episodeScene').dataset.presentationDone='false';$('answers').hidden=true;$('answerHint').hidden=true;
   $('scores').textContent='Ответили: 0 из '+roster().length;$('timer').textContent='Смотрите на ТВ';renderLivePlayers();
   broadcast({type:'question',question:QuizEpisode.publicQuestion(q,false),round:round+1,total:deck.length,time:seconds,answerOpen:false});broadcastWagerStatuses();clearInterval(timer);
   const current=()=>token===currentQuestionToken&&phase==='game'&&deck[round]===q&&!q.mediaLoadFailed;
-  const recovery=error=>{if(!current())return;QuizEpisode.stop();$('mediaStatus').textContent=error.message+' · Можно пропустить без штрафа.';$('skipQuestionMediaBtn').hidden=false;$('skipQuestionMediaBtn').onclick=()=>{q.mediaLoadFailed=true;reveal()};window.TVNavigation?.focus($('skipQuestionMediaBtn'))};
-  QuizEpisode.prepare(q,current,text=>$('question').textContent=text).then(()=>{if(current())openAnswerWindow(q)}).catch(recovery);return;
+  const run=()=>QuizEpisode.prepare(q,current,text=>$('question').textContent=text).then(()=>{if(current())openAnswerWindow(q)}).catch(recovery);
+  const recovery=error=>{
+   if(!current())return;QuizEpisode.stop();$('mediaStatus').textContent=error.message+' · Можно пропустить без штрафа.';
+   $('skipQuestionMediaBtn').hidden=false;$('skipQuestionMediaBtn').onclick=()=>{q.mediaLoadFailed=true;reveal()};
+   if(!q.mediaPlayed){$('continueQuestionBtn').hidden=false;$('continueQuestionBtn').onclick=()=>{hideMediaActions();$('mediaStatus').textContent='';void run()};window.TVNavigation?.focus($('continueQuestionBtn'))}
+   else window.TVNavigation?.focus($('skipQuestionMediaBtn'));
+  };
+  QuizEpisode.preload(q);QuizEpisode.preload(deck[round+1]);void run();return;
  }
  $('episodeScene').hidden=true;$('answers').hidden=false;
  const media=mountQuestionMedia(q,token);
@@ -873,11 +881,11 @@ function reveal(){
  answerWindowOpen=false;clearTimeout(episodeHintTimer);QuizEpisode.stop();
  $('answerHint').hidden=true;
 
- $('answers').dataset.revealed='1';clearInterval(timer);clearTimeout(revealTimeout);const q=deck[round];clearTimeout(q.mediaLoadTimeout);if(!q.episodeId)QuizAudio.playReveal();else{ $('answers').hidden=false;if(!q.mediaLoadFailed){if(q.n===30)void QuizEpisode.finale(q,()=>phase==='game'&&deck[round]===q);else QuizEpisode.prepareScene(q,'reveal')}hideMediaActions(); }
+ $('answers').dataset.revealed='1';clearInterval(timer);clearTimeout(revealTimeout);const q=deck[round];clearTimeout(q.mediaLoadTimeout);if(!q.episodeId)QuizAudio.playReveal();else{ $('answers').hidden=false;if(!q.mediaLoadFailed&&q.n!==30)QuizEpisode.prepareScene(q,'reveal');hideMediaActions(); }
  $('questionStage').dataset.phase=q.mediaLoadFailed?'preparing':'revealed';
  let revealData;
  if(q.mediaLoadFailed){
-  $('timer').textContent='Медиа не загрузилось. Вопрос пропущен без очков.';
+  $('timer').textContent='Медиа не загрузилось. Вопрос пропущен без очков.';if(q.episodeId)QuizEpisode.prepareScene(q,'reveal');
   revealData={type:'reveal',skipped:true,players:publicRoster()};
  }else if(q.type==='closest'){
   const winners=QuizGameModel.closestWinners(q,roster());roster().forEach(p=>{
@@ -898,10 +906,17 @@ function reveal(){
    revealData={type:'reveal',freeText:q.type==='free-text',correct:q.correct,answerText,explanation:q.explanation||'',players:publicRoster(true)};
  }
  const activeMedia=$('hostMedia').querySelector('audio,video');if(activeMedia)activeMedia.pause();
-  $('explanation').textContent=q.explanation||(q.type==='closest'?'Минимальное абсолютное отклонение получает 1 очко; при ничьей очко получают все лидеры.':'Правильный ответ: '+(q.type==='free-text'?q.correctAnswer:q.answers[q.correct]));if(q.media?.src?.startsWith('assets/licensed/')){const credit=document.createElement('a');credit.href='media-credits.html';credit.target='_blank';credit.rel='noopener';credit.textContent=' Автор и лицензия';$('explanation').append(credit)}$('explanation').style.display='block';renderLivePlayers();
+  $('explanation').textContent=q.explanation||(q.type==='closest'?'Минимальное абсолютное отклонение получает 1 очко; при ничьей очко получают все лидеры.':'Правильный ответ: '+(q.type==='free-text'?q.correctAnswer:q.answers[q.correct]));if(q.media?.src?.startsWith('assets/licensed/')){const credit=document.createElement('a');credit.href='media-credits.html';credit.target='_blank';credit.rel='noopener';credit.textContent=' Автор и лицензия';$('explanation').append(credit)}$('explanation').style.display=q.episodeId&&q.n===30&&!q.mediaLoadFailed?'none':'block';renderLivePlayers();
  lastReveal=revealData;
  broadcast(revealData);
- const advance=()=>{revealTimeout=setTimeout(()=>{round++;$('answers').dataset.revealed='0';ask()},q.episodeId?(q.n===30?10000:8000):5500)};
+ const advance=()=>{revealTimeout=setTimeout(()=>{round++;$('answers').dataset.revealed='0';ask()},5500)};
+ if(q.episodeId){
+  const token=currentQuestionToken;const current=()=>phase==='game'&&deck[round]===q&&currentQuestionToken===token;
+  const complete=()=>{if(current()){ $('episodeScene').dataset.presentationDone='true';revealTimeout=setTimeout(()=>{if(current()){round++;$('answers').dataset.revealed='0';ask()}},150)}};
+  $('episodeScene').dataset.presentationDone='false';
+  if(q.mediaLoadFailed){revealTimeout=setTimeout(complete,5000);return;}
+  void QuizEpisode.revealPresentation(q,current,()=>$('explanation').style.display='block').then(complete).catch(complete);return;
+ }
  const replayRevealClip=()=>{const clip=$('hostMedia').querySelector('audio,video');if(!clip||!q.media?.revealEndSeconds){QuizAudio.setMusicDucked(false);advance();return}QuizAudio.setMusicDucked(true,0);clip.controls=true;clip.currentTime=q.media.startSeconds||0;const stopAt=Math.min(q.media.revealEndSeconds,clip.duration||q.media.revealEndSeconds);let finished=false;const done=()=>{if(finished)return;finished=true;clip.pause();QuizAudio.setMusicDucked(false);advance()};clip.ontimeupdate=()=>{if(clip.currentTime>=stopAt)done()};clip.addEventListener('ended',done,{once:true});clip.play().catch(()=>{clip.controls=true;QuizAudio.setMusicDucked(false);advance()})};
  replayRevealClip();
 }

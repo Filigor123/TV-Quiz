@@ -31,7 +31,7 @@
           "correct": 1,
           "seconds": 18,
           "explanation": "Грани карандаша цепляют зубцы катушки. Можно перемотать ленту даже без магнитофона.",
-          "source": "Проверить приём на физической компакт-кассете и подходящем карандаше.",
+          "source": "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/technical-bulletins/digitization-audio-tapes.html",
           "scene": {
             "id": "case01-01",
             "layout": "poster",
@@ -121,7 +121,7 @@
           "correct": 0,
           "seconds": 18,
           "explanation": "Слева. Посмотрите на треугольник рядом со значком бензоколонки.",
-          "source": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05231og3e.pdf#page=15",
+          "source": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05231og2e.pdf#page=15",
           "scene": {
             "id": "case01-04",
             "layout": "evidence",
@@ -151,7 +151,7 @@
           "correct": 0,
           "seconds": 18,
           "explanation": "Стамбул расположен сразу на двух берегах Босфора. Можно сменить часть света, не выезжая из города.",
-          "source": "https://goturkiye.com/ru/istanbul/bosphorus",
+          "source": "https://blog.turkishairlines.com/en/bosphorus-strait/",
           "scene": {
             "id": "case01-05",
             "layout": "poster",
@@ -212,8 +212,8 @@
           ],
           "correct": 1,
           "seconds": 17,
-          "explanation": "Выставка достижений народного хозяйства. На старых билетах встречалось и другое сокращение — ВСХВ.",
-          "source": "https://vdnh.ru/official/",
+          "explanation": "Выставка достижений народного хозяйства. Когда выставка открылась в 1939 году, она называлась ВСХВ.",
+          "source": "https://vdnh.ru/news/4409/",
           "scene": {
             "id": "case01-07",
             "layout": "poster",
@@ -382,7 +382,7 @@
           "input": "short-text",
           "seconds": 27,
           "explanation": "Это Завод имени Лихачёва. За одной буквой прячется фамилия директора завода.",
-          "source": "https://gvtm.ru/about",
+          "source": "https://cbr.ru/registries/rcb/ecb/orginfo/?id=10960927",
           "hint": {
             "afterOpenMs": 8000,
             "text": "Завод имени …"
@@ -521,7 +521,7 @@
           "input": "short-text",
           "seconds": 26,
           "explanation": "Ленинград. В 1991 году городу вернули название Санкт-Петербург.",
-          "source": "https://www.gov.spb.ru/gov/otrasl/c_culture/culture_statistics/",
+          "source": "https://www.prlib.ru/history/619516",
           "scene": {
             "id": "case01-16",
             "layout": "evidence",
@@ -766,7 +766,7 @@
           "input": "short-text",
           "seconds": 23,
           "explanation": "Италия. Материковая часть напоминает сапог. А вот и наш одинокий ботинок.",
-          "source": "Проверить геометрию по открытым картам Natural Earth. https://www.naturalearthdata.com/",
+          "source": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/",
           "scene": {
             "id": "case01-23",
             "layout": "evidence",
@@ -852,7 +852,7 @@
           "correct": 0,
           "seconds": 17,
           "explanation": "Нет. Через вакуум звук не проходит. Грохот в космических сценах добавляют для зрителей.",
-          "source": "https://www.nasa.gov/wp-content/uploads/2018/07/speed_of_sound_9-12.pdf#page=3",
+          "source": "https://science.nasa.gov/ems/02_anatomy/",
           "scene": {
             "id": "case01-26",
             "layout": "poster",
@@ -922,7 +922,7 @@
             "base": null,
             "art": "Собственный дизайн переписки на фоне вечерней площади. До ответа виден только текст, без кнопки камеры или миниатюры.",
             "action": "Один прямоугольный пузырь сообщения входит сбоку и останавливается.",
-            "reveal": "Показать короткую круглую видеопетлю с ориентиром на площади, без лиц и геоданных.",
+            "reveal": "Короткое круглое видео с оригинальной анимацией вечерней площади.",
             "required": false,
             "audio": [],
             "createMedia": null
@@ -951,12 +951,13 @@
             "layout": "listen",
             "base": null,
             "art": "Крупно две скорлупки на рабочем столе. Следы, лошадей и подсказки из № 11 до раскрытия не показывать.",
-            "action": "Проиграть собственное синхронное видео ударов скорлупой 4–6 с. Сначала слушаем, затем появляются варианты.",
-            "reveal": "Сопоставить сделанный звук с настоящим галопом из № 11. Две записи подписать отдельно.",
+            "action": "Оригинальная анимация рук и скорлупок, синхронизированная с реальной записью ударов кокосовых скорлупок CC0 (loganzsound, Freesound 879311). Варианты после окончания ролика.",
+            "reveal": "Сначала показать запись ударов скорлупок, затем отдельно проиграть настоящую запись галопа № 11.",
             "required": true,
             "audio": [],
-            "createMedia": "shells-video",
-            "compareWithOnReveal": "case01-gallop"
+            "createMedia": null,
+            "compareWithOnReveal": "case01-gallop",
+            "video": "episodes/remember-case-01/media/coconut.mp4"
           }
         },
         {
@@ -983,7 +984,7 @@
             "base": null,
             "art": "Открытый чемодан с обложки, две записки крупно и кокос. Новая композиция на рабочем столе. Никаких названий профессии или студийных микрофонов.",
             "action": "Последовательно собрать улики и оставить видимыми для всех. Варианты только после сборки.",
-            "reveal": "Запустить развязку. Сначала увидеть действие, потом одновременно действие и то, как рождается его звук. Завершить общим результатом.",
+            "reveal": "Восьмисекундный синхронный монтаж: шаги по гравию, ткань, скорлупки, музыкальная точка и чемодан.",
             "required": true,
             "audio": [],
             "createMedia": null

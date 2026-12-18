@@ -1,0 +1,35 @@
+{
+  "recordings": [
+    {
+      "file": "coconut-source.mp3", "author": "loganzsound", "title": "Coconut Shell Galloping 02",
+      "source": "https://freesound.org/people/loganzsound/sounds/879311/",
+      "preview": "https://cdn.freesound.org/previews/879/879311_16682330-hq.mp3",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "c2675fd3b303b71d5df54b99878e8a111c734fdce46873677836a9f1620e169a",
+      "usage": "coconut.mp4, 0–5.2 s, and finale.mp4, 0–2 s; cut, fade, normalized loudness; synchronized original animation"
+    },
+    {
+      "file": "cloth-source.mp3", "author": "martian", "title": "foley cloth rustle.wav",
+      "source": "https://freesound.org/people/martian/sounds/19291/",
+      "preview": "https://cdn.freesound.org/previews/19/19291_84709-hq.mp3",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "2c603f049ce9ab459515d4bedabb758fbd9d5c39e96cf106b659882157a2f2ae",
+      "usage": "finale.mp4, 0.45–2.45 s; cut, fade, normalized loudness"
+    },
+    {
+      "file": "gravel-source.mp3", "author": "PostProdDog", "title": "two footsteps on gravel",
+      "source": "https://freesound.org/people/PostProdDog/sounds/537835/",
+      "preview": "https://cdn.freesound.org/previews/537/537835_6911631-hq.mp3",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "e4fa239e59553a7ade2c21341dd3733434dd1af23f78350157ffcd732ffbafeb",
+      "usage": "finale.mp4, full recording padded to 2 s; normalized loudness"
+    }
+  ],
+  "art": {
+    "generated": ["bronze-rider.webp","coconut.webp","ferry.webp","field.webp","finale-cloth.webp","finale-gravel.webp","finale-horse.webp","retro-objects.webp","square.webp","stadium.webp","street-stage.webp","suitcase-table.webp","truck.webp","typewriter.webp"],
+    "origin": "Original images created for the episode in OpenAI ImageGen on 18 December 2026; converted to WebP; no third-party image inputs. The animation uses these images and the CC0 recordings; it is an illustration of the sound production, not live-action footage.",
+    "map": {"file":"italy-outline.svg","source":"https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson","license":"https://www.naturalearthdata.com/about/terms-of-use/","changes":"Extracted ADM0_A3=ITA; cosine-adjusted equirectangular projection; no labels in source."}
+  },
+  "originalMusic": "Generated four-note closing accent in scripts/prepare_episode_media.py, no imported composition or recording.",
+  "voice": "Local Microsoft Pavel selected by Igor. Scripts in ../voice/script.json, levels matched and encoded with scripts/generate_episode_voice.ps1. No paid APIs; public commercial rights for Windows speech output still need confirmation."
+}
