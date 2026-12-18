@@ -131,13 +131,13 @@ function startQuestion(data){
  document.getElementById('wagerCheckbox').checked=false;syncWagerControl();
  document.getElementById('answerMessage').textContent=closest||freeText?'Введи ответ. Он будет скрыт до конца таймера.':'Выбери правильный ответ';document.getElementById('explanationPhone').textContent='';
  form.hidden=!closest;textForm.hidden=!freeText;choices.hidden=closest||freeText;
- if(freeText){const textInput=document.getElementById('freeAnswer'),submitButton=document.getElementById('sendFreeAnswer');textInput.value='';textInput.disabled=data.answerOpen===false;submitButton.disabled=data.answerOpen===false;const submit=()=>{const value=textInput.value.trim();if(answered||!value||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=value;send({type:'answer',answer:value,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});textInput.disabled=true;submitButton.disabled=true;document.getElementById('wagerCheckbox').disabled=true;document.getElementById('answerMessage').textContent='Ответ принят. Ждём остальных игроков…'};submitButton.onclick=submit;textInput.onkeydown=event=>{if(event.key==='Enter')submit()}}
- else if(closest){input.type=q.answerMode==='date'?'date':'number';input.step='any';input.inputMode='decimal';input.value='';input.disabled=data.answerOpen===false;input.placeholder=q.answerMode==='date'?'ГГГГ-ММ-ДД':'Число';const unitChoice=document.getElementById('closestUnitChoice'),units=q.answerMode==='number'?QuizGameModel.unitOptions(q.unit):[];unitChoice.replaceChildren(...units.map(unit=>{const option=document.createElement('option');option.value=unit;option.textContent=unit;return option}));unitChoice.disabled=false;unitChoice.hidden=units.length<2;document.getElementById('closestUnitLabel').textContent=q.answerMode==='date'?'Укажи дату':(q.unit?'Можно выбрать другую единицу измерения':'Единица не требуется');document.getElementById('submitClosest').disabled=data.answerOpen===false}
+ if(freeText){const textInput=document.getElementById('freeAnswer'),submitButton=document.getElementById('sendFreeAnswer');textInput.value='';textInput.disabled=data.answerOpen===false;submitButton.disabled=data.answerOpen===false;const submit=()=>{const value=textInput.value.trim();if(answered||!value||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=value;send({type:'answer',attempt:q.attempt,answer:value,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});textInput.disabled=true;submitButton.disabled=true;document.getElementById('wagerCheckbox').disabled=true;document.getElementById('answerMessage').textContent=q.episode?'Отправляем ответ…':'Ответ принят. Ждём остальных игроков…'};submitButton.onclick=submit;textInput.onkeydown=event=>{if(event.key==='Enter')submit()}}
+ else if(closest){input.type=q.episode?'text':q.answerMode==='date'?'date':'number';input.step='any';input.inputMode='decimal';input.value='';input.disabled=data.answerOpen===false;input.placeholder=q.answerMode==='date'?'ГГГГ-ММ-ДД':'Число';const unitChoice=document.getElementById('closestUnitChoice'),units=q.episode?['с']:q.answerMode==='number'?QuizGameModel.unitOptions(q.unit):[];unitChoice.replaceChildren(...units.map(unit=>{const option=document.createElement('option');option.value=unit;option.textContent=unit;return option}));unitChoice.disabled=false;unitChoice.hidden=units.length<2;document.getElementById('closestUnitLabel').textContent=q.answerMode==='date'?'Укажи дату':(q.unit?'Можно выбрать другую единицу измерения':'Единица не требуется');document.getElementById('submitClosest').disabled=data.answerOpen===false}
  else choices.innerHTML=q.answers.map((a,i)=>'<button class="choice" data-index="'+i+'">'+String.fromCharCode(1040+i)+'. '+escapeHtml(a)+'</button>').join('');
  if(!closest&&!freeText)choices.querySelectorAll('.choice').forEach(b=>{b.disabled=data.answerOpen===false;b.addEventListener('click',()=>{
-  if(answered||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=Number(b.dataset.index);send({type:'answer',answer:selectedAnswer,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});document.getElementById('wagerCheckbox').disabled=true;
+  if(answered||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=Number(b.dataset.index);send({type:'answer',attempt:q.attempt,answer:selectedAnswer,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});document.getElementById('wagerCheckbox').disabled=true;
   choices.querySelectorAll('.choice').forEach(x=>x.disabled=true);
-  document.getElementById('answerMessage').textContent='Ответ принят. Ждём остальных игроков…';
+  document.getElementById('answerMessage').textContent=q.episode?'Отправляем ответ…':'Ответ принят. Ждём остальных игроков…';
  });});
  if(data.answerOpen===false)document.getElementById('answerMessage').textContent=waitingForPlayback
   ?'Ответы откроются после фрагмента на ТВ.'
@@ -147,7 +147,7 @@ function startQuestion(data){
   choices.querySelectorAll('.choice').forEach(button=>button.disabled=true);
   for(const id of ['freeAnswer','sendFreeAnswer','closestValue','submitClosest','closestUnitChoice'])document.getElementById(id).disabled=true;
   syncWagerControl();
-  document.getElementById('answerMessage').textContent='Ответ принят. Ждём раскрытия…';
+  if(q.episode&&data.ownAnswer!=null){selectedAnswer=data.ownAnswer;const own=q.type==='closest'?data.ownAnswer.value+' '+data.ownAnswer.unit:q.type==='free-text'?data.ownAnswer:q.answers[data.ownAnswer];document.getElementById('answerMessage').textContent='Ответ принят: '+own+(data.ownWager?' · Рискую':'');}else document.getElementById('answerMessage').textContent='Ответ принят. Ждём раскрытия…';
  }
 }
 
@@ -178,9 +178,9 @@ document.getElementById('submitClosest').addEventListener('click',()=>{
  if(answered||!currentQuestion?.answerOpen||currentQuestion.type!=='closest')return;
  const input=document.getElementById('closestValue'),value=input.value.trim();
  const unit=document.getElementById('closestUnitChoice').value||currentQuestion.unit;
- const valid=currentQuestion.answerMode==='date'?QuizGameModel.parseDate(value)!==null:QuizGameModel.parseQuantity(value+' '+(unit||''),currentQuestion.unit)!==null;
+ const valid=currentQuestion.episode ? /^\d+(?:[.,]\d)?$/.test(value)&&Number.isFinite(Number(value.replace(',','.'))) : currentQuestion.answerMode==='date'?QuizGameModel.parseDate(value)!==null:QuizGameModel.parseQuantity(value+' '+(unit||''),currentQuestion.unit)!==null;
  if(!valid){document.getElementById('answerMessage').textContent=currentQuestion.answerMode==='date'?'Укажи существующую дату.':'Проверь число и единицу измерения.';return}
- answered=true;send({type:'answer',value,unit});input.disabled=true;document.getElementById('closestUnitChoice').disabled=true;document.getElementById('submitClosest').disabled=true;document.getElementById('answerMessage').textContent='Ответ принят. Он скрыт до конца таймера.';
+ answered=true;send({type:'answer',attempt:currentQuestion.attempt,value,unit});input.disabled=true;document.getElementById('closestUnitChoice').disabled=true;document.getElementById('submitClosest').disabled=true;document.getElementById('answerMessage').textContent='Ответ принят. Он скрыт до конца таймера.';
 });
 let connectionAttempt=0,connectionTimeout=null;
 function releaseConnection(){
@@ -261,6 +261,9 @@ connectBtn.addEventListener('click',()=>{
     if(!joined)return;
     if(data.type==='players')renderPlayers(data.players);
     if(data.type==='question')startQuestion(data);
+    if(data.type==='episode-pause'){clearInterval(phoneTimer);if(currentQuestion)currentQuestion.answerOpen=false;document.querySelectorAll('.choice,#freeAnswer,#sendFreeAnswer,#closestValue,#submitClosest,#wagerCheckbox').forEach(el=>el.disabled=true);document.getElementById('phoneTimer').textContent='Пауза';document.getElementById('answerMessage').textContent='Ждём продолжения на ТВ.';}
+    if(data.type==='episode-hint'&&currentQuestion?.episode)document.getElementById('explanationPhone').textContent=data.text;
+    if(data.type==='answer-accepted'&&currentQuestion?.attempt===data.attempt){const own=currentQuestion.type==='choice'?currentQuestion.answers[selectedAnswer]:currentQuestion.type==='free-text'?selectedAnswer:document.getElementById('closestValue').value;document.getElementById('answerMessage').textContent='Ответ принят: '+own+(document.getElementById('wagerCheckbox').checked?' · Рискую':'');}
     if(data.type==='round-break')showPhoneRound(data);
     if(data.type==='new-game'){clearInterval(phoneTimer);currentQuestion=null;amReady=false;answered=false;wagerAvailable=true;document.getElementById('readyBtn').textContent='Готов';['play','roundWait','phoneResults'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('lobby').style.display='block';renderPlayers(data.players);}
     if(data.type==='answer-open'&&currentQuestion){document.querySelectorAll('.choice').forEach(button=>button.disabled=false);currentQuestion.answerOpen=true;document.getElementById('freeAnswer').disabled=false;document.getElementById('sendFreeAnswer').disabled=false;document.getElementById('closestValue').disabled=false;document.getElementById('submitClosest').disabled=false;syncWagerControl();document.getElementById('answerMessage').textContent='Время пошло — отправь ответ.';let left=Number(data.time)||0;clearInterval(phoneTimer);document.getElementById('phoneTimer').textContent=left+' сек.';phoneTimer=setInterval(()=>{left=Math.max(0,left-1);document.getElementById('phoneTimer').textContent=left+' сек.';if(left===0)clearInterval(phoneTimer)},1000)}

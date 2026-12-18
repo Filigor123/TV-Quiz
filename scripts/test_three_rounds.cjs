@@ -21,7 +21,7 @@ fs.mkdirSync(artifacts,{recursive:true});
   await context.route('https://unpkg.com/**',r=>r.abort());
   await context.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:qrScript?fs.readFileSync(qrScript,'utf8'):'window.QRCode=class {static CorrectLevel={M:0};constructor(el,options){el.dataset.url=options.text}}'}));
   const host=await context.newPage(),errors=[];host.on('pageerror',e=>errors.push(e.message));
-  await host.setViewportSize({width:1920,height:1080});await host.goto(base);
+  await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.locator('#oldCatalog').click();
   await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
   await host.clock.install();
   // Verify every actual card uses three nonempty rounds, with exact advertised counts.
@@ -79,7 +79,7 @@ fs.mkdirSync(artifacts,{recursive:true});
   const games=process.env.TV_TEST_COVERAGE_ONLY==='1'?[]:process.env.TV_TEST_QUIZZES?process.env.TV_TEST_QUIZZES.split(','):['slang-chat','rock-legends','auto-cars','geo-globe','audio-recognition','closest-numbers'];
   for(const id of games){
    console.log('START',id);
-   if(await host.evaluate(()=>phase!=='setup'))await host.reload();
+   if(await host.evaluate(()=>phase!=='setup')){await host.reload();await host.locator('#oldCatalog').click();}
    await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
    const qi=await host.evaluate(id=>quizzes.findIndex(q=>q.id===id),id);
    const level=process.env.TV_TEST_LEVEL;

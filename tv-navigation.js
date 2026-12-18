@@ -24,6 +24,7 @@
     try { el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'}); } catch (_) { el.scrollIntoView(false); }
   }
   function firstCard(root) {
+    const poster=document.getElementById('playEpisode');if(root.id==='catalogHome'&&visible(poster))return poster;
     return Array.from(root.querySelectorAll('.catalog-card')).find(visible);
   }
   function refresh() {
@@ -43,7 +44,7 @@
       focus(nearest || firstCard(root));
       return;
     }
-    if (!current.matches('.catalog-card')) {
+    if(current.id==='staticLightToggle'&&key==='ArrowUp'){focus(document.getElementById('returnEpisodes'));return;} if(current.id==='returnEpisodes'&&key==='ArrowDown'){focus(document.getElementById('staticLightToggle'));return;} if (current.id==='playEpisode'&&key==='ArrowDown'){focus(document.getElementById('oldCatalog'));return;} if(current.id==='oldCatalog'&&key==='ArrowUp'){focus(document.getElementById('playEpisode'));return;} if (!current.matches('.catalog-card')) {
       if (key === 'ArrowDown' || key === 'ArrowRight') focus(visible(lastCard) ? lastCard : firstCard(root));
       return;
     }

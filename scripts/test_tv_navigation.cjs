@@ -49,7 +49,7 @@ async function main() {
   const page=await context.newPage(), errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   const url=`http://127.0.0.1:${server.address().port}/`;
-  await page.goto(url);
+  await page.goto(url);await page.locator('#oldCatalog').click();
   const focused=()=>page.locator(':focus');
   const key=async name=>{await page.keyboard.press(name);await page.waitForTimeout(35)};
   const legacy=async code=>{await page.evaluate(code=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',keyCode:code,bubbles:true,cancelable:true})),code);await page.waitForTimeout(35)};
@@ -115,7 +115,7 @@ async function main() {
     await track.evaluate(el=>el.scrollLeft=0);
    }
   }
-  await page.goto(url);
+  await page.goto(url);await page.locator('#oldCatalog').click();
   await page.waitForFunction(()=>document.activeElement?.classList.contains('catalog-card'));
   await page.setViewportSize({width:1920,height:1080});
   assert.equal(await page.locator('#gameSettings,#questionCount,#timeLimit,#timerMode').count(),0,'no setup controls');
@@ -160,7 +160,7 @@ async function main() {
   assert.equal(await page.evaluate(()=>p1.sent.filter(message=>message.type==='reveal').length),1);
   await page.screenshot({path:path.join(out,'tv-game-reveal.png')});
   // Numeric quiz is a prepared catalog item, not the question editor.
-  await page.goto(url);await page.waitForTimeout(60);
+  await page.goto(url);await page.locator('#oldCatalog').click();await page.waitForTimeout(60);
   await page.locator('.catalog-card[data-card-id="Эрудиция-Кто ближе?-easy"]').click();
   assert.deepEqual(await page.evaluate(()=>deck.map(q=>q.type)),Array(30).fill('closest'));
   await page.evaluate(()=>{window.p1=testJoin('Первый');window.p2=testJoin('Второй')});
@@ -175,7 +175,7 @@ async function main() {
   await page.evaluate(()=>reveal());
   assert.deepEqual(await page.evaluate(()=>roster().map(p=>p.score)),[1,1],'equidistant answers both earn one');
   // Every playable card opens a room directly and uses a descending automatic timer.
-  await page.goto(url);await page.waitForTimeout(60);
+  await page.goto(url);await page.locator('#oldCatalog').click();await page.waitForTimeout(60);
   const cardIds=await page.locator('.catalog-card:not(:disabled)').evaluateAll(cards=>cards.map(card=>card.dataset.cardId));
   for(const id of cardIds){
    await page.locator('[data-card-id='+JSON.stringify(id)+']').click();
@@ -198,7 +198,7 @@ async function main() {
    Storage.prototype.getItem=()=>{throw new Error('Storage blocked')};
    Storage.prototype.setItem=()=>{throw new Error('Storage blocked')};
   });
-  await fallback.goto(url);await fallback.waitForTimeout(60);
+  await fallback.goto(url);await fallback.locator('#oldCatalog').click();await fallback.waitForTimeout(60);
   assert.equal(await fallback.locator('.catalog-card').count(),106);
   assert.match(await fallback.locator(':focus').getAttribute('data-card-id'),/^Музыка/);
   await fallback.setViewportSize({width:390,height:844});
