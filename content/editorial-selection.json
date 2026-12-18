@@ -1,0 +1,712 @@
+[
+  {
+    "id": "last-departure",
+    "title": "Без пяти минут выходные",
+    "teaser": "Успеем ли мы на последний рейс?",
+    "rounds": [
+      {
+        "title": "Места и билеты",
+        "picks": [
+          {
+            "ref": "auto-cars/easy/2",
+            "fingerprint": "8db984aee2515fa72bb6",
+            "visualBrief": "Силуэты машин на открытке"
+          },
+          {
+            "ref": "world-travel/easy/2",
+            "fingerprint": "31d4d81460be29e03dd6",
+            "visualBrief": "Два билета с отрывными корешками",
+            "replace": {
+              "type": "choice",
+              "format": "claim",
+              "text": "В кармане два билета. На первом отправление в 18:50, на втором в 19:10 того же дня. Между рейсами меньше четверти часа?",
+              "answers": [
+                "Да",
+                "Нет"
+              ],
+              "correct": 1,
+              "explanation": "До семи осталось десять минут, после семи ещё десять. Разница — двадцать минут."
+            }
+          },
+          {
+            "ref": "audio-recognition/medium/8",
+            "fingerprint": "c9201eb13803157f5f64",
+            "visualBrief": "Облака над перроном, без силуэта транспорта"
+          },
+          {
+            "ref": "visual-logic/easy/5",
+            "fingerprint": "c67563b8d3694c2cbb54",
+            "visualBrief": "Очередь за чемоданами, вид со спины без подсчёта"
+          },
+          {
+            "ref": "geo-mountains/easy/9",
+            "fingerprint": "557017442d2416469110",
+            "visualBrief": "Риф сверху без контура материка"
+          },
+          {
+            "ref": "auto-engine/easy/9",
+            "fingerprint": "ba3dac6a9796539f8596",
+            "visualBrief": "Приборы при повороте ключа"
+          },
+          {
+            "ref": "slang-chat/medium/8",
+            "fingerprint": "fdcf2cdbcc83c2566ca7",
+            "visualBrief": "Групповой чат на фоне чемоданов",
+            "replace": {
+              "type": "choice",
+              "format": "chat",
+              "text": "В чате пишут «После дороги давайте просто почилим». Какой план предложили?",
+              "answers": [
+                "Пешком до вершины",
+                "Отдохнуть без планов",
+                "Скинуться на бензин",
+                "Разъехаться по домам"
+              ],
+              "correct": 1,
+              "explanation": "Почилить — расслабиться. Даже если кто-то уже тащит всех на экскурсию."
+            }
+          },
+          {
+            "ref": "world-travel/easy/10",
+            "fingerprint": "49477eaa3bcf03570ea2",
+            "visualBrief": "Снежная вершина без названия"
+          },
+          {
+            "ref": "auto-cars/easy/6",
+            "fingerprint": "0cf47f5c97a4954563a8",
+            "visualBrief": "Четыре кольца на запотевшем стекле"
+          },
+          {
+            "ref": "geo-globe/easy/3",
+            "fingerprint": "d89164f7c990b09a62cd",
+            "visualBrief": "Бирка багажа с датским флагом"
+          }
+        ]
+      },
+      {
+        "title": "Что за окном?",
+        "picks": [
+          {
+            "ref": "scrambled-words/medium/20",
+            "fingerprint": "c389bf42fe5c314204e1",
+            "visualBrief": "Буквы на рассыпанных жетонах"
+          },
+          {
+            "ref": "geo-mountains/easy/13",
+            "fingerprint": "97d4ffb9e5b5bfd32df7",
+            "visualBrief": "Снимок без подписи"
+          },
+          {
+            "ref": "auto-cars/easy/17",
+            "fingerprint": "77f853193f942e69b1e1",
+            "visualBrief": "Силуэт с грузовой площадкой"
+          },
+          {
+            "ref": "geo-globe/easy/13",
+            "fingerprint": "a72dbe92a29aeb8ff8a2",
+            "visualBrief": "Два циферблата, правый пустой",
+            "replace": {
+              "type": "free-text",
+              "format": "clock",
+              "text": "Часы на вокзале показывают 14:20 (UTC+2). Который час в тот же момент в городе назначения (UTC+5)?",
+              "correctAnswer": "17:20",
+              "acceptableAnswers": [
+                "1720",
+                "17 20",
+                "17 часов 20 минут"
+              ],
+              "explanation": "Часы в пункте назначения идут на три часа вперёд."
+            }
+          },
+          {
+            "ref": "abbreviation-pilot/medium/18",
+            "fingerprint": "76ff1f7542ec32dddbc4",
+            "visualBrief": "Билет с тремя буквами"
+          },
+          {
+            "ref": "world-travel/easy/11",
+            "fingerprint": "3dcd9059e640069eb4a8",
+            "visualBrief": "Маршрут на карте без подписей"
+          },
+          {
+            "ref": "audio-recognition/medium/14",
+            "fingerprint": "d6650de0e62d1f669eca",
+            "visualBrief": "Вид из купе без источника звука"
+          },
+          {
+            "ref": "world-travel/easy/20",
+            "fingerprint": "13595a4a8e949986e315",
+            "visualBrief": "Лодка на узкой улице"
+          },
+          {
+            "ref": "auto-engine/easy/15",
+            "fingerprint": "5e0bd6818ff85633bb58",
+            "visualBrief": "Контур системы охлаждения без текста"
+          },
+          {
+            "ref": "visual-logic/easy/15",
+            "fingerprint": "68e1435d2338ebb4967f",
+            "visualBrief": "Табло задержки, отрыв календаря после ответа",
+            "replace": {
+              "type": "free-text",
+              "format": "clock",
+              "text": "На билете 23:45. Задержка ровно полчаса. На какое время поставить напоминание об отправлении?",
+              "correctAnswer": "00:15",
+              "acceptableAnswers": [
+                "0:15",
+                "0015",
+                "00 15",
+                "15 минут первого",
+                "четверть первого"
+              ],
+              "explanation": "До полуночи пройдёт 15 минут, потом ещё 15."
+            }
+          }
+        ]
+      },
+      {
+        "title": "Смена маршрута",
+        "picks": [
+          {
+            "ref": "auto-cars/easy/26",
+            "fingerprint": "ec35ca2dd67e29ad3e60",
+            "visualBrief": "Увеличить R на боковине шины"
+          },
+          {
+            "ref": "world-travel/easy/21",
+            "fingerprint": "eef767d50bb6b2364da2",
+            "visualBrief": "Линейка у линии маршрута"
+          },
+          {
+            "ref": "audio-recognition/medium/22",
+            "fingerprint": "1b70cb3f9ae80c56b531",
+            "visualBrief": "Закрытые двери депо"
+          },
+          {
+            "ref": "geo-globe/easy/23",
+            "fingerprint": "3b95118d58834eb053c3",
+            "visualBrief": "Часы у входа на перрон",
+            "replace": {
+              "type": "choice",
+              "format": "claim",
+              "text": "На табло написано «Отправление 00:05 в воскресенье». Если приехать за десять минут, на дворе ещё суббота.",
+              "answers": [
+                "Правда",
+                "Вымысел"
+              ],
+              "correct": 0,
+              "explanation": "За десять минут до рейса будет 23:55 субботы."
+            }
+          },
+          {
+            "ref": "auto-cars/easy/22",
+            "fingerprint": "51f842162314e11cd527",
+            "visualBrief": "Два колеса с отметкой оборота"
+          },
+          {
+            "ref": "science-atom/easy/15",
+            "fingerprint": "586968c42dbc350881c3",
+            "visualBrief": "Ручка автобуса при торможении"
+          },
+          {
+            "ref": "geo-mountains/easy/12",
+            "fingerprint": "40f4a2ece69f6d0162ad",
+            "visualBrief": "Флаг без подписи"
+          },
+          {
+            "ref": "auto-cars/easy/23",
+            "fingerprint": "d272c8a505e07d96e627",
+            "visualBrief": "Заряд и расход на табло"
+          },
+          {
+            "ref": "slang-chat/medium/25",
+            "fingerprint": "c2309cba4d3314edda7e",
+            "visualBrief": "Реплика с пустым последним словом"
+          },
+          {
+            "ref": "world-travel/easy/22",
+            "fingerprint": "1d07aa3f543c5500a7af",
+            "visualBrief": "План вокзала с временами на двух путях, после ответа подсветить двор",
+            "replace": {
+              "type": "choice",
+              "format": "route",
+              "text": "До отправления 8 минут. Проход на платформу закрывают за 2 минуты. Через зал идти 7 минут, через двор — 5. Как ещё успеть?",
+              "answers": [
+                "Только через зал",
+                "Обоими путями",
+                "Только через двор",
+                "Уже никак"
+              ],
+              "correct": 2,
+              "explanation": "На дорогу осталось шесть минут. Через двор у нас даже минута в запасе. Успели!"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lost-track",
+    "title": "Кто стёр дорожку?",
+    "teaser": "В монтажной перепутали звук, титры и реквизит. Что откуда?",
+    "rounds": [
+      {
+        "title": "Первый дубль",
+        "picks": [
+          {
+            "ref": "big-cinema/easy/1",
+            "fingerprint": "1806c13a570df1ec75a9",
+            "visualBrief": "Билет в кинозал и айсберг"
+          },
+          {
+            "ref": "audio-recognition/medium/9",
+            "fingerprint": "506de0ed4e5464c5691f",
+            "visualBrief": "Тёмная сцена без инструментов"
+          },
+          {
+            "ref": "music-groups/easy/1",
+            "fingerprint": "de5f3e5391f42c51bab0",
+            "visualBrief": "Багажные бирки музыкантов"
+          },
+          {
+            "ref": "soviet-cinema/easy/9",
+            "fingerprint": "dbbde9cff26e783bbcc1",
+            "visualBrief": "Два одинаковых костюма"
+          },
+          {
+            "ref": "film-cinema/easy/5",
+            "fingerprint": "51b07eeb5e082cae08fa",
+            "visualBrief": "Следы шин и цифры часов"
+          },
+          {
+            "ref": "slang-chat/medium/1",
+            "fingerprint": "04a43c2958ac1d01d6a5",
+            "visualBrief": "Чат со случайной отправкой",
+            "replace": {
+              "type": "choice",
+              "format": "chat",
+              "text": "В общий чат случайно ушла твоя репетиция речи перед зеркалом. Кто-то пишет «Кринж». Как он себя чувствует?",
+              "answers": [
+                "Ему неловко",
+                "Он в восторге",
+                "Он скучает",
+                "Он завидует"
+              ],
+              "correct": 0,
+              "explanation": "Кринж — это когда стыдно даже тому, кто просто открыл чат."
+            }
+          },
+          {
+            "ref": "rock-legends/easy/5",
+            "fingerprint": "44aa35c26343d8da00dd",
+            "visualBrief": "Стопка дисков без обложек"
+          },
+          {
+            "ref": "film-makers/easy/9",
+            "fingerprint": "e080e18694c2bf11539e",
+            "visualBrief": "Скамейка и коробка конфет"
+          },
+          {
+            "ref": "pop-hits/easy/5",
+            "fingerprint": "cfab345c0197b04fc62d",
+            "visualBrief": "Монтажная линейка с четырьмя кусками",
+            "replace": {
+              "type": "choice",
+              "format": "claim",
+              "text": "Режиссёр дал на заставку 10 секунд. Четыре неперекрывающихся плана по 3 секунды поместятся целиком.",
+              "answers": [
+                "Правда",
+                "Вымысел"
+              ],
+              "correct": 1,
+              "explanation": "Заставке нужно 12 секунд. Придётся отрезать две."
+            }
+          },
+          {
+            "ref": "queen-story/easy/6",
+            "fingerprint": "1082b1b79b387d9d4f02",
+            "visualBrief": "Зеркало гримёрной и микрофон"
+          }
+        ]
+      },
+      {
+        "title": "На слух и по кадру",
+        "picks": [
+          {
+            "ref": "pop-hits/easy/11",
+            "fingerprint": "a7252109dbc6f21b475a",
+            "visualBrief": "Клавиши без нот"
+          },
+          {
+            "ref": "film-makers/easy/14",
+            "fingerprint": "087fcd0402f29b8491cb",
+            "visualBrief": "До вопроса по 3 с показать два рисунка под дождём. В первом зонт синий, во втором красный, плащ в обоих чёрный. Скрыть оба до ввода. После ответа показать рядом.",
+            "replace": {
+              "type": "free-text",
+              "text": "Какого цвета был зонт в первом дубле?",
+              "correctAnswer": "Синий",
+              "acceptableAnswers": [
+                "синего",
+                "синего цвета",
+                "синим",
+                "синий зонт"
+              ],
+              "explanation": "В первом дубле зонт синий, во втором красный. Вот он, киноляп.",
+              "format": "memory"
+            }
+          },
+          {
+            "ref": "audio-recognition/medium/12",
+            "fingerprint": "f4c7b55fd66cd9b0db10",
+            "visualBrief": "Стол костюмера, прибор за кадром"
+          },
+          {
+            "ref": "soviet-cinema/easy/11",
+            "fingerprint": "9b7bc9938be6c4cac90d",
+            "visualBrief": "Кадр из архива без титров"
+          },
+          {
+            "ref": "music-groups/easy/13",
+            "fingerprint": "45fde399a5e1c07dc883",
+            "visualBrief": "Четыре пустых микрофонных стойки"
+          },
+          {
+            "ref": "audio-recognition/medium/15",
+            "fingerprint": "952e837c8aa31fdeeb85",
+            "visualBrief": "Стол редактора без инструмента"
+          },
+          {
+            "ref": "film-makers/easy/17",
+            "fingerprint": "6b3075ce1e5e54aee174",
+            "visualBrief": "Мат за краем съёмочной площадки"
+          },
+          {
+            "ref": "rock-legends/easy/12",
+            "fingerprint": "0ee8613034a203c41887",
+            "visualBrief": "Дорожка низких частот без названия"
+          },
+          {
+            "ref": "soviet-cinema/easy/17",
+            "fingerprint": "16074446d805f6d788a4",
+            "visualBrief": "Пустой кабинет со счётами"
+          },
+          {
+            "ref": "music-hits/easy/12",
+            "fingerprint": "5304e95e99440aa2da9e",
+            "visualBrief": "Пустой пюпитр"
+          }
+        ]
+      },
+      {
+        "title": "Собираем премьеру",
+        "picks": [
+          {
+            "ref": "media-review-preview/medium/24",
+            "fingerprint": "c524d5af7d6a5ef5ef1e",
+            "visualBrief": "Показать полный кадр без обрезки справа"
+          },
+          {
+            "ref": "soviet-cinema/easy/25",
+            "fingerprint": "33cf4f7b8303f38858eb",
+            "visualBrief": "Четыре крупные пиктограммы в строку",
+            "replace": {
+              "type": "choice",
+              "format": "emoji",
+              "text": "Какую советскую комедию загадали значками? 🚗 🥷 💰 🏠",
+              "answers": [
+                "Мимино",
+                "Служебный роман",
+                "Берегись автомобиля",
+                "Гараж"
+              ],
+              "correct": 2,
+              "explanation": "Деточкин угоняет машины, а деньги переводит детским домам."
+            }
+          },
+          {
+            "ref": "audio-recognition/medium/26",
+            "fingerprint": "857ede193911585fef98",
+            "visualBrief": "Закрытая коробка с реквизитом"
+          },
+          {
+            "ref": "pop-hits/easy/21",
+            "fingerprint": "15f00f0bcc8c6520985f",
+            "visualBrief": "Кулисы балетной сцены"
+          },
+          {
+            "ref": "screen-worlds/easy/23",
+            "fingerprint": "50700b6c2b424300dff8",
+            "visualBrief": "Пустая шкала событий"
+          },
+          {
+            "ref": "abbreviation-pilot/medium/11",
+            "fingerprint": "6180d88025231fc97189",
+            "visualBrief": "Первая полоса газеты с буквами СМИ"
+          },
+          {
+            "ref": "rock-legends/easy/13",
+            "fingerprint": "4abb05f52477f85cd6b9",
+            "visualBrief": "Без счётчика ударов до ответа"
+          },
+          {
+            "ref": "film-makers/easy/15",
+            "fingerprint": "574efddc4f52bc2bb744",
+            "visualBrief": "Два окна с едиными часами"
+          },
+          {
+            "ref": "audio-recognition/medium/21",
+            "fingerprint": "988c821cd5cbd0095175",
+            "visualBrief": "Зал записи за матовым стеклом"
+          },
+          {
+            "ref": "pop-hits/easy/26",
+            "fingerprint": "67f22afe710fe679087e",
+            "visualBrief": "Две шкалы, после ответа совместить три пары меток",
+            "replace": {
+              "type": "choice",
+              "format": "sync",
+              "text": "На экране три хлопка на 2-й, 5-й и 8-й секундах. Слышны они на 3-й, 6-й и 9-й. Как вернуть синхронность?",
+              "answers": [
+                "Звук на секунду позже",
+                "Звук на секунду раньше",
+                "Ускорить звук вдвое",
+                "Убрать первый хлопок"
+              ],
+              "correct": 1,
+              "explanation": "Каждый удар запаздывал на секунду. Сдвигаем дорожку на секунду влево — все три хлопка совпали."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orbit-call",
+    "title": "Земля, приём!",
+    "teaser": "На орбите поймали звуки с Земли. Что узнает экипаж?",
+    "rounds": [
+      {
+        "title": "Собираем экипаж",
+        "picks": [
+          {
+            "ref": "space-discoveries/easy/7",
+            "fingerprint": "6d8229083160779c933e",
+            "visualBrief": "Земная тень над лунным диском"
+          },
+          {
+            "ref": "visual-logic/easy/1",
+            "fingerprint": "f960bfe564ddf07b59c2",
+            "visualBrief": "Исходная схема долей"
+          },
+          {
+            "ref": "science-atom/easy/10",
+            "fingerprint": "bd19ef09dee9b7709801",
+            "visualBrief": "Клетки на лабораторном стекле"
+          },
+          {
+            "ref": "audio-recognition/medium/5",
+            "fingerprint": "3679a020a124f2694dc5",
+            "visualBrief": "Земной горизонт на рассвете"
+          },
+          {
+            "ref": "science-space/easy/9",
+            "fingerprint": "2e680bb46b4acfd34d29",
+            "visualBrief": "Исходный снимок без подписи"
+          },
+          {
+            "ref": "logic-numbers/easy/9",
+            "fingerprint": "5491db4ffdf9e9cb676c",
+            "visualBrief": "Календарь без выделенного ответа",
+            "replace": {
+              "type": "choice",
+              "format": "calendar",
+              "text": "Сегодня вторник. Земля выйдет на связь через 11 суток. В какой день ждать звонка?",
+              "answers": [
+                "Четверг",
+                "Пятница",
+                "Суббота",
+                "Воскресенье"
+              ],
+              "correct": 2,
+              "explanation": "Через неделю снова вторник. Отсчитываем ещё четыре дня до субботы."
+            }
+          },
+          {
+            "ref": "space-discoveries/easy/9",
+            "fingerprint": "2b86f63764c3e2cc9991",
+            "visualBrief": "Бортовая схема с пустым местом блока питания"
+          },
+          {
+            "ref": "geo-mountains/easy/8",
+            "fingerprint": "5316761206223e97a761",
+            "visualBrief": "Река между каменными стенами"
+          },
+          {
+            "ref": "science-atom/easy/2",
+            "fingerprint": "9bb4524e2f9e71c89f29",
+            "visualBrief": "Смешение газов без формул"
+          },
+          {
+            "ref": "science-space/easy/10",
+            "fingerprint": "745701c3de1edbc87766",
+            "visualBrief": "Пара Земля и Луна с меткой на Луне"
+          }
+        ]
+      },
+      {
+        "title": "Радиосеанс",
+        "picks": [
+          {
+            "ref": "scrambled-words/medium/11",
+            "fingerprint": "69e351ec9baa927a1dee",
+            "visualBrief": "Буквы на крышке ящика"
+          },
+          {
+            "ref": "science-space/easy/11",
+            "fingerprint": "7b38203a96c2e988515a",
+            "visualBrief": "Фото планеты без метки"
+          },
+          {
+            "ref": "science-atom/easy/11",
+            "fingerprint": "3e3a0a4457c2e4f674f9",
+            "visualBrief": "Молоток и перо до старта опыта"
+          },
+          {
+            "ref": "abbreviation-pilot/medium/16",
+            "fingerprint": "a04e292768704a82873e",
+            "visualBrief": "Позывной МКС"
+          },
+          {
+            "ref": "audio-recognition/medium/27",
+            "fingerprint": "048ae9db9fbfada9a685",
+            "visualBrief": "Каюта до подъёма"
+          },
+          {
+            "ref": "logic-numbers/easy/14",
+            "fingerprint": "55a7f08fdfff80991053",
+            "visualBrief": "Кодовый замок, после ответа запомнить 852",
+            "replace": {
+              "type": "free-text",
+              "format": "deduction",
+              "text": "Для шлюза нужны все три цифры — 2, 5 и 8. Самая большая идёт первой, самая маленькая последней. Введи код.",
+              "correctAnswer": "852",
+              "acceptableAnswers": [
+                "8 5 2",
+                "восемь пять два"
+              ],
+              "explanation": "Ставим 8 в начало и 2 в конец. Для пятёрки остаётся середина. Запомни код 852 до посадки."
+            }
+          },
+          {
+            "ref": "science-space/easy/15",
+            "fingerprint": "0d60638d774f86a47755",
+            "visualBrief": "Иллюминатор и пустое кресло"
+          },
+          {
+            "ref": "geo-globe/easy/11",
+            "fingerprint": "cb5fd6106f784fe2abeb",
+            "visualBrief": "Карта без подписи"
+          },
+          {
+            "ref": "science-atom/easy/12",
+            "fingerprint": "00b9602fe9cecf3b23e8",
+            "visualBrief": "Соломинка на границе воды и воздуха"
+          },
+          {
+            "ref": "science-space/easy/18",
+            "fingerprint": "989e1c12dd53ce354ee4",
+            "visualBrief": "Камень в кратере"
+          }
+        ]
+      },
+      {
+        "title": "Возвращение",
+        "picks": [
+          {
+            "ref": "science-space/easy/23",
+            "fingerprint": "a8fa35a1fb10e4ab25a1",
+            "visualBrief": "Орбиты без подписей"
+          },
+          {
+            "ref": "science-space/easy/21",
+            "fingerprint": "4171b2ae1ef5495782f8",
+            "visualBrief": "Один импульс между антеннами"
+          },
+          {
+            "ref": "audio-recognition/medium/28",
+            "fingerprint": "15970eda617af4d3e8c4",
+            "visualBrief": "Закрытый отсек"
+          },
+          {
+            "ref": "science-atom/easy/22",
+            "fingerprint": "c727ea20cad2f841ae75",
+            "visualBrief": "Таймер наблюдения за витками",
+            "replace": {
+              "type": "choice",
+              "format": "claim",
+              "text": "Станция делает оборот за 90 минут. За шесть часов она успеет ровно четыре раза облететь планету.",
+              "answers": [
+                "Правда",
+                "Вымысел"
+              ],
+              "correct": 0,
+              "explanation": "В шести часах 360 минут. Четыре оборота по 90 минут как раз поместятся."
+            }
+          },
+          {
+            "ref": "science-space/easy/25",
+            "fingerprint": "12888490c61d2d934e98",
+            "visualBrief": "Бортовой журнал с двумя числами",
+            "replace": {
+              "type": "closest",
+              "format": "estimate",
+              "text": "За 5 минут станция пролетела 2 250 км. Сколько километров она пройдёт за 12 минут с той же скоростью?",
+              "correctValue": "5400",
+              "unit": "км",
+              "answerMode": "number",
+              "explanation": "За минуту станция проходит 450 км. За 12 минут получится 5 400 км."
+            }
+          },
+          {
+            "ref": "science-space/easy/19",
+            "fingerprint": "f3aaa77e5da007742f3d",
+            "visualBrief": "Комета и Солнце без хвоста"
+          },
+          {
+            "ref": "closest-numbers/easy/21",
+            "fingerprint": "e909f88d19421059e549",
+            "visualBrief": "Показать всё изображение без обрезки"
+          },
+          {
+            "ref": "science-atom/easy/23",
+            "fingerprint": "719fb2e4f2b1c9fbea60",
+            "visualBrief": "Капли снаружи холодной бутылки"
+          },
+          {
+            "ref": "audio-recognition/medium/30",
+            "fingerprint": "0acf1c98e2a48784786d",
+            "visualBrief": "Земная панорама без колоколен"
+          },
+          {
+            "ref": "science-space/easy/12",
+            "fingerprint": "fcb53660f8049c6be3ad",
+            "visualBrief": "Замок без старого кода, после приёма вернуть 852 и развернуть в 258",
+            "replace": {
+              "type": "choice",
+              "format": "recall",
+              "text": "Модуль примет код шлюза задом наперёд. Вспомни три цифры, которые мы вводили во втором раунде. Что передашь?",
+              "answers": [
+                "825",
+                "528",
+                "285",
+                "258"
+              ],
+              "correct": 3,
+              "explanation": "В шлюз вводили 852. Читаем справа налево. 258 — модуль принимает команду. Добро пожаловать домой!"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
