@@ -184,7 +184,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <div id="status" aria-live="polite"></div>
 <section class="screen panel" id="setup">
 <div id="catalogHome" class="catalog-step active">
-<section id="episodePoster" class="episode-poster"><div class="poster-copy"><p id="episodeEyebrow">TV QUIZ · ВЫПУСК</p><h2 id="episodeTitle">Щас вспомню!</h2><h3 id="episodeSubtitle">Чей чемодан?</h3><p id="episodeTeaser">На вокзале нашли чемодан. Внутри кассета, один ботинок и две половинки кокоса. Кто его хозяин?</p><button id="playEpisode" type="button">Играть</button><small>3 раунда · 30 заданий</small><button id="oldCatalog" type="button">Другие игры ↓</button></div><div id="episodePicker" class="episode-picker" aria-label="Выпуски"><button type="button" class="episode-tab" data-episode="remember-case-01" aria-pressed="true">Чей чемодан?</button></div></section>
+<section id="episodePoster" class="episode-poster"><div class="poster-copy"><p id="episodeEyebrow">Выпуски с видео</p><h2 id="episodeTitle">Щас вспомню!</h2><h3 id="episodeSubtitle">Чей чемодан?</h3><p id="episodeTeaser">На вокзале нашли чемодан. Внутри кассета, один ботинок и две половинки кокоса. Кто его хозяин?</p><button id="playEpisode" type="button">Играть</button><small>3 раунда · 30 заданий</small><button id="oldCatalog" type="button">Открыть каталог</button></div><div id="episodePicker" class="episode-picker" aria-label="Выпуски"><button type="button" class="episode-tab" data-episode="remember-case-01" aria-pressed="true">Чей чемодан?</button></div></section>
 <button id="returnEpisodes" type="button" class="catalog-back">↑ К выпускам</button><button type="button" id="staticLightToggle" aria-pressed="false">Статичный фон</button>
 <div class="quiz-grid" id="quizCatalog"><p id="catalogLoading" role="status">Загружаем квизы… Если карточки не появились, обнови страницу.</p></div><noscript>Для выбора квизов включи JavaScript в браузере телевизора.</noscript>
 
@@ -481,6 +481,7 @@ function selectEpisode(id){
  $('episodeTitle').textContent=id===suitcaseCard.id?card.series:card.title;
  $('episodeSubtitle').textContent=id===suitcaseCard.id?card.title:card.series;
  $('episodeTeaser').textContent=card.intro;
+ document.body.style.setProperty('--feature-photo',"url('"+card.art+"')");
  $('episodePoster').style.setProperty('--episode-art',"url('"+card.art+"')");
  $('episodePoster').style.setProperty('--episode-accent',card.accent);
  document.body.style.setProperty('--episode-art',"url('"+card.art+"')");
@@ -490,7 +491,10 @@ function selectEpisode(id){
 function showEpisodeCards(){
  $('episodePicker').replaceChildren(...episodeCards.map(card=>{
   const button=document.createElement('button');button.type='button';button.className='episode-tab';button.dataset.episode=card.id;
-  button.textContent=card.title;button.setAttribute('aria-pressed',String(card.id===selectedEpisodeId));
+  button.style.setProperty('--cover',"url('"+card.art+"')");
+  const label=document.createElement('span');
+  label.textContent=card.id===suitcaseCard.id?'Микс':card.series;
+  button.append(label,document.createTextNode(card.title));button.setAttribute('aria-pressed',String(card.id===selectedEpisodeId));
   button.onclick=()=>{selectEpisode(card.id);window.TVNavigation?.focus($('playEpisode'))};return button;
  }));
 }
@@ -725,7 +729,7 @@ function renderLivePlayers(){
     picked='Ответ: '+safe(answer)+wager;
    }
   }
-  return '<div class="live-player" style="--player-color:'+p.color+'"><div class="who"><span class="player-avatar" aria-hidden="true">'+safe(p.avatar)+'</span> '+safe(p.name)+'</div><div class="player-totals"><span class="correct-total">'+p.correctCount+' верно</span><span class="points">'+p.score+' очк.</span></div><div class="picked">'+picked+'</div></div>';
+  return '<div class="live-player" style="--player-color:'+p.color+'"><div class="who"><span class="player-avatar" aria-hidden="true">'+safe(p.avatar)+'</span> '+safe(p.name)+'</div><div class="player-totals">'+(revealed&&p.awarded?'<span class="delta">'+(p.awarded>0?'+':'')+p.awarded+'</span>':'')+'<span class="points">'+p.score+' очк.</span></div><div class="picked">'+picked+'</div></div>';
  }).join('');
  $('scores').textContent='Ответили: '+list.filter(p=>p.answer!==null).length+' из '+list.length;
 }
@@ -885,6 +889,8 @@ function ask(){
  $('question').classList.toggle('long-question',q.text.length>170);
  $('answers').innerHTML=(q.answers||[]).map((a,i)=>'<div class="answer">'+String.fromCharCode(1040+i)+'. '+safe(a)+'</div>').join('');
  if(q.episodeId){
+  const backdrop=q.theme?.art||'episodes/remember-case-01/art/cover.webp';
+  $('game').style.setProperty('--episode-backdrop','url("'+backdrop+'")');
   scene.hidden=true;$('episodeScene').hidden=false;$('episodeScene').dataset.presentationDone='false';$('answers').hidden=true;$('answerHint').hidden=true;
   $('scores').textContent='Ответили: 0 из '+roster().length;$('timer').textContent='Смотрите на ТВ';renderLivePlayers();
   broadcast({type:'question',question:QuizEpisode.publicQuestion(q,false),round:round+1,total:deck.length,time:seconds,answerOpen:false});broadcastWagerStatuses();clearInterval(timer);
@@ -893,7 +899,7 @@ function ask(){
   const recovery=error=>{
    if(!current())return;QuizEpisode.stop();$('mediaStatus').textContent=error.message+' · Можно пропустить без штрафа.';
    $('skipQuestionMediaBtn').hidden=false;$('skipQuestionMediaBtn').onclick=()=>{q.mediaLoadFailed=true;reveal()};
-   if(!q.mediaPlayed||(q.editorial&&q.clicksMs)){$('continueQuestionBtn').hidden=false;$('continueQuestionBtn').onclick=()=>{hideMediaActions();$('mediaStatus').textContent='';void run()};window.TVNavigation?.focus($('continueQuestionBtn'))}
+   if(!q.mediaPlayed||q.cut||q.recording||(q.editorial&&q.clicksMs)){$('continueQuestionBtn').hidden=false;$('continueQuestionBtn').onclick=()=>{hideMediaActions();$('mediaStatus').textContent='';void run()};window.TVNavigation?.focus($('continueQuestionBtn'))}
    else window.TVNavigation?.focus($('skipQuestionMediaBtn'));
   };
   QuizEpisode.preload(q);QuizEpisode.preload(deck[round+1]);void run();return;

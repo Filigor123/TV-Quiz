@@ -29,6 +29,15 @@ input:focus{border-color:#8daaff}
 .choice:disabled{opacity:1}.choice.correct{border-color:#45d483;background:#174d37;color:#d9ffea}.choice.wrong{border-color:#ff6262;background:#54252e;color:#ffe1e1}.hint{text-align:center;color:#c5cee2}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a9c4ff;outline-offset:3px}
 @media(max-width:420px){body{padding:12px}.card{padding:22px 16px;border-radius:16px}.avatars{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.avatar{min-height:92px;font-size:40px;border-radius:16px;padding:7px 4px}.avatar span{font-size:11px}.question{font-size:23px}.choice{font-size:18px}}
+.choice.chosen:disabled:not(.correct):not(.wrong){background:#ffe5a7;color:#211c15;border-color:#ffc04a;box-shadow:0 0 0 3px #ffc04a66;opacity:1;-webkit-text-fill-color:currentColor}
+.choice.chosen:disabled:not(.correct):not(.wrong)::after{content:'✓ Выбрано';display:block;margin-top:.25em;font-size:.84em;font-weight:700}
+body:has(#play[style*="block"]) {background:#101012;font-family:"Segoe UI",Arial,sans-serif}
+.card:has(#play[style*="block"]){background:transparent;box-shadow:none;padding:0;border:0}
+#play {box-shadow:none;background:transparent;border:0;color:#fff8e9;padding-inline:4px}
+#play h1,#play h2 {color:#ffcf80;font-size:1.3rem}
+#play .choice:not(.correct):not(.wrong):not(.chosen) {background:#27272c;border:0;color:#fff8f1}
+#play #question {font-weight:600;line-height:1.2}
+#play #answerMessage {color:#ffd591}
 </style>
 </head>
 <body>
@@ -119,7 +128,14 @@ function renderPlayers(list){
  document.getElementById('startBtn').style.display='none';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function markChoice(index){
+ document.querySelectorAll('#choices .choice').forEach((button,i)=>{
+  button.classList.toggle('chosen',i===index);
+  button.setAttribute('aria-pressed',String(i===index));
+ });
+}
 function startQuestion(data){
+ document.getElementById('choices').replaceChildren();
  document.getElementById('roundWait').style.display='none';document.getElementById('phoneResults').style.display='none';
  started=true;answered=false;selectedAnswer=null;clearInterval(phoneTimer);document.getElementById('lobby').style.display='none';document.getElementById('profile').style.display='none';document.getElementById('play').style.display='block';
  const q=QuizGameModel.normalizeQuestion(data.question||data);q.answerOpen=data.answerOpen!==false;currentQuestion=q;
@@ -135,7 +151,7 @@ function startQuestion(data){
  else if(closest){input.type=q.episode?'text':q.answerMode==='date'?'date':'number';input.step='any';input.inputMode='decimal';input.value='';input.disabled=data.answerOpen===false;input.placeholder=q.answerMode==='date'?'ГГГГ-ММ-ДД':'Число';const unitChoice=document.getElementById('closestUnitChoice'),units=q.episode?['с']:q.answerMode==='number'?QuizGameModel.unitOptions(q.unit):[];unitChoice.replaceChildren(...units.map(unit=>{const option=document.createElement('option');option.value=unit;option.textContent=unit;return option}));unitChoice.disabled=false;unitChoice.hidden=units.length<2;document.getElementById('closestUnitLabel').textContent=q.answerMode==='date'?'Укажи дату':(q.unit?'Можно выбрать другую единицу измерения':'Единица не требуется');document.getElementById('submitClosest').disabled=data.answerOpen===false}
  else choices.innerHTML=q.answers.map((a,i)=>'<button class="choice" data-index="'+i+'">'+String.fromCharCode(1040+i)+'. '+escapeHtml(a)+'</button>').join('');
  if(!closest&&!freeText)choices.querySelectorAll('.choice').forEach(b=>{b.disabled=data.answerOpen===false;b.addEventListener('click',()=>{
-  if(answered||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=Number(b.dataset.index);send({type:'answer',attempt:q.attempt,answer:selectedAnswer,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});document.getElementById('wagerCheckbox').disabled=true;
+  if(answered||!currentQuestion.answerOpen)return;answered=true;selectedAnswer=Number(b.dataset.index);markChoice(selectedAnswer);send({type:'answer',attempt:q.attempt,answer:selectedAnswer,wager:q.allowWager&&wagerAvailable&&document.getElementById('wagerCheckbox').checked});document.getElementById('wagerCheckbox').disabled=true;
   choices.querySelectorAll('.choice').forEach(x=>x.disabled=true);
   document.getElementById('answerMessage').textContent=q.episode?'Отправляем ответ…':'Ответ принят. Ждём остальных игроков…';
  });});
@@ -147,11 +163,14 @@ function startQuestion(data){
   choices.querySelectorAll('.choice').forEach(button=>button.disabled=true);
   for(const id of ['freeAnswer','sendFreeAnswer','closestValue','submitClosest','closestUnitChoice'])document.getElementById(id).disabled=true;
   syncWagerControl();
-  if(q.episode&&data.ownAnswer!=null){selectedAnswer=data.ownAnswer;const own=q.type==='closest'?data.ownAnswer.value+' '+data.ownAnswer.unit:q.type==='free-text'?data.ownAnswer:q.answers[data.ownAnswer];document.getElementById('answerMessage').textContent='Ответ принят: '+own+(data.ownWager?' · Рискую':'');}else document.getElementById('answerMessage').textContent='Ответ принят. Ждём раскрытия…';
+  if(q.episode&&data.ownAnswer!=null){selectedAnswer=data.ownAnswer;markChoice(selectedAnswer);const own=q.type==='closest'?data.ownAnswer.value+' '+data.ownAnswer.unit:q.type==='free-text'?data.ownAnswer:q.answers[data.ownAnswer];document.getElementById('answerMessage').textContent='Ответ принят: '+own+(data.ownWager?' · Рискую':'');}else document.getElementById('answerMessage').textContent='Ответ принят. Ждём раскрытия…';
  }
 }
 
 function showPhoneRound(data){
+ document.getElementById('choices').replaceChildren();
+ document.getElementById('answerMessage').textContent='';
+ selectedAnswer=null;
  clearInterval(phoneTimer);currentQuestion=null;answered=false;
  ['play','lobby','phoneResults'].forEach(id=>document.getElementById(id).style.display='none');
  document.getElementById('roundWait').style.display='block';
@@ -166,6 +185,7 @@ function renderReveal(data){
  const input=document.getElementById('freeAnswer'),submit=document.getElementById('sendFreeAnswer'),checkbox=document.getElementById('wagerCheckbox');
  if(input)input.disabled=true;if(submit)submit.disabled=true;if(checkbox)checkbox.disabled=true;
  document.getElementById('wagerOption').hidden=true;
+ markChoice(null);
  if(data.skipped){document.querySelectorAll('button.choice').forEach(button=>button.disabled=true);document.getElementById('answerMessage').textContent='Медиа не загрузилось. Вопрос пропущен без очков.';document.getElementById('explanationPhone').textContent='';document.getElementById('phoneTimer').textContent='Раунд завершён';return}
  if(data.closest){document.getElementById('closestValue').disabled=true;document.getElementById('closestUnitChoice').disabled=true;document.getElementById('submitClosest').disabled=true;document.getElementById('answerMessage').textContent=data.winners.includes(localPlayerId)?'🏆 Ты ближе всех! +1 очко':'Ответ раскрыт. Сравни своё число с правильным значением.';document.getElementById('explanationPhone').textContent='Правильное значение: '+data.target;document.getElementById('phoneTimer').textContent='Раунд завершён';return}
  const me=(data.players||[]).find(player=>player.id===localPlayerId),correct=me?.isCorrect===true,risk=me?.wager===true;

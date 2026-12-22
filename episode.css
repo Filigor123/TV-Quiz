@@ -40,3 +40,90 @@ body.catalog-mode.episode-list-open #episodePicker{display:none}
 .editorial-scene.editorial-revealed{box-shadow:inset 0 0 0 4px var(--scene-accent)}
 @media(max-width:700px){#episodePoster{min-height:74vh;padding-bottom:110px}.episode-picker{grid-template-columns:repeat(2,minmax(0,1fr));bottom:2%}.episode-tab{min-height:40px;padding:8px}.editorial-scene{min-height:180px}.poster-copy{width:70%!important}}
 .editorial-pictograms{gap:clamp(4px,.5vw,12px)}.editorial-pictogram-group{display:flex;align-items:center;gap:clamp(4px,.35vw,10px)}.editorial-pictogram-group+.editorial-pictogram-group{border-inline-start:1px solid #fff3d64a;padding-inline-start:clamp(6px,.65vw,14px)}.episode-mode #episodeScene .editorial-pictograms svg{width:clamp(44px,4.4vw,112px)}
+
+/* Film clips keep the original frame and fit inside the visual column. */
+body.episode-mode #episodeScene[data-cut] {display:grid;place-items:center;min-height:0;height:auto;overflow:hidden}
+body.episode-mode #episodeScene[data-cut] video {display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;background:#090909;border:0;box-shadow:none}
+body.episode-mode h1 {display:none}
+body.episode-mode #livePlayers .live-player {background:none;border:none;box-shadow:none;padding:.25em .45em}
+#livePlayers .delta {font-weight:800;color:#ffcc70;margin-right:.45em}
+
+/* One edge-to-edge surface for the question, with an episode-specific backdrop. */
+body.episode-mode {padding:0;background:#100f11!important;font-family:"Segoe UI",Arial,sans-serif}
+body.episode-mode::before {display:none}
+body.episode-mode #game.game-room {
+  width:100%;margin:0;min-height:100vh;border:0;border-radius:0;box-shadow:none;
+  padding:4vh 4.5vw;background:linear-gradient(95deg,#0d0e10a8,#0e0e10ed 58%,#0e0d10fc),
+    var(--episode-backdrop, url("episodes/remember-case-01/art/cover.webp")) center/cover;
+  --room-muted:#eee8dd;--room-rule:#fff2;--room-accent:#ffcc74;
+}
+body.episode-mode #game .game-top {padding-bottom:2vh;align-items:center}
+body.episode-mode #gameQuiz {font-size:clamp(18px,1.8vw,54px);color:#ffce85;font-style:normal;letter-spacing:-.02em}
+body.episode-mode #game #roundInfo {font-size:clamp(16px,1.35vw,41px)}
+body.episode-mode #game .game-visual {border:none;border-radius:0;box-shadow:none;background:none}
+body.episode-mode #game .game-copy #timer {padding:0;border:0;background:none;color:#ffd591;font-size:clamp(18px,1.75vw,47px);font-weight:600}
+body.episode-mode #game #question {font-weight:650;letter-spacing:-.025em;font-size:clamp(25px,2.7vw,72px);line-height:1.13;color:#fffaf2}
+body.episode-mode #game #answers {gap:.6vw;margin-top:2.5vh}
+body.episode-mode #game #answers .answer {
+  background:#ffffff0f;color:#f5f2eb;border:0;
+  border-radius:7px;line-height:1.22;font-size:clamp(18px,1.7vw,48px);padding:1vw 1.15vw;
+}
+body.episode-mode #game #answers .answer.correct {background:#9df1cc;color:#082617;box-shadow:none}
+body.episode-mode #game #explanation {font-size:clamp(18px,1.48vw,48px);line-height:1.28}
+body.episode-mode #livePlayers .live-player {display:grid;grid-template-columns:auto auto;align-items:center;gap:0 .6em}
+body.episode-mode #livePlayers .picked {grid-column:1/-1;text-align:right}
+body.episode-mode #livePlayers .points {color:#ffd591}
+@media(min-width:901px){
+  body.episode-mode #game .game-prompt {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3.3vw;min-height:74vh;padding-top:2vh}
+}
+@media(max-width:900px){
+  body.episode-mode #game .game-prompt {grid-template-columns:minmax(0,1fr)}
+  body.episode-mode #game #answers {gap:8px}
+  body.episode-mode #game #answers .answer {padding:12px}
+}
+
+/* Equal covers. Focus order stays Play → catalog → selected episode. */
+body.catalog-mode:not(.episode-list-open) #episodePoster {
+ display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ background:none;box-shadow:none;border:0;border-radius:0;gap:4vh;min-height:79vh;
+ padding:1.4vw 1.4vw 3vh;margin:0;font-family:"Segoe UI",Arial,sans-serif;overflow:visible
+}
+#episodePoster .poster-copy {
+ width:100%!important;padding:0;display:grid;grid-template-columns:1fr minmax(21%,max-content);column-gap:5vw;row-gap:1.3vh;
+ align-items:center
+}
+#episodePoster #episodeEyebrow {color:#ffd697;font-size:clamp(16px,1.3vw,34px);letter-spacing:.14em;text-transform:uppercase}
+#episodePoster #episodeTitle {font-style:normal;font-size:clamp(38px,4.6vw,114px);color:#fffaf0;letter-spacing:-.03em;text-shadow:none}
+#episodePoster #episodeTitle:after,#episodePoster #episodeSubtitle {display:none}
+#episodePoster #episodeTeaser {font-size:clamp(17px,1.65vw,44px);max-width:62ch;color:#f0ece8}
+#episodePoster .poster-copy small {font-size:clamp(15px,1.2vw,34px);color:#ddd4cb}
+#episodePoster .poster-copy > :is(h2,h3,p,small){grid-column:1}
+#episodePoster #playEpisode,#episodePoster #oldCatalog {grid-column:2;width:100%;margin:0;padding:1vw 1.6vw;border-radius:9px;font-size:clamp(18px,1.65vw,44px)}
+#episodePoster #playEpisode {grid-row:2;background:#ffd18a;color:#161311}
+#episodePoster #oldCatalog {grid-row:3;background:#ffffff1a;color:white}
+#episodePoster .episode-picker {position:static;gap:1.45vw;grid-template-columns:repeat(4,minmax(0,1fr))}
+#episodePoster .episode-tab {
+ min-height:32vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+ gap:.45em;padding:1.45vw;text-align:left;border:none;color:white;letter-spacing:-.025em;
+ background:linear-gradient(180deg,#100d0b00 17%,#0a0907ef 100%),var(--cover) 68% center/cover;
+ font:700 clamp(20px,2.1vw,54px)/1.07 "Segoe UI",Arial,sans-serif;border-radius:12px;
+}
+#episodePoster .episode-tab span {font:600 clamp(14px,1.1vw,32px)/1.2 "Segoe UI",Arial,sans-serif;color:#ffd18a;letter-spacing:.06em;text-transform:uppercase}
+#episodePoster .episode-tab[aria-pressed=true]{box-shadow:0 0 0 .27vw #ffcf82}
+#episodePoster .episode-tab:focus-visible {outline:3px solid white;outline-offset:7px}
+@media(max-width:850px){
+ #episodePoster .episode-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #episodePoster .episode-tab{padding:16px;min-height:22vh}
+ #episodePoster .poster-copy{grid-template-columns:1fr 1fr}
+ #episodePoster .poster-copy > :is(h2,h3,p,small){grid-column:1/-1}
+ #episodePoster #playEpisode,#episodePoster #oldCatalog{grid-row:5;padding:14px 5px}
+ #episodePoster #playEpisode{grid-column:1}
+}
+
+body.catalog-mode:not(.episode-list-open) .catalog-backdrop {
+ background:linear-gradient(100deg,#10100ffc 10%,#11100edf 50%,#101013bb),
+   var(--feature-photo, url("episodes/remember-case-01/art/cover.webp")) center 40%/cover
+}
+body.catalog-mode:not(.episode-list-open) .catalog-backdrop:before,
+body.catalog-mode:not(.episode-list-open) .catalog-backdrop:after {display:none}
+body.catalog-mode:not(.episode-list-open)>h1 {color:#ffd18a;letter-spacing:.14em;font:700 clamp(17px,1.3vw,34px)/1.2 "Segoe UI",sans-serif;text-shadow:none}

@@ -29,7 +29,7 @@ fs.mkdirSync(out,{recursive:true});
   assert.equal(await host.locator('#episodeTitle').textContent(),'Щас вспомню!');
   // Every original editorial question is preserved, and all public question packets omit private keys.
   const validation=await host.evaluate(async()=>{const result=[];for(const id of ['garage','tape','orbit']){await QuizEpisode.load(id);const deck=QuizEpisode.deck();result.push({id,questions:deck.map(q=>({id:q.id,text:q.text,answers:q.answers,visual:q.visual,clicks:q.clicksMs,correct:q.correct,correctAnswer:q.correctAnswer,value:q.correctValue,type:q.sourceType,exact:q.numericInput,public:QuizEpisode.publicQuestion(q,true)}))})}return result});
-  for(const entry of validation){const source=pack.episodes.find(e=>e.id===entry.id).rounds.flatMap(r=>r.questions);assert.equal(entry.questions.length,30);entry.questions.forEach((q,i)=>{const original=source[i];assert.equal(q.id,original.id);assert.equal(q.text,original.text);assert.deepEqual(q.answers,original.answers);assert.equal(q.visual,original.visual);assert.deepEqual(q.clicks,original.clicksMs);assert.equal(q.correct,original.correct);assert.equal(q.value,original.correctValue);if(original.type==='number')assert.equal(q.correctAnswer,original.correctValue);else assert.equal(q.correctAnswer,original.correctAnswer);for(const field of ['correct','correctAnswer','correctValue','acceptableAnswers','explanation','visual','clicksMs','sourceIndex','source','scene','theme'])assert(!Object.hasOwn(q.public,field),field)})}
+  for(const entry of validation){const source=pack.episodes.find(e=>e.id===entry.id).rounds.flatMap(r=>r.questions);assert.equal(entry.questions.length,30);entry.questions.forEach((q,i)=>{const original=source[i];assert.equal(q.id,original.id);assert.equal(q.text,original.text);assert.deepEqual(q.answers,original.answers);assert.equal(q.visual,original.visual);assert.deepEqual(q.clicks,original.clicksMs);assert.equal(q.correct,original.correct);assert.equal(q.value,original.correctValue);if(original.type==='number')assert.equal(q.correctAnswer,original.correctValue);else assert.equal(q.correctAnswer,original.correctAnswer);for(const field of ['correct','correctAnswer','correctValue','acceptableAnswers','explanation','visual','clicksMs','sourceIndex','source','scene','theme','cut','recording','afterCut'])assert(!Object.hasOwn(q.public,field),field)})}
   console.log('PASS all 90 original questions, keys, order, TV clues and private fields');
   // Restore normal launch by selecting the episode from the remote control.
   async function open(id,steps){
@@ -58,34 +58,67 @@ fs.mkdirSync(out,{recursive:true});
    }
    await host.waitForFunction(()=>roster().every(p=>p.answer!==null));
    assert(await host.evaluate(()=>answerWindowOpen));
+   if(q.answers?.length) for(const p of phones){
+     assert.equal(await p.locator('.choice.chosen').count(),1);
+     assert.equal(await p.locator('.choice.correct,.choice.wrong').count(),0);
+   }
    if(q.clicksMs){const tones=await host.evaluate(n=>window.editorialTones.slice(-n),q.clicksMs.length);assert.equal(tones.length,q.clicksMs.length);assert.deepEqual(tones.map(t=>Math.round((t.when-tones[0].when)*1000)),q.clicksMs);if(q.id==='tape-13')assert(tones[0].frequency<tones[1].frequency);else assert(tones.every(t=>t.frequency===tones[0].frequency));}
-   if(q.visual||q.clicksMs||q.roundQuestionNumber===1){await host.screenshot({path:path.join(out,q.id+'-question.png')});await phones[1].screenshot({path:path.join(out,q.id+'-phone.png')});}
+   if(q.cut||q.recording||q.visual||q.clicksMs||q.roundQuestionNumber===1){await host.screenshot({path:path.join(out,q.id+'-question.png')});await phones[1].screenshot({path:path.join(out,q.id+'-phone.png')});}
    if(q.id==='garage-6'){await host.keyboard.press('Escape');await host.locator('#resumeEpisode').waitFor();await host.keyboard.press('Enter');await phones[0].waitForFunction(()=>currentQuestion?.answerOpen&&answered)}
    await host.evaluate(()=>{episodeDeadline=Date.now()});await host.waitForFunction(()=>$('answers').dataset.revealed==='1');
    expected[0]+=1;expected[1]+=wrong?0:1;assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
-   if(q.visual||q.clicksMs||q.roundQuestionNumber===1)await host.screenshot({path:path.join(out,q.id+'-reveal.png')});
+   if(q.cut||q.recording||q.visual||q.clicksMs||q.roundQuestionNumber===1)await host.screenshot({path:path.join(out,q.id+'-reveal.png')});
    console.log('PASS',q.id);
   }
   if(process.env.TV_EDITORIAL_TARGET_ONLY==='1'){
    const phones=await open('garage',1);
    await host.locator('#beginRound').waitFor({state:'visible'});
-   await host.evaluate(()=>{
-    const resume=AudioContext.prototype.resume;
-    AudioContext.prototype.resume=function(){AudioContext.prototype.resume=resume;const context=this;return resume.call(context).then(()=>{setTimeout(()=>context.suspend(),400)});};
-    round=12;lastPresentedRound=1;roundBreakActive=false;ask();
-   });
+   await host.route('**/service.mp4',r=>r.abort());
+   await host.evaluate(()=>{round=1;lastPresentedRound=0;roundBreakActive=false;ask()});
    await host.locator('#continueQuestionBtn').waitFor({state:'visible',timeout:45000});
    assert.deepEqual(await host.evaluate(()=>roster().map(p=>[p.score,p.wagerUsed,p.answer])),[[0,false,null],[0,false,null]]);
-   await host.keyboard.press('Enter');await host.waitForFunction(()=>answerWindowOpen,null,{timeout:45000});
+   await host.unroute('**/service.mp4');
+   await host.locator('#continueQuestionBtn').click();
+   await host.waitForFunction(()=>answerWindowOpen,null,{timeout:45000});
+   assert(await host.evaluate(()=>document.querySelector('#episodeScene video').ended));
+   await host.evaluate(()=>{clearInterval(timer);round=10;ask()});
+   for(const p of phones){await p.locator('#roundWait').waitFor();assert.equal(await p.locator('.choice').count(),0)}
+   await host.evaluate(()=>{round=12;lastPresentedRound=1;roundBreakActive=false;ask()});
    for(const [i,p] of phones.entries()){
     await p.waitForFunction(()=>currentQuestion?.answerOpen&&currentQuestion.numericInput);
-    await p.locator('#wagerCheckbox').check();await p.locator('#freeAnswer').fill(i===0?'5':'4');await p.locator('#sendFreeAnswer').click();
+    await p.locator('#wagerCheckbox').check();await p.locator('#freeAnswer').fill(i===0?'6':'4');await p.locator('#sendFreeAnswer').click();
    }
    await host.waitForFunction(()=>roster().every(p=>p.answer!==null));
    await host.evaluate(()=>episodeDeadline=Date.now());await host.waitForFunction(()=>$('answers').dataset.revealed==='1');
    assert.deepEqual(await host.evaluate(()=>roster().map(p=>[p.score,p.wagerUsed])),[[2,true],[-1,true]]);
-   await host.screenshot({path:path.join(out,'garage-13-wager-retry.png')});
-   assert.deepEqual(errors,[]);console.log('PASS interrupted click sequence retry without penalty; numeric wagers +2/-1');return;
+   assert.deepEqual(errors,[]);console.log('PASS video retry, phone reset and numeric wagers +2/-1');return;
+  }
+  if(process.env.TV_CUTS==='1'){
+   await host.evaluate(()=>QuizEpisode.setNarration(false));
+   const phones=await open('garage',1);
+   await host.locator('#beginRound').waitFor();
+   const expected=[0,0];
+   for(const id of ['garage','tape','orbit','remember-case-01']){
+    const cases=await host.evaluate(async id=>{
+     clearTimeout(revealTimeout);clearInterval(timer);QuizEpisode.stop();
+     await QuizEpisode.load(id);buildEpisodeDeck();
+     return deck.map((q,i)=>({q,i})).filter(({q})=>q.cut||q.recording);
+    },id);
+    assert(cases.length&&cases[0].i<=2);
+    for(const {q,i} of cases){
+     await host.evaluate(i=>{clearTimeout(revealTimeout);clearInterval(timer);QuizEpisode.stop();round=i;lastPresentedRound=deck[i].roundIndex;roundBreakActive=false;ask()},i);
+     if(q.cut){
+      await host.waitForFunction(()=>{const v=document.querySelector('#episodeScene video');return v&&!v.paused&&v.currentTime>0});
+      assert(!await host.evaluate(()=>answerWindowOpen));
+      for(const p of phones)assert.equal(await p.locator('.choice').count(),0);
+     }
+     await answer(q,phones,expected,true);
+     assert(await host.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+q.id);
+     assert(await host.evaluate(src=>window.editorialPlayed.some(s=>s.endsWith(src)),q.cut||q.recording));
+     if(q.afterCut)await host.waitForFunction(src=>window.editorialPlayed.some(s=>s.endsWith(src)),q.afterCut);
+    }
+   }
+   assert.deepEqual(errors,[]);console.log('PASS all cuts, reveal, two phones and scoring');return;
   }
   const garage=await open('garage',1),expected=[0,0];
   for(let i=0;i<30;i++){
@@ -96,7 +129,7 @@ fs.mkdirSync(out,{recursive:true});
   for(const phone of garage)await phone.close();
   await host.locator('#results button').filter({hasText:'К каталогу'}).click();await host.waitForFunction(()=>document.querySelectorAll('.episode-tab').length===4&&document.activeElement.id==='playEpisode');
   // Additional prepared sets use the same flow. Jump only to particular editorial acceptance cases after opening the normal room.
-  for(const [id,steps,indices] of [['tape',2,[0,2,7,12,15,19,27,29]],['orbit',3,[0,5,12,29]]]){
+  for(const [id,steps,indices] of [['tape',2,[0,2,7,12,15,19,26,27,29]],['orbit',3,[0,1,5,12,29]]]){
    const phones=await open(id,steps);const score=[0,0];
    for(const index of indices){
     const q=await host.evaluate(i=>deck[i],index);
