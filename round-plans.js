@@ -433,7 +433,7 @@
   function select(rounds){
     return rounds.map((round,index)=>{
       const count=counts([round])[0];
-      if(index!==2)return round.questions.slice(0,count);
+      if(index!==2||round.fixedOrder)return round.questions.slice(0,count);
       const id=q=>q.id||q.text;
       const format=q=>q.format||(q.media?'media':'text');
       const requirements=round.requiredFormats||(round.requireMedia?['media']:[]);

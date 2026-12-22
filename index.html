@@ -277,6 +277,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="written-questions.js"></script>
 <script src="expert-questions.js"></script>
 <script src="round-plans.js"></script>
+<script src="setlist.js"></script>
 <script src="room-link.js"></script>
 <script src="peer-id.js"></script>
 <script src="relay-transport.js"></script>
@@ -376,7 +377,7 @@ function quizPool(q,level){
 }
 function quizPlan(q,level){
  if(advancedDecks[level])return advancedDecks[level][q.id]||[];
- return QuizRoundPlans.plan(q,quizPool(q,level));
+ return QuizSetlist.edit(q.id,level,QuizRoundPlans.plan(q,quizPool(q,level)));
 }
 function catalogEntries(shelf){
  const entries=shelf.items.flatMap(q=>{
@@ -588,7 +589,7 @@ function handleConnection(conn){
    if(previous&&previous!==conn)previous.close();
    const state={type:'state',playerId:p.id,players:publicRoster(),gameStarted:phase==='game'};
    if(phase==='game'&&!roundBreakActive&&deck[round])state.question={
-    question:deck[round].episodeId?QuizEpisode.publicQuestion(deck[round],answerWindowOpen||!!lastReveal||episodePaused&&deck[round].wasOpen):QuizGameModel.toPlayerQuestion(deck[round]),round:round+1,total:deck.length,
+    question:deck[round].episodeId?QuizEpisode.publicQuestion(deck[round],answerWindowOpen||!!lastReveal||episodePaused&&deck[round].wasOpen):hostQuestion(deck[round],answerWindowOpen||!!lastReveal),round:round+1,total:deck.length,
     time:deck[round].episodeId?Math.max(0,seconds):seconds||config.time,answerOpen:answerWindowOpen,answerReceived:p.answer!==null,...(deck[round].episodeId?{deadline:answerWindowOpen?episodeDeadline:null,ownAnswer:p.answer,ownWager:p.currentWager}: {})
    };
    send(conn,state);
@@ -648,6 +649,7 @@ async function start(){
  const unlocked=QuizAudio.unlock();if(config.episode)void QuizEpisode.unlock().catch(()=>{});
  if(!config.episode&&QuizAudio.getSettings().music)void QuizAudio.startMusic();
  await unlocked;lastPresentedRound=null;roundBreakActive=false;QuizAudio.playStart();
+ document.body.classList.toggle('standard-show',!config.episode);
  $('lobby').style.display='none';$('game').style.display='block';$('status').textContent='';phase='game';roster().forEach(p=>{p.score=0;p.correctCount=0;p.answer=null;p.wagerUsed=false;p.currentWager=false});round=0;
  ask();
 }
@@ -710,7 +712,19 @@ function hideMediaActions(){
  $('continueQuestionBtn').hidden=true;
  $('skipQuestionMediaBtn').hidden=true;
 }
-function openAnswerWindow(q){if(phase!=='game'||roundBreakActive||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);answerWindowOpen=true;if(q.episodeId){q.wasOpen=true;episodeDeadline=Date.now()+seconds*1000;$('answers').hidden=false;$('answerHint').hidden=!['free-text','closest'].includes(q.type);broadcast({type:'question',question:QuizEpisode.publicQuestion(q,true),round:round+1,total:deck.length,time:seconds,deadline:episodeDeadline,answerOpen:true});if(q.hint)scheduleEpisodeHint(q,q.hint.afterOpenMs)}QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('questionStage').dataset.phase='answering';$('timer').textContent=seconds+' сек.';if(!q.episodeId)broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds=q.episodeId?Math.max(0,Math.ceil((episodeDeadline-Date.now())/1000)):seconds-1;$('timer').textContent=seconds+' сек.';if(!q.episodeId&&seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000);if(q.episodeId&&episodePauseRequested)pauseEpisode()}
+function hostQuestion(q,open){
+ const safeQuestion=QuizGameModel.toPlayerQuestion(q);
+ if(q.curated&&q.media&&!open)delete safeQuestion.answers;
+ return safeQuestion;
+}
+function openAnswerWindow(q){if(phase!=='game'||roundBreakActive||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);answerWindowOpen=true;
+ if(q.curated&&q.media){
+  $('answers').hidden=false;
+  $('answerHint').hidden=q.type!=='free-text';
+  broadcast({type:'question',question:hostQuestion(q,true),round:round+1,total:deck.length,time:seconds,answerOpen:true});
+  broadcastWagerStatuses();
+ }
+ if(q.episodeId){q.wasOpen=true;episodeDeadline=Date.now()+seconds*1000;$('answers').hidden=false;$('answerHint').hidden=!['free-text','closest'].includes(q.type);broadcast({type:'question',question:QuizEpisode.publicQuestion(q,true),round:round+1,total:deck.length,time:seconds,deadline:episodeDeadline,answerOpen:true});if(q.hint)scheduleEpisodeHint(q,q.hint.afterOpenMs)}QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('questionStage').dataset.phase='answering';$('timer').textContent=seconds+' сек.';if(!q.episodeId&&!(q.curated&&q.media))broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds=q.episodeId?Math.max(0,Math.ceil((episodeDeadline-Date.now())/1000)):seconds-1;$('timer').textContent=seconds+' сек.';if(!q.episodeId&&seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000);if(q.episodeId&&episodePauseRequested)pauseEpisode()}
 function offerMediaRecovery(q,media,token,message){
  if(token!==currentQuestionToken||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;
  clearTimeout(q.mediaLoadTimeout);
@@ -760,6 +774,11 @@ function mountQuestionMedia(q,token){
     openAnswerWindow(q);
    };
    media.addEventListener('timeupdate',()=>{if(clip.endSeconds&&media.currentTime>=clip.endSeconds)finish()});
+   if(clip.resume)media.addEventListener('playing',function monitor(){
+    if(q.mediaClipFinished||q.mediaLoadFailed||token!==currentQuestionToken||media.paused)return;
+    if(media.currentTime>=clip.endSeconds)finish();
+    else requestAnimationFrame(monitor);
+   });
    media.addEventListener('ended',finish);
   }else if(Number.isFinite(clip.end)){
    media.addEventListener('timeupdate',()=>{
@@ -769,6 +788,14 @@ function mountQuestionMedia(q,token){
   }
  }
  media.src=clip.src;
+ if(q.curated&&clip.type==='audio'){
+  const bar=document.createElement('progress');
+  bar.setAttribute('aria-label','Воспроизведение');
+  bar.value=0;bar.max=clip.endSeconds;
+  media.addEventListener('timeupdate',()=>{bar.value=media.currentTime});
+  media.addEventListener('ended',()=>{bar.value=bar.max});
+  $('hostMedia').append(bar);
+ }
  $('hostMedia').append(media);
  return media;
 }
@@ -785,6 +812,7 @@ function ask(){
  $('roundInfo').textContent=q.roundTitle
   ? 'Раунд '+(q.roundIndex+1)+' · '+q.roundTitle+' · Вопрос '+q.roundQuestionNumber+' / '+q.roundQuestionCount
   : 'Вопрос '+(round+1)+' / '+deck.length;
+ $('questionStage').dataset.story=String(!!q.curated);
  $('questionStage').dataset.kind=q.media?.type||q.type;
  $('questionStage').dataset.frame=String(round%2);
  $('questionStage').dataset.phase='preparing';
@@ -814,9 +842,10 @@ function ask(){
   };
   QuizEpisode.preload(q);QuizEpisode.preload(deck[round+1]);void run();return;
  }
- $('episodeScene').hidden=true;$('answers').hidden=false;
+ $('episodeScene').hidden=true;$('answers').hidden=!!(q.curated&&q.media);
+ if(q.curated&&q.media)$('answerHint').hidden=true;
  const media=mountQuestionMedia(q,token);
- $('scores').textContent='Ответили: 0 из '+roster().length;$('timer').textContent=q.media?'Подготовка медиа…':'Вопрос готов';renderLivePlayers();broadcast({type:'question',question:QuizGameModel.toPlayerQuestion(q),round:round+1,total:deck.length,time:seconds,answerOpen:false});broadcastWagerStatuses();clearInterval(timer);void beginQuestionFlow(q,media,token);
+ $('scores').textContent='Ответили: 0 из '+roster().length;$('timer').textContent=q.media?'Подготовка медиа…':'Вопрос готов';renderLivePlayers();broadcast({type:'question',question:hostQuestion(q,false),round:round+1,total:deck.length,time:seconds,answerOpen:false});broadcastWagerStatuses();clearInterval(timer);void beginQuestionFlow(q,media,token);
 }
 function reveal(){
  if(episodePaused)return;
@@ -849,10 +878,36 @@ function reveal(){
    revealData={type:'reveal',freeText:q.type==='free-text',correct:q.correct,answerText,explanation:q.explanation||'',players:publicRoster(true)};
  }
  const activeMedia=$('hostMedia').querySelector('audio,video');if(activeMedia)activeMedia.pause();
-  $('explanation').textContent=q.explanation||(q.type==='closest'?'Минимальное абсолютное отклонение получает 1 очко; при ничьей очко получают все лидеры.':'Правильный ответ: '+(q.type==='free-text'?q.correctAnswer:q.answers[q.correct]));if(q.media?.src?.startsWith('assets/licensed/')){const credit=document.createElement('a');credit.href='media-credits.html';credit.target='_blank';credit.rel='noopener';credit.textContent=' Автор и лицензия';$('explanation').append(credit)}$('explanation').style.display=q.episodeId==='remember-case-01'&&q.n===30&&!q.mediaLoadFailed?'none':'block';renderLivePlayers();
+  $('explanation').textContent=q.explanation||(q.type==='closest'?'Минимальное абсолютное отклонение получает 1 очко; при ничьей очко получают все лидеры.':'Правильный ответ: '+(q.type==='free-text'?q.correctAnswer:q.answers[q.correct]));if(q.media?.src?.startsWith('assets/licensed/')||q.media?.src?.startsWith('assets/setlist/')){const credit=document.createElement('a');credit.href=q.media.src.startsWith('assets/setlist/')?'media-credits.html#setlist':'media-credits.html';credit.target='_blank';credit.rel='noopener';credit.textContent=' Автор и лицензия';if(q.curated)credit.tabIndex=-1;$('explanation').append(credit)}$('explanation').style.display=q.episodeId==='remember-case-01'&&q.n===30&&!q.mediaLoadFailed?'none':'block';renderLivePlayers();
  lastReveal=revealData;
  broadcast(revealData);
- const advance=()=>{revealTimeout=setTimeout(()=>{round++;$('answers').dataset.revealed='0';ask()},5500)};
+ const advance=(delay=5500)=>{revealTimeout=setTimeout(()=>{round++;$('answers').dataset.revealed='0';ask()},delay)};
+ if(q.curated){
+  if(q.mediaLoadFailed){
+   $('explanation').textContent='Раунд продолжается. Очки и ставка сохранены.';
+   QuizAudio.setMusicDucked(false);advance(2500);return;
+  }
+  $('timer').textContent=q.type==='free-text'?q.correctAnswer:q.answers[q.correct];
+  const reading=Math.max(5600,Math.min(10000,(q.explanation||'').length*54));
+  const clip=$('hostMedia').querySelector('video');
+  if(!clip||!q.media.resume){QuizAudio.setMusicDucked(false);advance(reading);return}
+  // Возобновить с места остановки. Задание уже оценено, второй раз окно ответа не открывается.
+  const token=currentQuestionToken,started=performance.now();
+  let finished=false;
+  const done=()=>{
+   if(finished)return;
+   finished=true;clearTimeout(watchdog);clip.pause();
+   if(token!==currentQuestionToken||phase!=='game'||deck[round]!==q)return;
+   QuizAudio.setMusicDucked(false);
+   advance(Math.max(1200,reading-(performance.now()-started)));
+  };
+  const watchdog=setTimeout(done,9500);
+  QuizAudio.setMusicDucked(true,0);
+  clip.addEventListener('ended',done,{once:true});
+  clip.addEventListener('error',done,{once:true});
+  clip.play().catch(done);
+  return;
+ }
  if(q.episodeId){
   const token=currentQuestionToken;const current=()=>phase==='game'&&deck[round]===q&&currentQuestionToken===token;
   const complete=()=>{if(current()){ $('episodeScene').dataset.presentationDone='true';revealTimeout=setTimeout(()=>{if(current()){round++;$('answers').dataset.revealed='0';ask()}},150)}};
@@ -864,6 +919,7 @@ function reveal(){
  replayRevealClip();
 }
 function finish(){
+ document.body.classList.remove('standard-show');
  QuizAudio.stopMusic();QuizAudio.playResults();
  if(config.episode){try{localStorage.setItem('tvquiz.episode.'+deck[0].episodeId,'completed')}catch(e){}}else rememberCompletedQuiz();
  phase='results';answerWindowOpen=false;roundBreakActive=false;currentQuestionToken++;clearInterval(timer);clearTimeout(revealTimeout);$('game').style.display='none';$('results').style.display='block';

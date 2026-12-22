@@ -1,7 +1,7 @@
 /* Five-way navigation for the host page, including LG webOS key codes. */
 (() => {
   'use strict';
-  const controls = 'button, select, input, textarea, a[href], [tabindex="0"]';
+  const controls = 'button, select, input, textarea, a[href]:not([tabindex="-1"]), [tabindex="0"]';
   const aliases = {Left:'ArrowLeft', Right:'ArrowRight', Up:'ArrowUp', Down:'ArrowDown', OK:'Enter', Select:'Enter', Accept:'Enter', NumpadEnter:'Enter', BrowserBack:'Back', GoBack:'Back', Escape:'Back', Esc:'Back'};
   const codes = {37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',13:'Enter',23:'Enter',461:'Back',10009:'Back',27:'Back',8:'Back'};
   const navigationKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Back']);

@@ -213,3 +213,42 @@ body:not(.catalog-mode)::before {
   .theme-scene { min-height: min(25vh, 200px); }
   .game-room .answer { font-size: clamp(16px, 4.5vw, 24px); }
 }
+
+/* A single stage for regular quizzes. Give the reveal enough room for the story. */
+body.standard-show {
+  margin:0; padding:0; min-height:100vh; display:block;
+  background:radial-gradient(ellipse at 12% 65%,#203637 0,transparent 58%),#0a0c10;
+}
+body.standard-show:before, body.standard-show > h1, body.standard-show #status:empty {display:none}
+.standard-show #game.game-room {
+  width:100%; min-height:100vh; border:0; border-radius:0; padding:4vh 5vw;
+  background:none; box-shadow:none; --room-accent:#ffd284; --room-muted:#d1d9db;
+}
+.standard-show #game .game-top {min-height:12vh; align-items:center; border:0; padding:0}
+.standard-show #gameQuiz {font-size:clamp(20px,1.8vw,72px); letter-spacing:-.03em}
+.standard-show #game #roundInfo {font-size:clamp(15px,1.24vw,50px)}
+.standard-show #game .game-prompt {align-items:center; gap:3.3vw}
+.standard-show #game #question {font-weight:650; letter-spacing:-.028em; font-size:clamp(23px,2.4vw,96px); line-height:1.13}
+.standard-show #game #timer {background:none; border:0; padding:0; font-size:clamp(19px,1.75vw,74px); color:#ffda90}
+.standard-show #game .answer {background:#ffffff12; color:#f6faf9; padding:.78em; border-radius:.4em; font-size:clamp(17px,1.42vw,58px)}
+.standard-show #game .answer.correct {background:#b4f2dc; color:#102820; box-shadow:none}
+.standard-show #game #explanation {font-size:clamp(18px,1.6vw,66px); line-height:1.32; color:#f3f4ef}
+.standard-show #game #explanation a {display:block; width:fit-content; color:#c2d3d4; font-size:.65em; margin-top:1.6em}
+.standard-show #game .host-media video {display:block; max-height:63vh; border-radius:.65vw}
+.standard-show #game .host-media progress {position:absolute; left:5%; bottom:7%; width:90%; height:.4em; accent-color:#ffce72}
+.standard-show #game [data-phase="revealed"] progress {display:none}
+.standard-show #game [data-story="true"][data-phase="revealed"] :is(#question,#answers,#mediaStatus) {display:none}
+.standard-show #game [data-story="true"][data-phase="revealed"] #timer {
+  color:#a0f4d0; font-weight:700; font-size:clamp(24px,2.5vw,110px); letter-spacing:-.027em;
+}
+@media(min-width:901px){
+  .standard-show #game .game-prompt {min-height:74vh;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+  .standard-show #game [data-kind="video"] .game-prompt {grid-template-columns:minmax(0,48fr) minmax(0,52fr)}
+  .standard-show #game [data-kind="video"][data-phase="revealed"][data-story="true"] .game-prompt {grid-template-columns:minmax(0,57fr) minmax(0,43fr)}
+  .standard-show #game [data-kind="video"] #question {font-size:2.14vw}
+  .standard-show #game [data-kind="video"] .answer {font-size:1.33vw}
+}
+@media(max-width:900px){
+  .standard-show #game .game-prompt {grid-template-columns:minmax(0,1fr)}
+  .standard-show #game .host-media video {max-height:34vh}
+}
