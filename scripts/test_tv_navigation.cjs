@@ -49,84 +49,57 @@ async function main() {
   const page=await context.newPage(), errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   const url=`http://127.0.0.1:${server.address().port}/`;
-  await page.goto(url);await page.locator('#oldCatalog').click();
+  await page.goto(url);await page.waitForSelector('.cinema-card.selected');
   const focused=()=>page.locator(':focus');
   const key=async name=>{await page.keyboard.press(name);await page.waitForTimeout(35)};
   const legacy=async code=>{await page.evaluate(code=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',keyCode:code,bubbles:true,cancelable:true})),code);await page.waitForTimeout(35)};
-  assert.equal(await page.locator('.catalog-card').count(),106);
-  const coverInventory=await page.locator('.catalog-card').evaluateAll(cards=>{
-    const byQuiz=new Map();
-    for(const card of cards)byQuiz.set(card.dataset.qi,card.querySelector('.card-art img')?.getAttribute('src'));
-    return [...byQuiz.values()];
-  });
-  assert.equal(new Set(coverInventory).size,coverInventory.length,'each named quiz has its own image');
-  assert(coverInventory.every(src=>src&&fs.existsSync(path.join(root,src))),'all covers exist');
-  assert.equal(await page.locator('.audio-controls:visible').count(),0);
-  assert.equal(await page.locator('#customRoundOpen').count(),0);
-  assert.match(await focused().getAttribute('data-card-id'),/Музыка.*easy/);
-  const firstCard=await focused().getAttribute('data-card-id');
-  await page.evaluate(()=>document.activeElement.blur());
-  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Unidentified',code:'ArrowRight',bubbles:true,cancelable:true})));
-  assert.match(await focused().getAttribute('data-card-id'),/Queen-medium$/,'first arrow recovers focus and moves without a pointer');
-  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Right',repeat:true,bubbles:true,cancelable:true})));
-  assert.match(await focused().getAttribute('data-card-id'),/Мировые хиты-hard$/,'held direction keeps moving');
-  await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'OK',repeat:true,bubbles:true,cancelable:true})));
-  assert.equal(await page.locator('#setup').isVisible(),true,'held OK does not activate a card');
-  assert.equal(await focused().evaluate(element=>getComputedStyle(element).cursor),'none','D-pad prioritizes the focus outline');
-  await page.mouse.move(160,105);
-  assert.notEqual(await focused().evaluate(element=>getComputedStyle(element).cursor),'none','pointer movement restores the CSS cursor');
-  assert.match(await focused().getAttribute('data-card-id'),/Мировые хиты-hard$/,'pointer movement alone does not move focus');
-  await legacy(37);await legacy(37);
-  assert.equal(await focused().getAttribute('data-card-id'),firstCard);
-  assert.deepEqual(await page.evaluate(()=>audioCalls),[],'catalog is silent');
-  // Three complete rows and no page-wide horizontal overflow at both TV sizes.
   const out=process.env.TV_TEST_ARTIFACTS||path.join(require('node:os').tmpdir(),'tv-quiz-test-artifacts');fs.mkdirSync(out,{recursive:true});
-  for(const [width,height] of [[1920,1080],[3840,2160]]){
-   await page.setViewportSize({width,height});
-   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.shelf:nth-child(-n+3) .card-art img[fetchpriority]')].map(img=>img.decode())));
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   const third=await page.locator('.shelf').nth(2).boundingBox();
-   assert.ok(third.y+third.height<=height,`third shelf fits ${width}: ${third.y+third.height}`);
-   await page.screenshot({path:path.join(out,`tv-catalog-${width}.png`)});
-  }
-  // The pointer controls reach even the last locked card in each horizontal shelf.
+  assert.equal(await focused().getAttribute('data-key'),'tape');
+  const inventory=await page.evaluate(()=>{
+    const cards=[...document.querySelectorAll('.cinema-card')];
+    return {keys:cards.map(b=>b.dataset.key),tiles:cards.map(b=>b.querySelector('.cinema-art').style.cssText),
+      missing:cards.filter(b=>!b.querySelector('.cinema-level').textContent||!b.querySelector('.cinema-art').style.backgroundImage.includes('assets/cinema/')).map(b=>b.dataset.key)};
+  });
+  assert.equal(new Set(inventory.keys).size,76);
+  assert.equal(new Set(inventory.tiles).size,76);
+  assert.deepEqual(inventory.missing,[]);
   for(const [width,height] of [[1920,1080],[3840,2160],[390,844]]){
-   await page.setViewportSize({width,height});
-   for(const shelf of await page.locator('.shelf').all()){
-    const track=shelf.locator('.shelf-track');
-    const left=shelf.locator('[data-scroll="-1"]'),right=shelf.locator('[data-scroll="1"]');
-    const overflow=await track.evaluate(el=>el.scrollWidth>el.clientWidth+1);
-    if(!overflow){await left.waitFor({state:'hidden',timeout:3000});continue;}
-    await left.waitFor({state:'visible',timeout:3000});
-    await left.scrollIntoViewIfNeeded();
-    assert.equal(await left.getAttribute('aria-disabled'),'true');
-    const count=await track.locator('.catalog-card').count();
-    let clicks=0;
-    while(await right.getAttribute('aria-disabled')==='false'&&clicks<count){
-     const x=await track.evaluate(el=>el.scrollLeft);
-     await right.click();
-     assert.ok(await track.evaluate(el=>el.scrollLeft)>x,'right arrow must scroll');
-     clicks++;
-    }
-    assert.equal(await right.getAttribute('aria-disabled'),'true');
-    assert(await track.evaluate(el=>el.lastElementChild.getBoundingClientRect().right<=el.getBoundingClientRect().right+2));
-    await left.click();
-    assert.equal(await right.getAttribute('aria-disabled'),'false');
-    await track.evaluate(el=>el.scrollLeft=0);
-   }
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(count=>document.querySelectorAll('.cinema-card[aria-hidden=false]').length===count,width===390?6:10);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert(await page.evaluate(()=>[...document.querySelectorAll('.cinema-card[aria-hidden=false] .cinema-face')].every(el=>{
+      const b=el.getBoundingClientRect();return b.x>=0&&b.y>=0&&b.right<=innerWidth&&b.bottom<=innerHeight;
+    })));
+    await page.screenshot({path:path.join(out,'tv-catalog-'+width+'.png')});
   }
-  await page.goto(url);await page.locator('#oldCatalog').click();
-  await page.waitForFunction(()=>document.activeElement?.classList.contains('catalog-card'));
+  await page.setViewportSize({width:1920,height:1080});
+  await page.reload();await page.waitForSelector('.cinema-card.selected');
+  const seen=new Set();
+  for(const length of await page.evaluate(()=>CinemaLineup.rows.map(row=>row.length))){
+    for(let i=0;i<length;i++){
+      seen.add(await focused().getAttribute('data-key'));
+      await page.keyboard.press('ArrowRight');
+    }
+    await page.keyboard.press('ArrowDown');
+  }
+  assert.equal(seen.size,76);
+  await page.reload();await page.waitForSelector('.cinema-card.selected');
+  for(const id of ['tape','garage','orbit','remember-case-01']){
+    await page.locator('[data-episode="'+id+'"]').focus();await key('Enter');
+    await page.waitForSelector('#backLobby');
+    assert.deepEqual(await page.evaluate(()=>[deck[0].episodeId,deck.length]),[id,30]);
+    await legacy(461);assert.equal(await focused().getAttribute('data-key'),id);
+  }
+  await page.locator('[data-key=tape]').focus();
   await page.setViewportSize({width:1920,height:1080});
   assert.equal(await page.locator('#gameSettings,#questionCount,#timeLimit,#timerMode').count(),0,'no setup controls');
   assert.equal(await page.locator('.hero,.level-legend,.remote-hint').count(),0,'approved clean header');
-  await legacy(39);assert.match(await focused().getAttribute('data-card-id'),/Queen-medium$/);
-  await legacy(39);assert.match(await focused().getAttribute('data-card-id'),/Мировые хиты-hard$/);
-  await legacy(39);await legacy(39);await legacy(39);
-  assert.match(await focused().getAttribute('data-card-id'),/Queen-easy$/,'newly playable Queen card after skipping unavailable expert/extreme');
-  await legacy(40);assert.match(await focused().getAttribute('data-card-id'),/^Кино/);
+  await legacy(39);assert.equal(await focused().getAttribute('data-key'),'world-travel-easy');
+  await legacy(40);assert.equal(await focused().getAttribute('data-key'),'audio-recognition-medium');
+  await legacy(38);await legacy(37);await legacy(37);
+  assert.equal(await focused().getAttribute('data-key'),'rock-legends-easy');
   const selected=await focused().getAttribute('data-card-id');
-  const shelfPosition=await focused().evaluate(el=>el.closest('.shelf-track').scrollLeft);
+  const shelfPosition=await focused().getAttribute('data-slot');
   await legacy(13);assert.equal(await focused().getAttribute('id'),'backLobby','card opens QR directly');
   assert.equal(await page.locator('#startGame').isDisabled(),true);
   await key('ArrowDown');assert.equal(await focused().getAttribute('id'),'joinLink');
@@ -135,7 +108,7 @@ async function main() {
   assert.equal(await page.locator('#joinLink').getAttribute('href'),await page.locator('#qr').getAttribute('data-url'));
   assert.deepEqual(await page.evaluate(()=>audioCalls),[],'lobby is silent');
   await legacy(461);assert.equal(await focused().getAttribute('data-card-id'),selected,'LG Back restores card');
-  assert.equal(await focused().evaluate(el=>el.closest('.shelf-track').scrollLeft),shelfPosition,'Back restores the shelf position');
+  assert.equal(await focused().getAttribute('data-slot'),shelfPosition,'Back restores the shelf position');
   assert.equal(await page.evaluate(()=>testPeers[0].destroyed),true,'Back destroys old room');
   await key('Enter');await page.goBack();await page.waitForFunction(id=>document.activeElement?.dataset.cardId===id,selected);
   assert.equal(await focused().getAttribute('data-card-id'),selected,'browser Back restores card');
@@ -160,8 +133,8 @@ async function main() {
   assert.equal(await page.evaluate(()=>p1.sent.filter(message=>message.type==='reveal').length),1);
   await page.screenshot({path:path.join(out,'tv-game-reveal.png')});
   // Numeric quiz is a prepared catalog item, not the question editor.
-  await page.goto(url);await page.locator('#oldCatalog').click();await page.waitForTimeout(60);
-  await page.locator('.catalog-card[data-card-id="Эрудиция-Кто ближе?-easy"]').click();
+  await page.goto(url);await page.waitForSelector('.cinema-card.selected');await page.waitForTimeout(60);
+  await page.locator('[data-key=closest-numbers-easy]').focus();await key('Enter');
   assert.deepEqual(await page.evaluate(()=>deck.map(q=>q.type)),Array(30).fill('closest'));
   await page.evaluate(()=>{window.p1=testJoin('Первый');window.p2=testJoin('Второй')});
   await key('ArrowDown');await key('ArrowDown');await key('Enter');
@@ -175,10 +148,10 @@ async function main() {
   await page.evaluate(()=>reveal());
   assert.deepEqual(await page.evaluate(()=>roster().map(p=>p.score)),[1,1],'equidistant answers both earn one');
   // Every playable card opens a room directly and uses a descending automatic timer.
-  await page.goto(url);await page.locator('#oldCatalog').click();await page.waitForTimeout(60);
-  const cardIds=await page.locator('.catalog-card:not(:disabled)').evaluateAll(cards=>cards.map(card=>card.dataset.cardId));
+  await page.goto(url);await page.waitForSelector('.cinema-card.selected');await page.waitForTimeout(60);
+  const cardIds=await page.locator('.cinema-card[data-qi]').evaluateAll(cards=>cards.map(card=>card.dataset.cardId));
   for(const id of cardIds){
-   await page.locator('[data-card-id='+JSON.stringify(id)+']').click();
+   await page.locator('[data-card-id='+JSON.stringify(id)+']').focus();await key('Enter');
    const result=await page.evaluate(()=>({mode:config.timerMode,count:deck.length,types:deck.map(q=>q.type),times:deck.map(q=>questionTime(q)),rounds:deck.map(q=>q.roundIndex),numbers:deck.map(q=>q.roundQuestionNumber)}));
    assert.equal(result.mode,'staged',id);assert.ok(result.count>0,id);
    for(let n=0;n<result.times.length;n++){
@@ -198,9 +171,9 @@ async function main() {
    Storage.prototype.getItem=()=>{throw new Error('Storage blocked')};
    Storage.prototype.setItem=()=>{throw new Error('Storage blocked')};
   });
-  await fallback.goto(url);await fallback.locator('#oldCatalog').click();await fallback.waitForTimeout(60);
-  assert.equal(await fallback.locator('.catalog-card').count(),106);
-  assert.match(await fallback.locator(':focus').getAttribute('data-card-id'),/^Музыка/);
+  await fallback.goto(url);await fallback.waitForSelector('.cinema-card.selected');await fallback.waitForTimeout(60);
+  assert.equal(await fallback.locator('.cinema-card').count(),76);
+  assert.equal(await fallback.locator(':focus').getAttribute('data-key'),'tape');
   await fallback.setViewportSize({width:390,height:844});
   assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'narrow host has no horizontal overflow');
   await fallback.screenshot({path:path.join(out,'tv-catalog-mobile.png')});

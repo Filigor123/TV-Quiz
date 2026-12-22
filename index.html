@@ -176,17 +176,21 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 
 <link rel="stylesheet" href="catalog.css">
 <link rel="stylesheet" href="episode.css">
+<link rel="stylesheet" href="cinema.css">
 </head>
 <body class="catalog-mode">
-<div class="catalog-backdrop" aria-hidden="true"></div>
 <h1>TV QUIZ</h1>
-<p class="catalog-guide"><span><kbd>←</kbd> <kbd>→</kbd> Квизы</span><span><kbd>↑</kbd> <kbd>↓</kbd> Темы</span><span><kbd>OK</kbd> Открыть</span></p>
 <div id="status" aria-live="polite"></div>
 <section class="screen panel" id="setup">
 <div id="catalogHome" class="catalog-step active">
-<section id="episodePoster" class="episode-poster"><div class="poster-copy"><p id="episodeEyebrow">Выпуски с видео</p><h2 id="episodeTitle">Щас вспомню!</h2><h3 id="episodeSubtitle">Чей чемодан?</h3><p id="episodeTeaser">На вокзале нашли чемодан. Внутри кассета, один ботинок и две половинки кокоса. Кто его хозяин?</p><button id="playEpisode" type="button">Играть</button><small>3 раунда · 30 заданий</small><button id="oldCatalog" type="button">Открыть каталог</button></div><div id="episodePicker" class="episode-picker" aria-label="Выпуски"><button type="button" class="episode-tab" data-episode="remember-case-01" aria-pressed="true">Чей чемодан?</button></div></section>
-<button id="returnEpisodes" type="button" class="catalog-back">↑ К выпускам</button><button type="button" id="staticLightToggle" aria-pressed="false">Статичный фон</button>
-<div class="quiz-grid" id="quizCatalog"><p id="catalogLoading" role="status">Загружаем квизы… Если карточки не появились, обнови страницу.</p></div><noscript>Для выбора квизов включи JavaScript в браузере телевизора.</noscript>
+<section id="cinema" aria-label="Выбор квиза">
+ <div class="cinema-scene" aria-hidden="true"></div><div class="cinema-scene" aria-hidden="true"></div>
+ <header class="cinema-head"><div class="cinema-brand"><b>TV</b>QUIZ</div>
+  <h2 id="cinemaTitle"></h2><p id="cinemaDescription"></p>
+ </header>
+ <div class="cinema-window"><div id="cinemaRail"><p id="catalogLoading" role="status">Загружаем квизы…</p></div></div>
+ <noscript>Для выбора квизов включи JavaScript в браузере телевизора.</noscript>
+</section>
 
 </div>
 <div id="customRoundStep" class="catalog-step">
@@ -254,6 +258,8 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="questions.js"></script>
 <script src="game-model.js"></script>
 <script src="editorial-episodes.js"></script>
+<script src="cinema-lineup.js"></script>
+<script src="cinema.js"></script>
 <script src="episode.js"></script>
 <script src="episode-art.js"></script>
 <script src="audio.js"></script>
@@ -282,19 +288,9 @@ let lastReveal=null;
 // The catalog and lobby are silent. Audio starts only from start().
 QuizAudio.setEffectsEnabled(true);
 const motionPreference=new URLSearchParams(location.search).get('motion');
-const lightToggle=$('staticLightToggle');
-function setStaticLight(enabled){
- document.documentElement.classList.toggle('static-light',enabled);
- lightToggle.setAttribute('aria-pressed',String(enabled));
-}
 let savedStaticLight=false;
 try{savedStaticLight=localStorage.getItem('tvquiz.static-light')==='yes'}catch(error){}
-setStaticLight(motionPreference==='off'||(motionPreference===null&&savedStaticLight));
-lightToggle.onclick=()=>{
- const enabled=lightToggle.getAttribute('aria-pressed')!=='true';
- setStaticLight(enabled);
- try{localStorage.setItem('tvquiz.static-light',enabled?'yes':'no')}catch(error){}
-};
+document.documentElement.classList.toggle('static-light',motionPreference==='off'||(motionPreference===null&&savedStaticLight));
 let selectedCategory='',selectedTopic='',selectedDifficulty='',selectedMultiQuiz=null,selectedFixedQuiz=null,selectedQuiz=null,answerWindowOpen=false;
 const topics={
  'Музыка':['Музыкальные группы','Исполнители и хиты'],
@@ -309,7 +305,7 @@ function showStep(id,recordHistory=true){
  document.querySelectorAll('.catalog-step').forEach(x=>x.classList.remove('active'));
  $(id).classList.add('active');$('setupNote').textContent='';
  if(recordHistory)history.pushState({tvQuiz:true,step:id},'');
- if(id==='catalogHome')restoreCatalogReturn();
+ if(id==='catalogHome')window.cinemaCatalog?.focus();
  else requestAnimationFrame(()=>window.TVNavigation?.focus($(id).querySelector('button:not(:disabled),select:not(:disabled),input:not(:disabled)')));
 }
 history.replaceState({tvQuiz:true,step:'catalogHome'},'');
@@ -389,131 +385,46 @@ function catalogEntries(shelf){
  });
  return [...entries.filter(entry=>entry.featured),...entries.filter(entry=>!entry.featured)];
 }
-function catalogArtwork(quiz,level,index){
- const cover=quiz.id+'-'+level.color;
- const priority=index<3?'fetchpriority="high"':'loading="lazy" decoding="async"';
- return '<img src="assets/catalog/'+cover+'.webp" alt="" '+priority+'>';
-}
 function readCatalogList(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
-function shelfScrollButton(direction,name,trackId){
- const label=direction<0?'Прокрутить влево':'Прокрутить вправо';
- return '<button class="shelf-scroll" type="button" data-scroll="'+direction+'" aria-controls="'+trackId+'" aria-label="'+safe(label+' · '+name)+'">'+(direction<0?'‹':'›')+'</button>';
-}
-function setUpShelfScroll(shelf){
- const track=shelf.querySelector('.shelf-track');
- const [previous,next]=shelf.querySelectorAll('.shelf-scroll');
- const update=()=>{
-  const maximum=track.scrollWidth-track.clientWidth;
-  previous.parentElement.hidden=maximum<=1;
-  previous.setAttribute('aria-disabled',String(track.scrollLeft<=1));
-  next.setAttribute('aria-disabled',String(track.scrollLeft>=maximum-1));
- };
- for(const button of [previous,next]){
-  button.addEventListener('click',()=>{
-   if(button.getAttribute('aria-disabled')==='true')return;
-   const [first,second]=track.children;
-   track.scrollLeft+=Number(button.dataset.scroll)*(second.offsetLeft-first.offsetLeft);
-   update();
-  });
- }
- track.addEventListener('scroll',update,{passive:true});
- if(typeof ResizeObserver==='function')new ResizeObserver(update).observe(track);
- else window.addEventListener('resize',update);
- update();
-}
-function saveCatalogReturn(btn){
- catalogReturn={
-  cardId:btn.dataset.cardId,
-  y:window.scrollY,
-  positions:Array.from(document.querySelectorAll('.shelf-track'),track=>track.scrollLeft)
- };
- try{
-  localStorage.setItem('tvquiz.return-focus',catalogReturn.cardId);
-  localStorage.setItem('tvquiz.return-y',String(catalogReturn.y));
-  localStorage.setItem('tvquiz.return-x',JSON.stringify(catalogReturn.positions));
- }catch(e){}
-}
-let catalogReturn;
-function restoreCatalogReturn(){
- let cardId='',y=0,positions=[];
- if(catalogReturn)({cardId,y,positions}=catalogReturn);
- else try{
-  cardId=localStorage.getItem('tvquiz.return-focus')||'';
-  y=Number(localStorage.getItem('tvquiz.return-y'))||0;
-  positions=readCatalogList('tvquiz.return-x');
- }catch(e){}
- document.querySelectorAll('.shelf-track').forEach((track,index)=>{
-  track.scrollLeft=positions[index]||0;
-  track.dispatchEvent(new Event('scroll'));
- });
- window.scrollTo({top:y,left:0,behavior:'instant'});
- const cards=[...document.querySelectorAll('.catalog-card:not(:disabled)')];
- const card=cards.find(item=>item.dataset.cardId===cardId)||cards[0];
- if(card){
-  if(window.TVNavigation)window.TVNavigation.focus(card);
-  else card.focus({preventScroll:true});
- }
-}
 function rememberCompletedQuiz(){const key=[selectedCategory,selectedTopic,selectedDifficulty].join('|');try{const done=readCatalogList('tvquiz.completed');if(!done.includes(key))done.push(key);localStorage.setItem('tvquiz.completed',JSON.stringify(done))}catch(e){}}
-function renderCatalog(){
- const done=readCatalogList('tvquiz.completed');
- $('quizCatalog').innerHTML=shelves.map((shelf,index)=>'<section class="shelf" data-shelf="'+index+'" aria-label="'+safe(shelf.name)+'"><div class="shelf-heading"><h3><span aria-hidden="true">'+shelf.icon+'</span> '+safe(shelf.name)+'</h3><div class="shelf-scroll-controls">'+shelfScrollButton(-1,shelf.name,'shelf-track-'+index)+shelfScrollButton(1,shelf.name,'shelf-track-'+index)+'</div></div><div class="shelf-track" id="shelf-track-'+index+'">'+catalogEntries(shelf).map(({q,level},cardIndex)=>{
-  const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds),count=sizes.reduce((sum,n)=>sum+n,0),summary=sizes.length?QuizRoundPlans.label(rounds):'';
-  const available=!q.media&&sizes.length===3&&sizes.every(n=>n>0),key=[q.category,q.topic,level.legacy||level.label].join('|'),completed=done.includes(key),cardId=q.category+'-'+q.topic+'-'+level.color;
-  const unavailableText=q.media?'Нет подготовленного контента':level.legacy?'Недостаточно вопросов для 3 раундов':'Скоро · нет вопросов';
-  return '<button type="button" class="catalog-card quiz-card '+(available?'':'unavailable-card')+'" data-qi="'+quizzes.indexOf(q)+'" data-level-key="'+level.color+'" data-card-id="'+safe(cardId)+'" '+(available?'':'disabled aria-disabled="true"')+' aria-label="'+safe(q.title+', '+level.label+(available?', '+summary:' — пока недоступен'))+'"><span class="level-chip" data-level="'+safe(level.label)+'">'+safe(level.label)+'</span><span class="card-copy"><span class="card-eyebrow">'+safe(q.category)+' · квиз</span><strong>'+safe(q.title)+(completed?' ✓':'')+'</strong><small>'+safe(q.desc)+'</small></span><span class="card-art">'+catalogArtwork(q,level,cardIndex)+'</span><span class="quiz-meta">'+(available?summary+(completed?' · пройден':''):unavailableText)+'</span></button>'
- }).join('')+'</div></section>').join('');
- document.querySelectorAll('.shelf').forEach(setUpShelfScroll);
- document.querySelectorAll('[data-qi]:not(:disabled)').forEach(btn=>btn.addEventListener('click',()=>{
-  const q=quizzes[Number(btn.dataset.qi)],level=quizLevels.find(item=>item.color===btn.dataset.levelKey);
-   selectedQuiz=q;selectedCategory=q.category;selectedTopic=q.topic;selectedDifficulty=(q.multiRound||q.multiQuiz)?'multi':level.legacy;selectedMultiQuiz=q.multiQuiz||null;selectedFixedQuiz=q.collection?collectionPool(q).filter(item=>item.difficulty===level.legacy):q.fixedQuiz||null;
-  document.body.classList.remove("episode-mode");saveCatalogReturn(btn);createRoom();
- }));
- restoreCatalogReturn();
-}
-renderCatalog();
 const suitcaseCard={id:'remember-case-01',title:'Чей чемодан?',series:'Щас вспомню!',intro:'На вокзале нашли чемодан. Внутри кассета, один ботинок и две половинки кокоса. Кто его хозяин?',art:'episodes/remember-case-01/art/cover.webp',accent:'#ffda45',color:'#06282c'};
-let episodeCards=[suitcaseCard], selectedEpisodeId=suitcaseCard.id, episodeOpening=false;
-function selectEpisode(id){
- const card=episodeCards.find(item=>item.id===id);
- if(!card||episodeOpening)return;
- selectedEpisodeId=id;
- $('episodeTitle').textContent=id===suitcaseCard.id?card.series:card.title;
- $('episodeSubtitle').textContent=id===suitcaseCard.id?card.title:card.series;
- $('episodeTeaser').textContent=card.intro;
- document.body.style.setProperty('--feature-photo',"url('"+card.art+"')");
- $('episodePoster').style.setProperty('--episode-art',"url('"+card.art+"')");
- $('episodePoster').style.setProperty('--episode-accent',card.accent);
- document.body.style.setProperty('--episode-art',"url('"+card.art+"')");
- document.body.style.setProperty('--episode-accent',card.accent);
- document.querySelectorAll('.episode-tab').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.episode===id)));
-}
-function showEpisodeCards(){
- $('episodePicker').replaceChildren(...episodeCards.map(card=>{
-  const button=document.createElement('button');button.type='button';button.className='episode-tab';button.dataset.episode=card.id;
-  button.style.setProperty('--cover',"url('"+card.art+"')");
-  const label=document.createElement('span');
-  label.textContent=card.id===suitcaseCard.id?'Микс':card.series;
-  button.append(label,document.createTextNode(card.title));button.setAttribute('aria-pressed',String(card.id===selectedEpisodeId));
-  button.onclick=()=>{selectEpisode(card.id);window.TVNavigation?.focus($('playEpisode'))};return button;
- }));
-}
-window.QuizEpisodeSelection={move(direction,focusTab=false){const index=episodeCards.findIndex(card=>card.id===selectedEpisodeId);const next=(index+direction+episodeCards.length)%episodeCards.length;selectEpisode(episodeCards[next].id);if(focusTab)window.TVNavigation?.focus($('episodePicker').children[next]);},focusSelected(){const button=[...$('episodePicker').children].find(item=>item.dataset.episode===selectedEpisodeId);window.TVNavigation?.focus(button)}};
-showEpisodeCards();selectEpisode(selectedEpisodeId);
-void QuizEditorial.list().then(items=>{episodeCards=[suitcaseCard,...items];showEpisodeCards();}).catch(error=>{console.warn(error);});
+let episodeCards=[suitcaseCard],episodeOpening=false;
 function buildEpisodeDeck(){
  deck=QuizEpisode.deck();const counts=[0,1,2].map(i=>deck.filter(q=>q.roundIndex===i).length);
  const id=deck[0].episodeId,card=episodeCards.find(item=>item.id===id)||suitcaseCard;
  config={episode:true,episodeId:id,editorial:!!deck[0].editorial,category:id===suitcaseCard.id?card.series+' · '+card.title:card.title,outro:deck[0].episodeOutro||'',count:deck.length,roundCounts:counts,time:25};
  $('setupNote').textContent=config.category+' · '+counts.join(' / ')+(QuizEpisode.pilot&&id===suitcaseCard.id?' · пилот':'');
 }
-$('playEpisode').onclick=async()=>{
- if(phase!=='setup'||episodeOpening)return;const button=$('playEpisode');const id=selectedEpisodeId;episodeOpening=true;button.disabled=true;
+async function startCatalogItem(card){
+ if(phase!=='setup'||episodeOpening)return;
+ if(!card.episode){
+  const q=quizzes[card.qi],level=quizLevels.find(item=>item.color===card.level);
+   selectedQuiz=q;selectedCategory=q.category;selectedTopic=q.topic;selectedDifficulty=(q.multiRound||q.multiQuiz)?'multi':level.legacy;selectedMultiQuiz=q.multiQuiz||null;selectedFixedQuiz=q.collection?collectionPool(q).filter(item=>item.difficulty===level.legacy):q.fixedQuiz||null;
+  document.body.classList.remove("episode-mode");createRoom();
+  return;
+ }
+ const id=card.key;episodeOpening=true;
  try{await QuizEpisode.load(id);if(phase!=='setup')return;selectedQuiz=null;selectedCategory='Выпуски';selectedTopic=id;selectedDifficulty='episode';buildEpisodeDeck();document.body.classList.add('episode-mode');openRoom()}
- catch(e){$('status').textContent=e.message}finally{episodeOpening=false;button.disabled=false}
-};
-$('oldCatalog').onclick=()=>{document.body.classList.add('episode-list-open');window.TVNavigation?.focus($('quizCatalog').querySelector('.catalog-card:not(:disabled)'))};
-$('returnEpisodes').onclick=()=>{document.body.classList.remove('episode-list-open');window.TVNavigation?.focus($('playEpisode'))};
+ catch(e){$('status').textContent=e.message}finally{episodeOpening=false}
+}
+function cinemaGames(){
+ const done=readCatalogList('tvquiz.completed'),cards=[];
+ for(const shelf of shelves)for(const {q,level} of catalogEntries(shelf)){
+  if(q.media||(q===mediaQuizPreview&&!new URLSearchParams(location.search).has('mediaPreview')))continue;
+  const sizes=QuizRoundPlans.counts(quizPlan(q,level.legacy));
+  if(sizes.length!==3||!sizes.every(n=>n>0))continue;
+  const key=q.id+'-'+level.color;
+  cards.push({key,id:q.category+'-'+q.topic+'-'+level.color,title:q.title,desc:q.desc||topicDescriptions[q.topic]||'',
+   label:level.legacy==='multi'?'Смешанный':level.label,level:level.color,qi:quizzes.indexOf(q),
+   completed:done.includes([q.category,q.topic,level.legacy].join('|')),original:'assets/catalog/'+key+'.webp'});
+ }
+ for(const item of episodeCards)cards.push({key:item.id,id:item.id,title:item.title,desc:item.intro||'',
+  label:'Смешанный',level:'mixed',episode:true,original:item.art,completed:done.includes(['Выпуски',item.id,'episode'].join('|'))});
+ return cards;
+}
+void QuizEditorial.list().then(items=>{episodeCards=[suitcaseCard,...items]}).catch(console.warn).finally(()=>{
+ window.cinemaCatalog=QuizCinema.mount(cinemaGames(),startCatalogItem);
+});
 function updateEpisodeVoice(){ const button=$('episodeNarration');button.hidden=!config?.episode;button.textContent='Голос ведущего: '+(QuizEpisode.getNarration()?'вкл.':'выкл.');button.setAttribute('aria-pressed',String(QuizEpisode.getNarration())) }
 $('episodeNarration').onclick=()=>{QuizEpisode.setNarration(!QuizEpisode.getNarration());updateEpisodeVoice()};
 let episodePauseRequested=false,episodePaused=false,episodeHintDue=0;
@@ -538,10 +449,9 @@ function scheduleEpisodeHint(q,delay){
  if(q.hint&&!q.hintShown)episodeHintTimer=setTimeout(()=>{if(deck[round]===q&&answerWindowOpen){q.hintShown=true;$('mediaStatus').textContent=q.hint.text;broadcast({type:'episode-hint',text:q.hint.text})}},delay);
 }
 $('resumeEpisode').onclick=resumeEpisode;
-$('exitEpisode').onclick=()=>{clearInterval(timer);clearTimeout(revealTimeout);clearTimeout(episodeHintTimer);currentQuestionToken++;QuizEpisode.stop();episodePaused=false;episodePauseRequested=false;$('episodePause').hidden=true;$('questionStage').inert=false;$('roundBreak').inert=false;$('game').style.display='none';closeLobby();showStep('catalogHome',false);history.replaceState({tvQuiz:true,step:'catalogHome'},'');window.TVNavigation?.focus($('playEpisode'))};
+$('exitEpisode').onclick=()=>{clearInterval(timer);clearTimeout(revealTimeout);clearTimeout(episodeHintTimer);currentQuestionToken++;QuizEpisode.stop();episodePaused=false;episodePauseRequested=false;$('episodePause').hidden=true;$('questionStage').inert=false;$('roundBreak').inert=false;$('game').style.display='none';closeLobby();showStep('catalogHome',false);history.replaceState({tvQuiz:true,step:'catalogHome'},'');window.cinemaCatalog?.focus()};
 function backFromScreen(){
  if(phase==='game'&&config?.episode){pauseEpisode();return;}
- if(phase==='setup'&&document.body.classList.contains('episode-list-open')){$('returnEpisodes').click();return;}
  if(phase==='setup'&&!$('catalogHome').classList.contains('active'))history.back();
  else if(phase==='lobby')history.back();
  else if(phase==='results')location.reload();

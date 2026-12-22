@@ -34,10 +34,10 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(req
    await blockId(host);
   }
   host.on('pageerror',e=>console.log('HOST ERROR',e.message));
-   await host.goto(published||require('node:url').pathToFileURL(path.join(root,'index.html')).href);if(await host.locator('#oldCatalog').isVisible())await host.locator('#oldCatalog').click();
+   await host.goto(published||require('node:url').pathToFileURL(path.join(root,'index.html')).href);await host.waitForSelector('.cinema-card.selected');await host.locator('[data-key=rock-legends-easy]').focus();
    if(published){
     await host.locator('link[href="game-room.css"]').waitFor({state:'attached'});
-    await host.locator('.catalog-card:not(:disabled)').first().waitFor();
+    await host.locator('.cinema-card[data-qi]').first().waitFor();
    }
    const quizId=process.env.TV_TEST_PUBLISHED_QUIZ;
    if(quizId){

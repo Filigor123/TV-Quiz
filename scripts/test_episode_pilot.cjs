@@ -44,7 +44,7 @@ fs.mkdirSync(out, { recursive: true });
     const errors = [];
     host.on('pageerror', err => errors.push(err.message));
     await host.goto(base + (pilot ? '/?episodePilot' : '/'));
-    await host.waitForFunction(() => document.activeElement.id === 'playEpisode');
+    await host.locator('[data-episode=remember-case-01]').focus();
     await host.screenshot({path:path.join(out,'poster.png')});
     await host.keyboard.press('Enter');
     await host.waitForFunction(() => peer?.id?.startsWith('r1-') && !$('joinLink').hidden);
@@ -152,7 +152,7 @@ fs.mkdirSync(out, { recursive: true });
       for(const src of ['coconut.mp4','square.mp4','finale.mp4']) assert(played.some(url=>url.endsWith(src)),src+' did not finish');
       assert.equal(played.filter(url=>url.includes('/voice/')).length,69,'all narration clips finished');
     }
-    await host.screenshot({path:path.join(out,'results.png')}); if(pilot){await host.goto(base);await host.keyboard.press('ArrowDown');await host.keyboard.press('Enter');await host.locator('.catalog-card:not(:disabled)').first().waitFor();await host.keyboard.press('Escape');await host.locator('#playEpisode').waitFor();await host.setViewportSize({width:3840,height:2160});await host.screenshot({path:path.join(out,'poster-4k.png')});}
+    await host.screenshot({path:path.join(out,'results.png')}); if(pilot){await host.goto(base);await host.waitForSelector('.cinema-card.selected');await host.setViewportSize({width:3840,height:2160});await host.screenshot({path:path.join(out,'poster-4k.png')});}
     console.log(`PASS ${completed} scored, ${skipped} skipped, two clients ${expected}:${expected}`);
   } finally { await browser.close(); server.close(); await relay.close(); }
 })().catch(err=>{console.error(err);process.exit(1)});

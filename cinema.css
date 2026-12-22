@@ -1,0 +1,89 @@
+/* Full TV canvas. One em is 1% of the 16:9 safe canvas width. */
+body.catalog-mode {
+  margin:0; padding:0; background:#09090b; overflow:hidden;
+  display:flex; align-items:center; justify-content:center; height:100vh;
+}
+body.catalog-mode > h1, body.catalog-mode #status:empty {display:none}
+body.catalog-mode #setup, body.catalog-mode #catalogHome.active {
+  width:100%; max-width:none; padding:0; margin:0; background:transparent;
+  border:none; box-shadow:none; text-align:left;
+}
+body.catalog-mode, body.catalog-mode #setup, body.catalog-mode #catalogHome.active {transition:none;animation:none}
+body.catalog-mode #setup {position:fixed;inset:0;height:100%;display:flex;align-items:center}
+body.catalog-mode #catalogHome.active {position:absolute;inset:0;display:flex;align-items:center}
+body.catalog-mode #status:not(:empty) {position:fixed; z-index:9; top:0; right:3vw; background:#151515; color:white}
+#cinema {
+  position:relative; margin:auto; overflow:hidden; width:100em; height:56.25em;
+  color:#fff; font:normal 1vw/1.1 "Segoe UI",Arial,sans-serif;
+  font-size:min(1vw,1.7777778vh); background:#09090b; isolation:isolate; touch-action:pinch-zoom;
+}
+#cinema:before, #cinema:after, .cinema-face:after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+}
+#cinema:before {
+  height:32em;
+  background:linear-gradient(180deg,transparent 8%,#09090b42 35%,#09090bea 70%,#09090b 97%),
+    linear-gradient(90deg,#09090b 18%,#09090be8 34%,#09090b32 73%,transparent);
+}
+#cinema:after {
+  z-index:4;
+  background:linear-gradient(90deg,#09090bb8,transparent 4.7%,transparent 95.3%,#09090bb8),
+    linear-gradient(0deg,#09090b99,transparent 7%);
+}
+.cinema-scene {position:absolute; left:20em; width:80em; height:32em; overflow:hidden; opacity:0; transition:opacity .62s}
+.cinema-scene.show {opacity:1}
+.cinema-art {
+  position:absolute; display:block; top:50%; left:0; width:100%; padding-top:100%;
+  transform:translateY(-50%); background:no-repeat center/cover;
+}
+.cinema-scene .cinema-art {top:44%; animation:cinema-light 16s ease-in-out infinite alternate}
+.cinema-scene .cinema-art[data-art="tape"] {top:83%;left:10%}
+@keyframes cinema-light {from{opacity:.83}to{opacity:1}}
+.cinema-head {
+  position:relative; z-index:2; height:16.5em; margin:0 5.34em;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+}
+.cinema-brand {font:900 1.65em/1 "Arial Black",Arial,sans-serif; transform:skewX(-11deg); letter-spacing:-.08em}
+.cinema-brand b {color:#ffd05c; margin-right:.11em}
+#cinemaTitle {margin:.4em 0 .17em; font:bold 3.5em/1.03 "Segoe UI",Arial,sans-serif; letter-spacing:-.048em; text-shadow:0 2px 8px #0005}
+#cinemaDescription {
+  margin:0; max-width:42em; font:500 1.38em/1.2 "Segoe UI",Arial,sans-serif;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:#fff;
+  text-shadow:0 1px 5px #000;
+}
+.cinema-window {position:absolute; inset:16.36em 0 0; z-index:2; overflow:hidden; overflow:clip}
+#cinemaRail {position:absolute; top:.84em; left:5.34em; width:100em; height:17.49em; transition:transform .24s ease-out}
+.cinema-row {position:relative; height:100%}
+#cinema button.cinema-card {
+  all:unset; box-sizing:border-box; font:inherit; position:absolute; left:0; top:0;
+  width:18.12em; height:16.05em; cursor:pointer; transition:transform .24s ease-out;
+  outline:none!important; box-shadow:none!important;
+}
+.cinema-face {position:absolute; inset:0 1.28em 0 0; overflow:hidden; border-radius:.58em; isolation:isolate; background:#212128; transition:transform .2s,opacity .2s}
+.cinema-face:after {background:linear-gradient(165deg,#070709cc,transparent 36%),linear-gradient(180deg,transparent 39%,#07070942 56%,#070709df 92%,#09090bfa)}
+.cinema-name, .cinema-level {position:absolute; z-index:2; color:#fff; text-shadow:0 1px 5px #000c; text-align:left}
+.cinema-name {left:.6em; right:.42em; bottom:.57em; font-size:1.75em; line-height:1.04; font-weight:700; letter-spacing:-.032em; text-wrap:balance}
+.cinema-level {top:.78em; left:.98em; font-size:1.11em; font-weight:600; line-height:1.2}
+.cinema-card.selected {z-index:3}
+.cinema-card.selected .cinema-face {box-shadow:0 0 0 .31em #09090b,0 0 0 .54em #fff; transform:scale(1.022)}
+.cinema-side .cinema-face,.cinema-preview .cinema-face {opacity:.62}
+.cinema-side .cinema-name,.cinema-side .cinema-level,.cinema-preview .cinema-level {display:none}
+@media (hover:hover) {
+  .cinema-card:not(.selected):hover .cinema-face {transform:scale(1.02); box-shadow:0 0 0 .14em #fff8}
+}
+@media (max-aspect-ratio:4/5) {
+  #cinema {font-size:min(1vw,.61vh); height:163em}
+  .cinema-head {height:35em}
+  #cinemaTitle {font-size:6.5em}
+  .cinema-brand {font-size:3.5em}
+  #cinemaDescription {font-size:3.2em}
+  #cinema:before,.cinema-scene {height:48em}
+  .cinema-window {top:34em}
+  #cinemaRail {top:2em; height:42em; left:6em}
+  #cinema button.cinema-card {width:45.5em; height:39em}
+  .cinema-face {font-size:2.48em}
+}
+@media (prefers-reduced-motion:reduce) {
+  #cinema * {animation:none!important; transition:none!important}
+}
+.static-light #cinema * {animation:none!important; transition:none!important}
