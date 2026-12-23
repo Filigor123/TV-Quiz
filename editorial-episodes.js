@@ -44,7 +44,7 @@
     const theme=themes[episode.id];
     return {...episode,editorial:true,theme,rounds:episode.rounds.map((round,roundIndex)=>({
       ...round,roundIndex,title:round.name,allowWager:roundIndex===1,
-      rules:'Выберите вариант либо введите точный ответ на телефоне. В заданиях со звуком дождитесь окончания сигнала.',
+      rules:'Выберите вариант либо введите точный ответ на телефоне. Варианты откроются после видео или музыки.',
       questions:round.questions.map((q,i)=>({
         ...q,n:roundIndex*10+i+1,sourceType:q.type,editorial:true,theme,
         type:q.type==='number'?'free-text':q.type,

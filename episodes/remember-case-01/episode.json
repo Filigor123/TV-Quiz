@@ -79,32 +79,29 @@
         {
           "n": 3,
           "id": "case01-liner",
-          "factId": "film-plaster",
+          "factId": "song-oscar-1995",
           "topic": "Кино",
           "difficulty": "easy",
-          "text": "В какой комедии герой вернулся из круиза с контрабандой под гипсом?",
+          "text": "За песню к какому мультфильму музыкант слева получил свой первый «Оскар»?",
           "type": "choice",
           "answers": [
-            "Берегись автомобиля",
-            "Полосатый рейс",
-            "Джентльмены удачи",
-            "Бриллиантовая рука"
+            "Шрек",
+            "Король Лев",
+            "Аладдин",
+            "Тарзан"
           ],
-          "correct": 3,
+          "correct": 1,
           "seconds": 20,
-          "explanation": "Бриллиантовая рука. В гипсе у Горбункова спрятали драгоценности.",
-          "source": "https://www.mosfilm.ru/cinema/films/brilliantovaya-ruka/",
+          "explanation": "Это Элтон Джон. Он получил «Оскар» вместе с Тимом Райсом за песню к мультфильму «Король Лев».",
+          "source": "https://www.oscars.org/oscars/ceremonies/1995",
           "scene": {
             "id": "case01-03",
-            "layout": "poster",
-            "base": "art/cruise.webp",
-            "art": "art/cruise.webp · Ретропорт на закате. Никаких лиц актёров, гипса, камней, тигров и надписей на корабле.",
-            "action": "На воде переливается узкая полоса отражения. При чтении кадр неподвижен.",
-            "reveal": "Въезжает бирка с названием фильма, на ней появляется графический отпечаток огранённого камня.",
-            "required": false,
-            "audio": [],
-            "createMedia": null
-          }
+            "layout": "video",
+            "required": true,
+            "audio": []
+          },
+          "cut": "assets/licensed/v05.mp4",
+          "liveVoice": true
         },
         {
           "n": 4,
@@ -509,7 +506,7 @@
           "factId": "city-1975",
           "topic": "География и история",
           "difficulty": "challenge",
-          "text": "Как назывался этот город, когда отправили открытку?",
+          "text": "Как в 1975 году назывался город, где стоит этот памятник?",
           "type": "free-text",
           "correctAnswer": "Ленинград",
           "acceptableAnswers": [
@@ -532,7 +529,8 @@
             "required": true,
             "audio": [],
             "createMedia": null
-          }
+          },
+          "liveVoice": true
         },
         {
           "n": 17,
@@ -555,15 +553,11 @@
           "source": "https://www.mosfilm.ru/cinema/films/ironiya-sudby-ili-s-legkim-parom/",
           "scene": {
             "id": "case01-17",
-            "layout": "evidence",
-            "base": null,
-            "art": "Три собственные пиктограммы в переписке. Календарь «31 декабря», самолёт, две двери с одинаковыми ключами. Без цитат и актёров.",
-            "action": "По одному сообщению через 650 мс. После третьего открыть ввод. Весь набор оставить.",
-            "reveal": "Соединить двери пунктиром перелёта Москва — Ленинград.",
+            "layout": "video",
             "required": true,
-            "audio": [],
-            "createMedia": null
-          }
+            "audio": []
+          },
+          "cut": "content/cuts/keys.mp4"
         },
         {
           "n": 18,
@@ -868,35 +862,33 @@
         {
           "n": 27,
           "id": "case01-bell",
-          "factId": "bell-count-405627",
-          "topic": "Слух и счёт",
+          "factId": "cats-alarm",
+          "topic": "Мемы",
           "difficulty": "medium",
-          "text": "Сколько раз прозвучал звонок?",
+          "text": "Как зовут хозяйку, которую будят коты из мема?",
           "type": "free-text",
-          "correctAnswer": "3",
+          "correctAnswer": "Наташа",
           "acceptableAnswers": [
-            "три",
-            "три раза",
-            "3 раза"
+            "Наташ",
+            "Наталья",
+            "Наталия",
+            "Наташу",
+            "Наташка",
+            "Наташенька",
+            "Natasha"
           ],
-          "input": "exact-integer-or-word",
+          "input": "short-text",
           "seconds": 17,
-          "explanation": "Три раза. Второй звонок сменяется паузой, а потом слышен третий.",
-          "source": "bank:405627",
-          "before": "Считайте звонки.",
+          "explanation": "Наташ, вставай! Коты всё уронили. И, судя по переписке, уже готовы к следующей смене.",
+          "source": "https://memepedia.world/natash-my-tam-vsyo-uronili/",
           "scene": {
             "id": "case01-27",
-            "layout": "listen",
-            "base": null,
-            "art": "Велосипедный руль у кирпичной стены, один металлический звонок. Не показывать количество визуально.",
-            "action": "Перед аудио сказать «Считайте звонки». Проиграть 405627 до конца. Отключить анимацию в такт, индикатор времени и подсказки.",
-            "reveal": "После закрытия повторить с тремя кольцами в реальные моменты ударов.",
+            "layout": "video",
             "required": true,
-            "audio": [
-              "assets/licensed/sounds/s405627.mp3"
-            ],
-            "createMedia": null
-          }
+            "audio": []
+          },
+          "cut": "content/cuts/alarm.mp4",
+          "liveVoice": true
         },
         {
           "n": 28,

@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path');
  try {
   const page=await browser.newPage({viewport:{width:1920,height:1080}});
   await page.goto('https://filigor123.github.io/TV-Quiz/');
-  await page.locator('.catalog-card:not(:disabled)').first().waitFor();
-  const cards=await page.locator('.catalog-card:not(:disabled)').count();
-  await page.locator('.catalog-card:not(:disabled)').first().click();
+  await page.locator('.cinema-card[data-qi]').first().waitFor();
+  const cards=await page.locator('.cinema-card[data-qi]').count();
+  await page.locator('[data-key=rock-legends-easy]').click();
   await page.locator('#joinLink').waitFor();
   console.log(JSON.stringify(await page.evaluate(()=>({title:config.category,count:deck.length,rounds:[...new Set(deck.map(q=>q.roundIndex))],oasis:window.QUIZ_QUESTIONS.find(q=>q.text==='В каком городе образовалась группа Oasis?')})),null,2));
   console.log('Published playable cards:',cards);

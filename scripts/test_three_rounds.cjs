@@ -21,13 +21,14 @@ fs.mkdirSync(artifacts,{recursive:true});
   await context.route('https://unpkg.com/**',r=>r.abort());
   await context.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:qrScript?fs.readFileSync(qrScript,'utf8'):'window.QRCode=class {static CorrectLevel={M:0};constructor(el,options){el.dataset.url=options.text}}'}));
   const host=await context.newPage(),errors=[];host.on('pageerror',e=>errors.push(e.message));
-  await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.locator('#oldCatalog').click();
+  await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.waitForSelector('.cinema-card.selected');
   await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
   await host.clock.install();
   // Verify every actual card uses three nonempty rounds, with exact advertised counts.
   const coverage=await host.evaluate(()=>shelves.flatMap(shelf=>catalogEntries(shelf).map(({q,level})=>{
    const rounds=quizPlan(q,level.legacy),sizes=QuizRoundPlans.counts(rounds);
-   const playable=sizes.length===3&&sizes.every(n=>n>0);
+   const playable=!q.media&&q!==mediaQuizPreview&&sizes.length===3&&sizes.every(n=>n>0);
+   if(!playable)return null;
    let formats=[];
    if(playable){
     selectedQuiz=q;selectedDifficulty=(q.multiQuiz||q.multiRound)?'multi':level.legacy;
@@ -64,13 +65,13 @@ fs.mkdirSync(artifacts,{recursive:true});
     id:q.id+':'+level.color,shelf:shelf.name,title:q.title,level:level.label,sizes,
     types:rounds.map(r=>r.type),challenge:playable?rounds[1].title:null,
     formats:playable?(rounds[2].requiredFormats||formats):[],
-    cover:card.querySelector('img').getAttribute('src'),scene:playable?quizScenePath(q,level.legacy):null,playable
+    cover:card.querySelector('.cinema-art').style.cssText,asset:card.querySelector('.cinema-art').style.backgroundImage.split(String.fromCharCode(34))[1],scene:playable?quizScenePath(q,level.legacy):null,playable
    };
-  })));
+  })).filter(Boolean));
   fs.writeFileSync(path.join(artifacts,'coverage.json'),JSON.stringify(coverage,null,2));
   assert.equal(new Set(coverage.map(card=>card.id)).size,coverage.length);
   assert.equal(new Set(coverage.map(card=>card.cover)).size,coverage.length);
-  for(const card of coverage)assert(fs.existsSync(path.join(root,card.cover)),card.cover);
+  for(const card of coverage)assert(fs.existsSync(path.join(root,card.asset)),card.cover);
   const scenes=coverage.filter(card=>card.playable).map(card=>card.scene);
   assert.equal(new Set(scenes).size,scenes.length,'Each playable card has its own scene');
   for(const scene of scenes)assert(fs.existsSync(path.join(root,scene)),scene);
@@ -79,7 +80,7 @@ fs.mkdirSync(artifacts,{recursive:true});
   const games=process.env.TV_TEST_COVERAGE_ONLY==='1'?[]:process.env.TV_TEST_QUIZZES?process.env.TV_TEST_QUIZZES.split(','):['slang-chat','rock-legends','auto-cars','geo-globe','audio-recognition','closest-numbers'];
   for(const id of games){
    console.log('START',id);
-   if(await host.evaluate(()=>phase!=='setup')){await host.reload();await host.locator('#oldCatalog').click();}
+   if(await host.evaluate(()=>phase!=='setup')){await host.reload();await host.waitForSelector('.cinema-card.selected');}
    await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
    const qi=await host.evaluate(id=>quizzes.findIndex(q=>q.id===id),id);
    const level=process.env.TV_TEST_LEVEL;

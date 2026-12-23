@@ -15,7 +15,7 @@ const root=path.resolve(__dirname,'..');
   await context.addInitScript(()=>{window.RTCPeerConnection=undefined;window.webkitRTCPeerConnection=undefined;});
   await context.route('https://unpkg.com/**',r=>r.abort());
   await context.route('https://cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:'window.QRCode=class {static CorrectLevel={M:0};constructor(el,options){el.dataset.url=options.text}}'}));
-  const host=await context.newPage();await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.locator('#oldCatalog').click();
+  const host=await context.newPage();await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.locator('[data-key=rock-legends-easy]').focus();
   await host.keyboard.press('Enter');await host.waitForFunction(()=>peer?.id?.startsWith('r1-')&&!document.getElementById('joinLink').hidden);
   const id=await host.evaluate(()=>peer.id),phones=[];
   for(let i=0;i<2;i++){

@@ -11,6 +11,7 @@
   let cancelMedia = null;
   let activeTone = null;
   let audioContext = null;
+  let cancelSpeech = null;
   let narration = true;
   try { narration = localStorage.getItem('tvquiz.episode.narration') !== 'off'; } catch (error) {}
 
@@ -53,6 +54,7 @@
     try { const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw Error('Звук недоступен');audioContext ||= new Context();return audioContext.resume(); } catch (error) { return Promise.reject(error); }
   }
   function stop() {
+    if (cancelSpeech) cancelSpeech();
     if (cancelClicks) cancelClicks();
     if (cancelMedia) cancelMedia();
     if (activeMedia) { activeMedia.pause();activeMedia.removeAttribute('src');activeMedia.load();activeMedia = null; }
@@ -86,7 +88,10 @@
   function preload(q) {
     if(!q)return;
     const sources=[...(q.scene.audio||[]), ...(q.scene.video?[q.scene.video]:[])];
-    if(narration){sources.push(q.editorial?QuizEditorial.voicePath(q):root+'voice/'+voiceId(q,'question')+'.mp3');if(q.before)sources.push(root+'voice/'+voiceId(q,'before')+'.mp3');}
+    if(q.cut)sources.push(q.cut);
+    if(q.afterCut)sources.push(q.afterCut);
+    if(q.recording)sources.push(q.recording);
+    if(narration&&!q.liveVoice){sources.push(q.editorial?QuizEditorial.voicePath(q):root+'voice/'+voiceId(q,'question')+'.mp3');if(q.before)sources.push(root+'voice/'+voiceId(q,'before')+'.mp3');}
     for(const src of sources)void fetch(src,{cache:'force-cache'}).catch(()=>{});
   }
   function voiceId(q, phase) { return String(q.n).padStart(2, '0') + '-' + phase; }
@@ -94,6 +99,19 @@
     const container = document.getElementById('episodeScene');
     container.hidden = false;
     container.dataset.state = state;
+    if(q.cut){
+      // Keep the last frame during voting and reveal. Never fetch the answer into the phone.
+      if(container.dataset.cut!==q.id || !container.querySelector('video')){
+        const still=document.createElement('video');
+        still.className='episode-video';
+        still.preload='metadata';still.muted=true;still.playsInline=true;
+        if(state!=='reveal')still.src=q.cut;
+        container.replaceChildren(still);
+        container.dataset.cut=q.id;
+      }
+      return;
+    }
+    delete container.dataset.cut;
     container.innerHTML = q.editorial?QuizEditorial.draw(q,state):EpisodeArt.draw(q, state);
   }
   async function video(q, src, state, circular = false, onStart) {
@@ -163,12 +181,49 @@
       }catch(error){end(error)}
     });
   }
+  // Edited lines must never use the previous question's MP3.
+  async function readLine(q, phase='question'){
+    if(!q.liveVoice)return q.editorial?speakFile(QuizEditorial.voicePath(q),800):speak(voiceId(q,phase),phase==='reveal'?4500:900);
+    const line=phase==='reveal'?q.explanation:q.text;
+    const fallback=phase==='reveal'?4800:Math.min(3900,Math.max(1600,line.length*35));
+    const synth=window.speechSynthesis;
+    const voice=narration&&synth?.getVoices().find(v=>v.localService&&/^ru(-|_)/i.test(v.lang));
+    if(!voice)return wait(fallback);
+    await new Promise(resolve=>{
+      const speech=new SpeechSynthesisUtterance(line);
+      speech.lang='ru-RU';speech.voice=voice;
+      let done=false;
+      function finish(interrupted=false){
+        if(done)return;
+        done=true;clearTimeout(timeout);cancelSpeech=null;
+        speech.onend=speech.onerror=null;
+        if(interrupted)synth.cancel();
+        resolve();
+      }
+      const timeout=setTimeout(()=>finish(true),12000);
+      cancelSpeech=()=>finish(true);
+      speech.onend=()=>finish();
+      speech.onerror=()=>{clearTimeout(timeout);setTimeout(()=>finish(),fallback)};
+      try{synth.speak(speech)}catch{speech.onerror()}
+    });
+  }
+  async function playCut(q,isCurrent,setText){
+    QuizAudio.setMusicDucked(true,0);
+    prepareScene(q,'question');setText(q.text);
+    await readLine(q);
+    if(!isCurrent())return;
+    const started=()=>{q.mediaPlayed=true};
+    if(q.cut)await video(q,q.cut,'playing',false,started);
+    else await clip(q.recording,undefined,started);
+    if(isCurrent())prepareScene(q,'question');
+  }
   async function prepareEditorial(q,isCurrent,setText){
     q.mediaPlayed=false;
     if(q.n===1){prepareScene(q,'intro');setText(q.episodeIntro);await wait(3000);}
     if(!isCurrent())return;
+    if(q.cut||q.recording)return playCut(q,isCurrent,setText);
     prepareScene(q,'question');setText(q.text);
-    await speakFile(QuizEditorial.voicePath(q),800);
+    await readLine(q);
     if(!isCurrent())return;
     if(q.clicksMs){prepareScene(q,'listening');await playClicks(q,isCurrent);if(isCurrent())prepareScene(q,'question');}
     if(isCurrent())await wait(300);
@@ -189,9 +244,10 @@
     }
     if (!isCurrent()) return;
     prepareScene(q, q.scene.exposureMs ? 'waiting' : q.before ? 'before' : 'question');
+    if(q.cut)return playCut(q,isCurrent,setText);
     setText(q.before || q.text);
     if (q.before) await speak(voiceId(q,'before'));
-    else await speak(voiceId(q,'question'));
+    else await readLine(q);
     if (!isCurrent()) return;
     if (q.scene.exposureMs) { q.mediaPlayed=true;prepareScene(q,'before');await wait(q.scene.exposureMs); }
     for (const [i, src] of q.scene.audio.entries()) {
@@ -212,6 +268,12 @@
   }
   async function revealPresentation(q, isCurrent, showExplanation) {
     const show = () => { if (isCurrent()) { prepareScene(q,'reveal');showExplanation(); } };
+    if(q.afterCut && isCurrent()){
+      QuizAudio.setMusicDucked(true,0);
+      try{await video(q,q.afterCut,'reveal-playing')}catch{/* Explanation also describes the missing shot. */}
+      finally{if(isCurrent())QuizAudio.setMusicDucked(false)}
+    }
+    if(!isCurrent())return;
     if(q.editorial){show();await wait(5000);return;}
     try {
       if (q.n === 30) {
@@ -225,7 +287,7 @@
         if (!isCurrent()) return;
         show();await speak(voiceId(q,'reveal'), 5500);
       } else {
-        show();await speak(voiceId(q,'reveal'), 4500);
+        show();await readLine(q,'reveal');
         if (!isCurrent()) return;
         if (q.n === 28) {
           await video(q,root+'media/square.mp4','message-playing',true);
@@ -233,13 +295,6 @@
           await video(q,q.scene.video,'shell-replay');
           if (!isCurrent()) return;
           prepareScene(q,'reveal-horse');await clip('assets/licensed/sounds/s175356.mp3');
-        } else if (q.n === 27) {
-          let shown = 0;
-          prepareScene(q,'ring-0');
-          await clip(q.scene.audio[0], t => {
-            const rings = [0.09,3.12,6.38].filter(hit => t >= hit).length;
-            if (isCurrent() && rings !== shown) { shown = rings;prepareScene(q,'ring-'+rings); }
-          });
         } else if (q.n === 21) { prepareScene(q,'reveal');await clip(q.scene.audio[1]); }
         else if (q.n === 6) { await clip(q.scene.audio[0]); }
         show();
