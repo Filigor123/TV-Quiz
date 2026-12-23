@@ -282,6 +282,7 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="hit-player.js"></script>
 <script src="routes.js"></script>
 <script src="encore.js"></script>
+<script src="editions.js"></script>
 <script src="room-link.js"></script>
 <script src="peer-id.js"></script>
 <script src="relay-transport.js"></script>
@@ -383,7 +384,9 @@ function quizPool(q,level){
 }
 function quizPlan(q,level){
  if(advancedDecks[level])return advancedDecks[level][q.id]||[];
- return QuizEncore.edit(q.id,level,QuizSetlist.edit(q.id,level,QuizRoundPlans.plan(q,quizPool(q,level))));
+ const source=QuizRoundPlans.plan(q,quizPool(q,level));
+ const base=QuizEncore.edit(q.id,level,QuizSetlist.edit(q.id,level,source));
+ return QuizEditions.edit(q.id,level,base);
 }
 function catalogEntries(shelf){
  const entries=shelf.items.flatMap(q=>{
@@ -548,6 +551,7 @@ function makeDeck(){
 
 function createRoom(){
  if(!makeDeck())return;
+ if(selectedQuiz?.id==='ru-hits')void HitPlayer.prepare();
  openRoom();
 }
 function createCustomRoom(){

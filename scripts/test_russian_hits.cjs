@@ -18,7 +18,7 @@ fs.mkdirSync(artifacts,{recursive:true});
  try{
   const p=await b.newPage({viewport:{width:1366,height:768}});
   const errors=[];
-  p.setDefaultTimeout(11000);
+  p.setDefaultTimeout(18000);
   p.on('pageerror',e=>errors.push(e.message));
   // Mock only the publisher's iframe. No assertion here implies the live CDN will play.
   await p.route('https://**',r=>r.request().url().startsWith('https://rutube.ru/play/embed/')?
@@ -57,6 +57,38 @@ fs.mkdirSync(artifacts,{recursive:true});
   await p.evaluate(()=>jumpTo(4));await player.waitFor();
   await p.waitForFunction(()=>answerWindowOpen&&!$('answers').hidden);
   assert.equal(await player.count(),0);
+  // Use real offline assets for both modes, without adding a private track to git.
+  await p.route('**/private-hits/*',r=>{
+   const file=r.request().url().split('/').pop();
+   if(file==='index.json')return r.fulfill({json:{'ru-hits-1':'ru-hits-1-test.mp4','ru-hits-3':'ru-hits-3-test.mp3','ru-hits-5':'ru-hits-5-missing.mp4'}});
+   if(file.includes('missing'))return r.fulfill({status:404});
+   return r.fulfill({path:path.join(root,'assets/setlist/',file.endsWith('.mp4')?'20.mp4':'29.mp3')});
+  });
+  await p.evaluate(async()=>{await HitPlayer.prepare();jumpTo(0)});
+  await p.waitForFunction(()=>$('hostMedia').querySelector('video')?.currentTime>.2);
+  await p.locator('#continueQuestionBtn').click();
+  await p.waitForFunction(()=>answerWindowOpen);
+  assert.equal(await player.count(),0);
+  await p.evaluate(()=>{jumpTo(2);reveal()});
+  await p.waitForFunction(()=>$('hostMedia').querySelector('audio')?.currentTime>.2);
+  await p.locator('#skipQuestionMediaBtn').click();
+  await p.waitForFunction(()=>round===3);
+  await p.evaluate(()=>jumpTo(4));await player.waitFor();
+  await p.locator('#skipQuestionMediaBtn').click();
+  await p.waitForFunction(()=>answerWindowOpen);
+  const decoded=await p.evaluate(async()=>{
+   const manifest=await fetch('content/setlist.json').then(r=>r.json());
+   for(const record of manifest.slice(19)){
+    const video=record.src.endsWith('.mp4'),el=document.createElement(video?'video':'audio');
+    el.src=record.src;el.playbackRate=5;
+    await new Promise((ok,fail)=>{
+     el.onended=ok;el.onerror=()=>fail(Error(record.src));el.play().catch(fail);
+    });
+    if(Math.abs(el.duration-10)>.2||video&&!el.videoWidth)throw Error(record.src);
+   }
+   return manifest.length-19;
+  });
+  assert.equal(decoded,12);
   await p.evaluate(()=>{
    for(const level of ['Лёгкий','Средний','Сложный']){
     selectedQuiz=quizzes.find(q=>q.id==='visual-logic');selectedDifficulty=level;makeDeck();
@@ -82,6 +114,6 @@ fs.mkdirSync(artifacts,{recursive:true});
    assert.equal(await p.evaluate(()=>!!deck[round].mediaLoadFailed),false);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS: intro, post-answer, skip, timeout, board, 4 offline clips');
+  console.log('PASS: intro, reveal, skip, timeout, local overrides, CDN fallback, board and 16 offline clips');
  }finally{await b.close();server.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

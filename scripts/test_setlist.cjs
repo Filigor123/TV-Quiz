@@ -25,11 +25,16 @@ fs.mkdirSync(artifacts,{recursive:true});
   await host.setViewportSize({width:1920,height:1080});await host.goto(base);await host.waitForSelector('.cinema-card.selected');
   await host.evaluate(()=>{QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false)});
   const stats=await host.evaluate(async()=>{
-    const seen=new Set(), sources=new Set(), result=[];
+    const seen=new Set(), sources=new Set(), result=[], prompts=new Map();
     for(const c of cinemaGames().filter(c=>!c.episode)){
       selectedQuiz=quizzes[c.qi];
       selectedDifficulty=selectedQuiz.multiQuiz||selectedQuiz.multiRound?'multi':quizLevels.find(l=>l.color===c.level).legacy;
       if(!makeDeck())throw Error('Missing deck '+c.key);
+      for(const q of deck){
+        const key=q.text.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+        if(prompts.has(key))throw Error('Duplicate in '+c.key+' and '+prompts.get(key)+' — '+q.text);
+        prompts.set(key,c.key);
+      }
       if(!deck.some(q=>q.curated))continue;
       if(deck.length!==30||new Set(deck.map(q=>q.text)).size!==30)throw Error('Repeated prompt '+c.key);
       const urls=deck.map(q=>q.media?.src).filter(Boolean);
