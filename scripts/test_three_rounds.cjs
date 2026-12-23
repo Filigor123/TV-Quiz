@@ -99,6 +99,11 @@ fs.mkdirSync(artifacts,{recursive:true});
    }
    for(let i=0;i<2;i++){
     const phone=await context.newPage();phones.push(phone);phone.on('pageerror',e=>errors.push(e.message));await phone.setViewportSize({width:390,height:844});await phone.goto(phoneUrl);
+    const buttons=phone.locator('#avatars button.avatar');
+    assert.equal(await buttons.count(),20);
+    await buttons.nth(i?19:2).click();
+    assert.equal(await phone.locator('#avatars [aria-pressed=true]').getAttribute('data-avatar'),i?'sticker-19':'sticker-2');
+    assert((await buttons.nth(i?19:2).locator('.sticker').boundingBox()).width>35);
     await phone.locator('#playerName').fill('Игрок '+i);await phone.locator('#connectBtn').click();await phone.locator('#readyBtn').waitFor({state:'visible'});await phone.locator('#readyBtn').click();
    }
    await host.waitForFunction(()=>!document.getElementById('startGame').disabled);await host.locator('#startGame').focus();await host.keyboard.press('Enter');
@@ -150,7 +155,9 @@ fs.mkdirSync(artifacts,{recursive:true});
     }
     await host.waitForFunction(()=>answerWindowOpen,{},{timeout:20000});
     assert.equal(await host.locator('#livePlayers .player-avatar').count(),2);
-    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
+    assert.equal(await host.locator('#livePlayers .correct-total').count(),0);
+    assert.deepEqual(await host.locator('#livePlayers .points').allTextContents(),expected.map(n=>n+' очк.'));
+    assert.equal(await host.locator('#livePlayers .player-avatar .sticker').count(),2);
     for(const phone of phones)await phone.waitForFunction(text=>currentQuestion?.text===text&&currentQuestion.answerOpen===true,q.text);
     const wager=q.allowWager&&q.roundQuestionNumber===1;
     for(let p=0;p<2;p++){
@@ -186,7 +193,8 @@ fs.mkdirSync(artifacts,{recursive:true});
     correctCounts[0]++;
     await host.waitForFunction(()=>document.getElementById('answers').dataset.revealed==='1');
     assert.equal(await host.locator('#answers .player-avatar,#answers .vote-chip').count(),0);
-    assert.deepEqual(await host.locator('#livePlayers .correct-total').allTextContents(),correctCounts.map(n=>n+' верно'));
+    assert.equal(await host.locator('#livePlayers .correct-total').count(),0);
+    assert.deepEqual(await host.locator('#livePlayers .points').allTextContents(),expected.map(n=>n+' очк.'));
     if(q.answers?.length)assert.equal(await host.locator('#answers .correct').count(),1);
     assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);
     await host.evaluate(()=>reveal());assert.deepEqual(await host.evaluate(()=>roster().map(p=>p.score)),expected);

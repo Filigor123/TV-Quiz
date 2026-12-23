@@ -1,0 +1,5 @@
+.sticker {
+  display:inline-block; flex:none; width:1em; height:1em; vertical-align:middle;
+  background:url("assets/studio/players.webp") no-repeat; background-size:500% 400%;
+}
+.legacy-player {font-size:1em}

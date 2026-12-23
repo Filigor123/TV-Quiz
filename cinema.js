@@ -66,6 +66,17 @@
     }
     return rows;
   }
+  function theme(key=''){
+    if(/^(ru-hits|tape)/.test(key))return 'tape';
+    if(/^(film|big-cinema|soviet|screen|remember)/.test(key))return 'film';
+    if(/^(rock|music-groups|queen)/.test(key))return 'rock';
+    if(/^(music|pop|audio)/.test(key))return 'mic';
+    if(/^(space|science|orbit)/.test(key))return 'space';
+    if(/^(geo|world)/.test(key))return 'travel';
+    if(/^(auto|garage)/.test(key))return 'motor';
+    return 'logic';
+  }
+  function background(key){return 'url("assets/studio/'+theme(key)+'.webp")'}
   function mount(cards, launch) {
     const root = document.getElementById('cinema');
     const rail = document.getElementById('cinemaRail');
@@ -96,7 +107,7 @@
       if(lastArt===card.key)return;
       const swap=()=>{
         layer=1-layer;
-        layers[layer].replaceChildren(artwork(card));
+        layers[layer].style.backgroundImage=background(card.key);
         layers[layer].classList.add('show');
         layers[1-layer].classList.remove('show');
         lastArt=card.key;
@@ -221,5 +232,5 @@
     else compact.addListener(reflow);
     return {move,focus:()=>activate(current),current:()=>current.button};
   }
-  window.QuizCinema={mount};
+  window.QuizCinema={mount,background,theme};
 })();
