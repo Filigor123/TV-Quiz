@@ -278,6 +278,10 @@ button:focus,select:focus,input:focus,a:focus{outline:4px solid #fff;outline-off
 <script src="expert-questions.js"></script>
 <script src="round-plans.js"></script>
 <script src="setlist.js"></script>
+<script src="russian-hits.js"></script>
+<script src="hit-player.js"></script>
+<script src="routes.js"></script>
+<script src="encore.js"></script>
 <script src="room-link.js"></script>
 <script src="peer-id.js"></script>
 <script src="relay-transport.js"></script>
@@ -329,6 +333,7 @@ const topicCovers={'Музыкальные группы':'music-groups','Исп�
 const sceneLevelSuffix={'Средний':'medium','Сложный':'hard'};
 const separateEasyScenes=new Set(['screen-worlds','big-cinema','auto-cars','auto-engine','space-discoveries','science-space']);
 function quizScenePath(quiz,difficulty){
+ if(quiz?.id==='ru-hits')return 'assets/cinema/7.webp';
  if(!quiz)return '';
  if(advancedDecks[difficulty]){
   const level=quizLevels.find(level=>level.legacy===difficulty);
@@ -358,6 +363,7 @@ for(const shelf of questionShelves){
  const featured=(window.QUIZ_CATALOG_COLLECTIONS||[]).filter(quiz=>quiz.category===shelf.name);
  shelf.items.unshift(...featured);
 }
+questionShelves[0].items.push(RussianHits.card);
 const quizzes=shelves.flatMap(shelf=>shelf.items);
 function collectionPool(quiz){
  if(!quiz.collection)return null;
@@ -377,7 +383,7 @@ function quizPool(q,level){
 }
 function quizPlan(q,level){
  if(advancedDecks[level])return advancedDecks[level][q.id]||[];
- return QuizSetlist.edit(q.id,level,QuizRoundPlans.plan(q,quizPool(q,level)));
+ return QuizEncore.edit(q.id,level,QuizSetlist.edit(q.id,level,QuizRoundPlans.plan(q,quizPool(q,level))));
 }
 function catalogEntries(shelf){
  const entries=shelf.items.flatMap(q=>{
@@ -417,7 +423,7 @@ function cinemaGames(){
   const key=q.id+'-'+level.color;
   cards.push({key,id:q.category+'-'+q.topic+'-'+level.color,title:q.title,desc:q.desc||topicDescriptions[q.topic]||'',
    label:level.legacy==='multi'?'Смешанный':level.label,level:level.color,qi:quizzes.indexOf(q),
-   completed:done.includes([q.category,q.topic,level.legacy].join('|')),original:'assets/catalog/'+key+'.webp'});
+   completed:done.includes([q.category,q.topic,level.legacy].join('|')),original:q.id==='ru-hits'?'assets/cinema/7.webp':'assets/catalog/'+key+'.webp'});
  }
  for(const item of episodeCards)cards.push({key:item.id,id:item.id,title:item.title,desc:item.intro||'',
   label:'Смешанный',level:'mixed',episode:true,original:item.art,completed:done.includes(['Выпуски',item.id,'episode'].join('|'))});
@@ -714,17 +720,17 @@ function hideMediaActions(){
 }
 function hostQuestion(q,open){
  const safeQuestion=QuizGameModel.toPlayerQuestion(q);
- if(q.curated&&q.media&&!open)delete safeQuestion.answers;
+ if(q.curated&&(q.media||hasIntro(q))&&!open)delete safeQuestion.answers;
  return safeQuestion;
 }
 function openAnswerWindow(q){if(phase!=='game'||roundBreakActive||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);answerWindowOpen=true;
- if(q.curated&&q.media){
+ if(q.curated&&(q.media||hasIntro(q))){
   $('answers').hidden=false;
   $('answerHint').hidden=q.type!=='free-text';
   broadcast({type:'question',question:hostQuestion(q,true),round:round+1,total:deck.length,time:seconds,answerOpen:true});
   broadcastWagerStatuses();
  }
- if(q.episodeId){q.wasOpen=true;episodeDeadline=Date.now()+seconds*1000;$('answers').hidden=false;$('answerHint').hidden=!['free-text','closest'].includes(q.type);broadcast({type:'question',question:QuizEpisode.publicQuestion(q,true),round:round+1,total:deck.length,time:seconds,deadline:episodeDeadline,answerOpen:true});if(q.hint)scheduleEpisodeHint(q,q.hint.afterOpenMs)}QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('questionStage').dataset.phase='answering';$('timer').textContent=seconds+' сек.';if(!q.episodeId&&!(q.curated&&q.media))broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds=q.episodeId?Math.max(0,Math.ceil((episodeDeadline-Date.now())/1000)):seconds-1;$('timer').textContent=seconds+' сек.';if(!q.episodeId&&seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000);if(q.episodeId&&episodePauseRequested)pauseEpisode()}
+ if(q.episodeId){q.wasOpen=true;episodeDeadline=Date.now()+seconds*1000;$('answers').hidden=false;$('answerHint').hidden=!['free-text','closest'].includes(q.type);broadcast({type:'question',question:QuizEpisode.publicQuestion(q,true),round:round+1,total:deck.length,time:seconds,deadline:episodeDeadline,answerOpen:true});if(q.hint)scheduleEpisodeHint(q,q.hint.afterOpenMs)}QuizAudio.setMusicDucked(false);hideMediaActions();$('mediaStatus').textContent='';$('questionStage').dataset.phase='answering';$('timer').textContent=seconds+' сек.';if(!q.episodeId&&!(q.curated&&(q.media||hasIntro(q))))broadcast({type:'answer-open',time:seconds});clearInterval(timer);timer=setInterval(()=>{seconds=q.episodeId?Math.max(0,Math.ceil((episodeDeadline-Date.now())/1000)):seconds-1;$('timer').textContent=seconds+' сек.';if(!q.episodeId&&seconds<=5&&seconds>0)QuizAudio.playTick();if(seconds<=0)reveal()},1000);if(q.episodeId&&episodePauseRequested)pauseEpisode()}
 function offerMediaRecovery(q,media,token,message){
  if(token!==currentQuestionToken||deck[round]!==q||answerWindowOpen||$('answers').dataset.revealed==='1')return;
  clearTimeout(q.mediaLoadTimeout);
@@ -747,7 +753,13 @@ function offerMediaRecovery(q,media,token,message){
 }
 function waitForImageQuestion(q,media,token){if(media.complete)return Promise.resolve(media.naturalWidth>0);return new Promise(resolve=>{let settled=false;const finish=loaded=>{if(settled)return;settled=true;clearTimeout(q.mediaLoadTimeout);resolve(loaded)};media.addEventListener('load',()=>finish(true),{once:true});media.addEventListener('error',()=>finish(false),{once:true});q.mediaLoadTimeout=setTimeout(()=>{offerMediaRecovery(q,media,token,'Изображение долго загружается.');finish(false)},20000)})}
 function playQuestionClip(q,media,token){if(!media){q.mediaLoadFailed=true;reveal();return}QuizAudio.setMusicDucked(true,0);$('timer').textContent=q.media.type==='video'?'Смотрим видеофрагмент…':'Слушаем фрагмент…';$('mediaStatus').textContent=q.media.type==='video'?'Видео показывается на экране ведущего.':'Фрагмент звучит на экране ведущего.';const begin=()=>{if(token!==currentQuestionToken||deck[round]!==q||q.mediaLoadFailed||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);media.play().catch(()=>offerMediaRecovery(q,media,token,'Автозапуск фрагмента недоступен.'))};if(media.readyState>=2)begin();else{q.mediaLoadTimeout=setTimeout(()=>offerMediaRecovery(q,media,token,'Фрагмент долго загружается.'),20000);media.addEventListener('canplay',begin,{once:true})}}
+function hasIntro(q){return !!RussianHits.tracks[q.id]?.before}
 async function beginQuestionFlow(q,media,token){
+ if(hasIntro(q)){
+  $('timer').textContent='Клип · 10 секунд';
+  HitPlayer.play(RussianHits.tracks[q.id],()=>{if(token===currentQuestionToken)openAnswerWindow(q)});
+  return;
+ }
  if(q.media?.timerAfterPlayback){playQuestionClip(q,media,token);return}
  if(q.media?.type==='image'&&media&&!(await waitForImageQuestion(q,media,token)))return;
  if(token===currentQuestionToken)openAnswerWindow(q);
@@ -800,6 +812,7 @@ function mountQuestionMedia(q,token){
  return media;
 }
 function ask(){
+ HitPlayer.stop();
  lastReveal=null;
  $('mediaStatus').textContent='';hideMediaActions();
  revealScheduled=false;clearTimeout(revealTimeout);$('explanation').style.display='none';
@@ -842,14 +855,15 @@ function ask(){
   };
   QuizEpisode.preload(q);QuizEpisode.preload(deck[round+1]);void run();return;
  }
- $('episodeScene').hidden=true;$('answers').hidden=!!(q.curated&&q.media);
- if(q.curated&&q.media)$('answerHint').hidden=true;
+ $('episodeScene').hidden=true;$('answers').hidden=!!(q.curated&&(q.media||hasIntro(q)));
+ if(q.curated&&(q.media||hasIntro(q)))$('answerHint').hidden=true;
+ if(q.board){$('questionStage').dataset.kind='image';QuizEncore.show(q.board,$('hostMedia'))}
  const media=mountQuestionMedia(q,token);
  $('scores').textContent='Ответили: 0 из '+roster().length;$('timer').textContent=q.media?'Подготовка медиа…':'Вопрос готов';renderLivePlayers();broadcast({type:'question',question:hostQuestion(q,false),round:round+1,total:deck.length,time:seconds,answerOpen:false});broadcastWagerStatuses();clearInterval(timer);void beginQuestionFlow(q,media,token);
 }
 function reveal(){
- if(episodePaused)return;
- if(phase!=='game'||roundBreakActive||$('answers').dataset.revealed==='1')return;
+ if(episodePaused||phase!=='game'||roundBreakActive||$('answers').dataset.revealed==='1')return;
+ HitPlayer.stop();
  answerWindowOpen=false;clearTimeout(episodeHintTimer);QuizEpisode.stop();
  $('answerHint').hidden=true;
 
@@ -889,6 +903,14 @@ function reveal(){
   }
   $('timer').textContent=q.type==='free-text'?q.correctAnswer:q.answers[q.correct];
   const reading=Math.max(5600,Math.min(10000,(q.explanation||'').length*54));
+  const track=RussianHits.tracks[q.id];
+  if(track&&!track.before){
+   const started=Date.now();
+   HitPlayer.play(track,reason=>{
+    if(deck[round]===q&&phase==='game')advance(reason==='skip'?0:Math.max(0,reading-(Date.now()-started)));
+   });
+   return;
+  }
   const clip=$('hostMedia').querySelector('video');
   if(!clip||!q.media.resume){QuizAudio.setMusicDucked(false);advance(reading);return}
   // Возобновить с места остановки. Задание уже оценено, второй раз окно ответа не открывается.
@@ -919,6 +941,7 @@ function reveal(){
  replayRevealClip();
 }
 function finish(){
+ HitPlayer.stop();
  document.body.classList.remove('standard-show');
  QuizAudio.stopMusic();QuizAudio.playResults();
  if(config.episode){try{localStorage.setItem('tvquiz.episode.'+deck[0].episodeId,'completed')}catch(e){}}else rememberCompletedQuiz();

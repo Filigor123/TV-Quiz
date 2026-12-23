@@ -133,5 +133,41 @@
     "link": "https://commons.wikimedia.org/wiki/File:The_Rest_Of_My_Life_Music_Video_by_Yellowbirds.webm",
     "start": 43,
     "d": 9
+  },
+  {
+    "src": "assets/setlist/16.mp4",
+    "title": "Theodor Bastard — Selva",
+    "by": "Theodor Bastard, режиссёр Артур Меркулов",
+    "lic": "BY3",
+    "link": "https://commons.wikimedia.org/wiki/File:Theodor_Bastard_-_Selva_(Official_video).webm",
+    "start": 75,
+    "d": 12
+  },
+  {
+    "src": "assets/setlist/17.mp4",
+    "title": "OYME — Tyushtya’s Song",
+    "by": "OYME",
+    "lic": "BY3",
+    "link": "https://commons.wikimedia.org/wiki/File:OYME_-_Tyushtya%27s_song.webm",
+    "start": 72,
+    "d": 12
+  },
+  {
+    "src": "assets/setlist/18.mp3",
+    "title": "Theodor Bastard — Selva",
+    "by": "Theodor Bastard, режиссёр Артур Меркулов",
+    "lic": "BY3",
+    "link": "https://commons.wikimedia.org/wiki/File:Theodor_Bastard_-_Selva_(Official_video).webm",
+    "start": 125,
+    "d": 9
+  },
+  {
+    "src": "assets/setlist/19.mp3",
+    "title": "OYME — Tyushtya’s Song",
+    "by": "OYME",
+    "lic": "BY3",
+    "link": "https://commons.wikimedia.org/wiki/File:OYME_-_Tyushtya%27s_song.webm",
+    "start": 125,
+    "d": 9
   }
 ]

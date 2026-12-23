@@ -60,8 +60,8 @@ async function main() {
     return {keys:cards.map(b=>b.dataset.key),tiles:cards.map(b=>b.querySelector('.cinema-art').style.cssText),
       missing:cards.filter(b=>!b.querySelector('.cinema-level').textContent||!b.querySelector('.cinema-art').style.backgroundImage.includes('assets/cinema/')).map(b=>b.dataset.key)};
   });
-  assert.equal(new Set(inventory.keys).size,76);
-  assert.equal(new Set(inventory.tiles).size,76);
+  assert.equal(new Set(inventory.keys).size,77);
+  assert.equal(new Set(inventory.tiles).size,77);
   assert.deepEqual(inventory.missing,[]);
   for(const [width,height] of [[1920,1080],[3840,2160],[390,844]]){
     await page.setViewportSize({width,height});
@@ -82,7 +82,7 @@ async function main() {
     }
     await page.keyboard.press('ArrowDown');
   }
-  assert.equal(seen.size,76);
+  assert.equal(seen.size,77);
   await page.reload();await page.waitForSelector('.cinema-card.selected');
   for(const id of ['tape','garage','orbit','remember-case-01']){
     await page.locator('[data-episode="'+id+'"]').focus();await key('Enter');
@@ -94,7 +94,7 @@ async function main() {
   await page.setViewportSize({width:1920,height:1080});
   assert.equal(await page.locator('#gameSettings,#questionCount,#timeLimit,#timerMode').count(),0,'no setup controls');
   assert.equal(await page.locator('.hero,.level-legend,.remote-hint').count(),0,'approved clean header');
-  await legacy(39);assert.equal(await focused().getAttribute('data-key'),'world-travel-easy');
+  await legacy(39);assert.equal(await focused().getAttribute('data-key'),'ru-hits-medium');
   await legacy(40);assert.equal(await focused().getAttribute('data-key'),'audio-recognition-medium');
   await legacy(38);await legacy(37);await legacy(37);
   assert.equal(await focused().getAttribute('data-key'),'rock-legends-easy');
@@ -172,7 +172,7 @@ async function main() {
    Storage.prototype.setItem=()=>{throw new Error('Storage blocked')};
   });
   await fallback.goto(url);await fallback.waitForSelector('.cinema-card.selected');await fallback.waitForTimeout(60);
-  assert.equal(await fallback.locator('.cinema-card').count(),76);
+  assert.equal(await fallback.locator('.cinema-card').count(),77);
   assert.equal(await fallback.locator(':focus').getAttribute('data-key'),'tape');
   await fallback.setViewportSize({width:390,height:844});
   assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'narrow host has no horizontal overflow');

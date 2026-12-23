@@ -90,6 +90,9 @@ window.CinemaLineup = {
       "scrambled-words-medium",
       "closest-numbers-easy",
       "orbit"
+    ],
+    [
+      "ru-hits-medium"
     ]
   ],
   "rows": [
@@ -98,12 +101,13 @@ window.CinemaLineup = {
       "slang-chat-medium",
       "rock-legends-easy",
       "tape",
-      "world-travel-easy",
+      "ru-hits-medium",
       "pop-hits-easy",
       "science-atom-easy",
       "auto-engine-easy",
       "visual-logic-hard",
-      "visual-logic-medium"
+      "visual-logic-medium",
+      "world-travel-easy"
     ],
     [
       "queen-story-medium",

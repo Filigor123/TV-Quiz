@@ -771,9 +771,9 @@ window.QUIZ_CATALOG_COLLECTIONS = [
   },
   {
     "id": "visual-logic",
-    "title": "Логика и числа",
+    "title": "Глазомер и логика",
     "category": "Эрудиция",
-    "desc": "Наглядные задачи на геометрию и внимательность",
+    "desc": "Мысленно поворачивай поле, ищи подвох и считай на ходу",
     "cover": "logic",
     "featuredLevel": "hard",
     "topic": "Логика и числа",
