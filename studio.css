@@ -1,0 +1,143 @@
+/* Full-width stage, independent of the thumbnail atlas. */
+#cinema .cinema-scene {
+  inset:0 0 auto auto;width:88em;height:21.4em;background:no-repeat right center/cover;
+  mask-image:linear-gradient(180deg,#000 58%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,#000 58%,transparent);
+}
+#cinema:before {height:23em;background:linear-gradient(90deg,#09090b 13%,#09090bf0 31%,#09090bb3 47%,#09090b06 76%)}
+#cinema .cinema-scene.show {animation:studio-pan 24s ease-in-out infinite alternate}
+@keyframes studio-pan {to{transform:translateX(-1%) scale(1.035)}}
+.static-light #cinema .cinema-scene.show {animation:none}
+#cinemaDescription {max-width:36em;color:#e3e1df}
+#cinemaTitle {margin:.31em 0 .19em}
+body.show-lobby,body.standard-show,body.show-results {
+  --gold:#ffd05c;--soft:#c9c6c3;--stage:#0c0c10;
+  display:block;margin:0;padding:0;color:#fffcf6;min-height:100vh;
+  font-family:"Segoe UI",Arial,sans-serif;background:var(--stage);text-align:left;
+}
+body.show-lobby:before,body.show-results:before,body.show-lobby>h1,body.show-results>h1,
+body.show-lobby #status:empty,body.show-results #status,body.standard-show #status {display:none}
+body.show-lobby #status:not(:empty) {position:absolute;top:11vh;left:6vw;color:#ffdaa4;z-index:3;font-size:1.3vw;padding:0;background:none}
+body.show-lobby #lobby,body.show-results #results.game-room,
+body.standard-show #game.game-room {
+  position:relative;isolation:isolate;width:100%;max-width:none;min-height:100vh;
+  padding:4vh 5.6vw;margin:0;border:0;border-radius:0;box-shadow:none;text-align:left;
+  background:radial-gradient(ellipse at 0% 50%,#39231f57,transparent 70%),#0d0d11;
+  color:#f9f8f6;--room-accent:var(--gold);--room-muted:#cdcbcd;
+}
+.show-lobby #lobby:before,.show-results #results:before,.standard-show #game:before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#0d0d11cc 27%,#0d0d1130 86%),linear-gradient(0deg,#0d0d11 20%,transparent 100%),var(--studio-art) right top/auto 78vh no-repeat;
+  opacity:.62;
+}
+.show-lobby #lobby:before {background:linear-gradient(90deg,#0d0d11 0,#0d0d1180 27%,#0d0d1115 72%,#0d0d1188),linear-gradient(0deg,#0d0d11 21%,#0d0d11b3 52%,transparent 96%),var(--studio-art) 78% top/auto 70vh no-repeat;opacity:.73}
+.studio-nav {display:flex;align-items:center;gap:2em;min-height:8vh}
+.studio-logo {font:italic 1000 1.94vw/1 "Arial Black",Arial,sans-serif;letter-spacing:-.09em;margin-left:auto}
+.studio-logo b {color:var(--gold);margin-right:.12em}
+#lobby .studio-nav button,#results button.catalog-back {
+  font-size:clamp(16px,1.52vw,68px);font-weight:550;min-height:0;width:auto;
+  padding:.52em .96em;border:0;background:#ffffff0e;color:#fff;border-radius:99px;margin:0;box-shadow:none;
+}
+#lobby .studio-nav button:focus,#results button.catalog-back:focus {outline:2px solid var(--gold)!important;outline-offset:3px}
+#lobby .lobby-stage {display:grid;grid-template-columns:minmax(0,55fr) minmax(0,40fr);align-items:center;min-height:81vh;gap:4vw}
+#lobby .studio-kicker {color:#ffd05c;font-weight:700;font-size:1.29vw;letter-spacing:.11em;text-transform:uppercase;margin:0 0 1.1em}
+#lobby #roomTitle {color:white;font-size:clamp(36px,5.25vw,220px);letter-spacing:-.05em;line-height:1.01;margin:0 0 .6em;text-wrap:balance;max-width:11em;text-align:left}
+#lobby .team-heading {font-size:1.6vw;font-weight:600;margin:0;color:#f5f2ee}
+#teamCount {color:#ffce61;font-variant-numeric:tabular-nums;margin-left:.32em}
+#lobby #players {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:1.4vw 0 2.45vw;
+ min-height:6vw;align-content:center;gap:1vw 1.7vw;
+}
+#lobby #players .player,#roundScores .player,#finalScores .player {
+  color:white;background:none;box-shadow:none;border:0;padding:0;margin:0;text-align:left;
+  display:flex;align-items:center;justify-content:flex-start;gap:.75em;
+  font-size:1.48vw;line-height:1.2;font-weight:650;overflow-wrap:anywhere;
+}
+#lobby #players small {display:block;font-weight:500;font-size:.84em;color:#c3bec6;margin-top:.18em}
+#lobby #players small.ready {color:#85eac0}
+#lobby .player .sticker,.empty-team .sticker,#roundScores .sticker,#finalScores .sticker {font-size:4.7vw}
+.empty-team {grid-column:1/-1;color:#d4d0ca;font-size:1.6vw;display:flex;align-items:center;gap:1.5em}
+.empty-team .sticker+.sticker {margin-left:-.14em}
+#lobby #startGame,.standard-show #game .primary,.show-results #results .primary {
+  margin:0;width:auto;min-width:18vw;padding:1.1em 1.9em;background:#ffd05c;color:#191206;
+  font-size:clamp(18px,1.65vw,65px);font-weight:700;border-radius:99px;border:none;box-shadow:none;line-height:1;
+}
+#lobby #startGame:disabled {background:#ffffff16;color:#d3d0d1;opacity:1}
+#lobby #startGame:focus,.standard-show #game .primary:focus,.show-results #results .primary:focus {outline:3px solid white!important;outline-offset:5px}
+#lobby .scan {display:flex;align-items:center;flex-direction:column;text-align:center}
+#lobby #qr {
+  display:flex;justify-content:center;align-items:center;box-sizing:border-box;
+  width:min(30vw,51vh);height:min(30vw,51vh);padding:min(2.42vw,4.2vh);margin:0 auto 2vw;
+  background:white;color:#1a1720;border-radius:1.5vw;box-shadow:0 1vw 4vw #0004;
+}
+#lobby #qr :is(img,canvas) {width:100%!important;height:100%!important;max-width:none;image-rendering:pixelated;margin:0}
+#lobby .scan strong {font-size:1.76vw;letter-spacing:-.023em}
+#lobby #joinLink {color:#d3d0ce;font-size:1.12vw;font-weight:400;text-decoration:underline;text-underline-offset:.32em;margin-top:.9em}
+#lobby #joinLink[hidden],#lobby [hidden] {display:none!important}
+
+/* Keep the player strip visible without frames over the question. */
+.standard-show #game:has(#questionStage:not([hidden])):before {
+  background:radial-gradient(ellipse at 9% 62%,#8c4d2a55,transparent 58%),linear-gradient(110deg,#161316,#090a0d);
+}
+.standard-show #game #gameQuiz {font-size:clamp(18px,1.9vw,76px);margin-bottom:.24em}
+.standard-show #game #livePlayers {gap:1em 1.65vw}
+.standard-show #game .live-player {
+  position:relative;border:0;padding:0 0 0 4.65vw;min-height:4.5vw;max-width:18vw;
+}
+.standard-show #game .who {line-height:1.15;overflow-wrap:anywhere}
+.standard-show #game .player-avatar {position:absolute;top:0;left:0;font-size:4vw;line-height:1}
+.standard-show #game .delta {position:absolute;left:2.4vw;top:-.55em;border-radius:20px;padding:0 .4em;background:#8bffbb;color:#111;z-index:1}
+.standard-show #game .picked {line-height:1.22;color:#cbc7c0}
+.standard-show #game #timer {color:#ffd05c;font-weight:650;margin-bottom:.75em}
+.standard-show #game #question {font-weight:700;letter-spacing:-.034em;text-wrap:pretty;line-height:1.14;margin:0 0 .82em}
+.standard-show #game #answers {gap:.9vw}
+.standard-show #game #answers .answer {
+  display:flex;align-items:center;gap:.8em;border:none;line-height:1.18;
+  padding:.82em .85em;background:#ffffff0e;border-radius:.75em;text-align:left;
+}
+.standard-show #game .answer b {
+  display:grid;place-items:center;flex:none;color:var(--gold);background:#ffd05c1a;
+  border-radius:50%;width:2em;height:2em;font-size:.95em;
+}
+.standard-show #game #answers .answer.correct {background:#9df2c9;color:#10271f}
+.standard-show #game .answer.correct b {color:#10271f;background:#10271f19}
+.standard-show #game #explanation {font-size:clamp(19px,1.9vw,80px);color:#e4e0db}
+.standard-show #game .game-visual {border:none;box-shadow:none;background:none}
+.standard-show #game .theme-scene {border:0;box-shadow:none;border-radius:1.35vw}
+.standard-show #game #roundBreak,.show-results #results .results-layout {min-height:90vh}
+.standard-show #game #roundBreak .game-kicker,.show-results #results .game-kicker {
+  text-transform:uppercase;letter-spacing:.11em;font-weight:700;font-size:clamp(14px,1.3vw,54px);margin-bottom:1em;
+}
+.standard-show #game #roundHeading,.show-results #results h2 {
+  font-size:clamp(35px,4.45vw,184px);letter-spacing:-.045em;line-height:1.04;margin-bottom:.6em;text-wrap:balance;
+}
+.standard-show #game #roundRules {font-size:clamp(18px,1.6vw,65px);margin-bottom:1.65em;line-height:1.38;color:#ebe7e0}
+.standard-show #game #roundProgress {font-size:clamp(17px,1.4vw,60px);text-align:left}
+.standard-show #game #roundScores .player,.show-results #results #finalScores .player {
+  gap:.65em;font-size:clamp(18px,2vw,86px);padding:.5em 0;border:0;border-bottom:1px solid #ffffff20;
+}
+#roundScores .player small,#finalScores .player small {margin-left:auto;font-size:.85em;color:#e0dcd2}
+#finalScores .player b {width:1.15em;color:#a49e97}
+#results #finalScores .player:first-child :is(b,small) {color:#ffce5b}
+.show-results #results button.catalog-back {margin:1em}
+@media(max-width:900px){
+  #lobby .lobby-stage {grid-template-columns:1fr;gap:40px;padding:28px 0}
+  #lobby .studio-kicker,#lobby #joinLink,.show-lobby #status:not(:empty) {font-size:15px}
+  #lobby .team-heading,#lobby #players .player,.empty-team,#lobby .scan strong {font-size:18px}
+  #lobby .player .sticker,.empty-team .sticker,#roundScores .sticker,#finalScores .sticker {font-size:48px}
+  #lobby #players {gap:15px;margin:18px 0 24px}
+  #lobby #qr {width:min(72vw,330px);height:min(72vw,330px);padding:min(6vw,29px);border-radius:16px;margin-bottom:20px}
+  .studio-logo {font-size:21px}
+  .standard-show #game .game-top {display:block}
+  .standard-show #game .game-roster {max-width:100%;margin-top:12px}
+  .standard-show #game #livePlayers {justify-content:flex-start;gap:16px}
+  .standard-show #game .live-player {max-width:100%;padding-left:50px}
+  .standard-show #game .player-avatar {font-size:44px}
+  .standard-show #game .delta {left:20px}
+  .standard-show #game #answers {grid-template-columns:1fr;gap:8px}
+  .standard-show #game .theme-scene {min-height:28vh;border-radius:14px}
+  .standard-show #game #roundBreak,.show-results #results .results-layout {min-height:auto;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#cinema .cinema-scene.show {animation:none}}
+@media(min-width:901px){#lobby .lobby-copy {order:-1}}
+body.standard-show #game.game-room,body.show-lobby #lobby,body.show-results #results.game-room,#game #livePlayers .live-player {transition:none}

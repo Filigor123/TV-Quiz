@@ -39,42 +39,18 @@ body:has(#play[style*="block"]) {background:#101012;font-family:"Segoe UI",Arial
 #play #question {font-weight:600;line-height:1.2}
 #play #answerMessage {color:#ffd591}
 </style>
+<link rel="stylesheet" href="stickers.css">
+<script src="stickers.js"></script>
+<link rel="stylesheet" href="player.css">
 </head>
 <body>
 <main class="card">
 <section id="profile">
-<h1>🎮 TV QUIZ</h1><p class="subtitle">Подключение к игре</p>
+<h1><b>TV</b>QUIZ</h1>
 <label for="playerName">Твоё имя</label>
 <input id="playerName" maxlength="16" placeholder="Введи своё имя" autocomplete="nickname">
-<label>Выбери аватар</label>
-<div class="avatars" id="avatars">
-<button class="avatar selected" type="button" data-avatar="🧑‍🚀">🧑‍🚀<span>Космонавт</span></button>
-<button class="avatar" type="button" data-avatar="🧙">🧙<span>Маг</span></button>
-<button class="avatar" type="button" data-avatar="🥷">🥷<span>Ниндзя</span></button>
-<button class="avatar" type="button" data-avatar="🦸">🦸<span>Герой</span></button>
-<button class="avatar" type="button" data-avatar="🧛">🧛<span>Вампир</span></button>
-<button class="avatar" type="button" data-avatar="🧟">🧟<span>Зомби</span></button>
-<button class="avatar" type="button" data-avatar="🤠">🤠<span>Ковбой</span></button>
-<button class="avatar" type="button" data-avatar="🧑‍🎤">🧑‍🎤<span>Рокер</span></button>
-<button class="avatar" type="button" data-avatar="🧑‍🍳">🧑‍🍳<span>Повар</span></button>
-<button class="avatar" type="button" data-avatar="🕵️">🕵️<span>Детектив</span></button>
-<button class="avatar" type="button" data-avatar="🧑‍🚒">🧑‍🚒<span>Пожарный</span></button>
-<button class="avatar" type="button" data-avatar="👽">👽<span>Пришелец</span></button>
-</div>
-<details class="extra-avatars"><summary>Дополнительные аватары</summary><div class="avatars">
-<button class="avatar local-avatar" type="button" data-avatar="🤡" aria-label="Клоун">🤡<span>Клоун</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🤪" aria-label="Шалун">🤪<span>Шалун</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="💩" aria-label="Пиксель">💩<span>Пиксель</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🐸" aria-label="Лягушка">🐸<span>Лягушка</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🐒" aria-label="Обезьяна">🐒<span>Обезьяна</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🐙" aria-label="Осьминог">🐙<span>Осьминог</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="👹" aria-label="Огр">👹<span>Огр</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🦷" aria-label="Зуб">🦷<span>Зуб</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🥴" aria-label="Кружится голова">🥴<span>Дурашка</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🦆" aria-label="Утка">🦆<span>Утка</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🤢" aria-label="Зелёный">🤢<span>Зелёный</span></button>
-<button class="avatar local-avatar" type="button" data-avatar="🤡" aria-label="Клоун 2">🤡<span>Шутник</span></button>
-</div></details>
+<div class="picker-title"><strong>Твой персонаж</strong><span id="chosenName" aria-live="polite">Барсик</span></div>
+<div class="avatars" id="avatars" role="group" aria-label="Выбери персонажа"></div>
 <button class="action" id="connectBtn">Подключиться</button>
 </section>
 <section id="lobby" style="display:none">
@@ -95,7 +71,8 @@ body:has(#play[style*="block"]) {background:#101012;font-family:"Segoe UI",Arial
 <script src="peer-id.js"></script>
 <script src="relay-transport.js"></script>
 <script>
-let avatar='😎',peer=null,conn=null,amReady=false,players=[],started=false,answered=false,phoneTimer=null,selectedAnswer=null,localPlayerId='',currentQuestion=null,wagerAvailable=true;
+Stickers.picker(document.getElementById('avatars'));
+let avatar=Stickers.keys[0],peer=null,conn=null,amReady=false,players=[],started=false,answered=false,phoneTimer=null,selectedAnswer=null,localPlayerId='',currentQuestion=null,wagerAvailable=true;
 const hostId=new URLSearchParams(location.search).get('host');
 const msg=document.getElementById('message');
 const connectBtn=document.getElementById('connectBtn');
@@ -104,10 +81,9 @@ function setMessage(text){msg.textContent=text}
 document.getElementById('avatars').addEventListener('click',event=>{
  const button=event.target.closest('.avatar');
  if(!button)return;
- document.querySelectorAll('.avatar').forEach(x=>x.classList.remove('selected'));
- button.classList.add('selected');
+ document.querySelectorAll('.avatar').forEach(x=>{x.classList.toggle('selected',x===button);x.setAttribute('aria-pressed',String(x===button))});
  avatar=button.dataset.avatar;
- setMessage('Выбран персонаж '+avatar);
+ document.getElementById('chosenName').textContent=button.getAttribute('aria-label');
 });
 function send(data){if(conn&&conn.open)conn.send(data)}
 function playerSession(){
@@ -124,7 +100,7 @@ function playerSession(){
 const session=playerSession();
 function renderPlayers(list){
  players=list||[];
- document.getElementById('playerList').innerHTML=players.map(p=>p.avatar+' '+escapeHtml(p.name)+' '+(p.ready?'✅':'⏳')).join('<br>');
+ document.getElementById('playerList').innerHTML=players.map(p=>Stickers.avatar(p.avatar)+' '+escapeHtml(p.name)+' '+(p.ready?'✅':'⏳')).join('<br>');
  document.getElementById('startBtn').style.display='none';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -176,7 +152,7 @@ function showPhoneRound(data){
  document.getElementById('roundWait').style.display='block';
  document.getElementById('phoneRoundTitle').textContent='Раунд '+(data.roundIndex+1)+' из '+data.counts.length+' · '+data.title;
  document.getElementById('phoneRoundRules').textContent=data.rules;
- document.getElementById('phoneRoundScores').innerHTML=data.players.map(p=>escapeHtml(p.name)+' — '+p.score+' очков').join('<br>');
+ document.getElementById('phoneRoundScores').innerHTML=data.players.map(p=>Stickers.avatar(p.avatar)+' '+escapeHtml(p.name)+' — '+p.score+' очк.').join('<br>');
 }
 function syncWagerControl(){const option=document.getElementById('wagerOption'),checkbox=document.getElementById('wagerCheckbox');if(!option||!checkbox)return;option.hidden=!(currentQuestion&&currentQuestion.allowWager&&wagerAvailable);checkbox.disabled=answered||!wagerAvailable||!currentQuestion?.allowWager||!currentQuestion?.answerOpen}
 function renderReveal(data){
@@ -273,7 +249,7 @@ connectBtn.addEventListener('click',()=>{
      clearTimeout(connectionTimeout);connectionTimeout=null;joined=true;
      document.getElementById('profile').style.display='none';
      document.getElementById('lobby').style.display='block';
-     document.getElementById('welcome').textContent=me.avatar+' '+me.name;
+     document.getElementById('welcome').innerHTML=Stickers.avatar(me.avatar)+' '+escapeHtml(me.name);
      document.getElementById('connectionState').textContent='Ты в комнате. Нажми «Готов».';
      setMessage('');renderPlayers(data.players);
      if(data.gameStarted&&data.question)startQuestion(data.question);
@@ -289,7 +265,7 @@ connectBtn.addEventListener('click',()=>{
     if(data.type==='answer-open'&&currentQuestion){document.querySelectorAll('.choice').forEach(button=>button.disabled=false);currentQuestion.answerOpen=true;document.getElementById('freeAnswer').disabled=false;document.getElementById('sendFreeAnswer').disabled=false;document.getElementById('closestValue').disabled=false;document.getElementById('submitClosest').disabled=false;syncWagerControl();document.getElementById('answerMessage').textContent='Время пошло — отправь ответ.';let left=Number(data.time)||0;clearInterval(phoneTimer);document.getElementById('phoneTimer').textContent=left+' сек.';phoneTimer=setInterval(()=>{left=Math.max(0,left-1);document.getElementById('phoneTimer').textContent=left+' сек.';if(left===0)clearInterval(phoneTimer)},1000)}
     if(data.type==='wager-status'){wagerAvailable=data.available===true;syncWagerControl()}
     if(data.type==='reveal')renderReveal(data);
-    if(data.type==='game-over'){clearInterval(phoneTimer);currentQuestion=null;document.getElementById('play').style.display='none';document.getElementById('roundWait').style.display='none';document.getElementById('phoneResults').style.display='block';document.getElementById('phoneFinalScores').innerHTML=data.players.map((p,i)=>(i+1)+'. '+escapeHtml(p.name)+' — '+p.score+' очков').join('<br>');}
+    if(data.type==='game-over'){clearInterval(phoneTimer);currentQuestion=null;document.getElementById('play').style.display='none';document.getElementById('roundWait').style.display='none';document.getElementById('phoneResults').style.display='block';document.getElementById('phoneFinalScores').innerHTML=data.players.map(p=>(data.players.findIndex(other=>other.score===p.score)+1)+'. '+Stickers.avatar(p.avatar)+' '+escapeHtml(p.name)+' — '+p.score+' очк.').join('<br>');}
    });
    attemptConnection.on('close',()=>fail('Связь с ведущим потеряна. Имя сохранено — можно повторить подключение.'));
    attemptConnection.on('error',error=>fail(connectionErrorMessage(error)));
