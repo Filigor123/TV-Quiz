@@ -23,8 +23,9 @@ fs.mkdirSync(artifacts,{recursive:true});
   // Mock only the publisher's iframe. No assertion here implies the live CDN will play.
   await p.route('https://**',r=>r.request().url().startsWith('https://rutube.ru/play/embed/')?
     r.fulfill({contentType:'text/html',body:'<script>parent.postMessage(JSON.stringify({type:"player:ready"}),"*")</script>'}):r.abort());
-  await p.goto('http://127.0.0.1:'+server.address().port);
+  await p.goto('http://127.0.0.1:'+server.address().port+'/#hits');
   await p.waitForSelector('.cinema-card.selected');
+  assert.match(await p.locator('.cinema-card.selected').first().getAttribute('data-key'),/^ru-hits-/);
   await p.evaluate(()=>{
    QuizAudio.setMusicEnabled(false);QuizAudio.setEffectsEnabled(false);
    selectedQuiz=RussianHits.card;selectedDifficulty='multi';makeDeck();
@@ -57,7 +58,41 @@ fs.mkdirSync(artifacts,{recursive:true});
   await p.evaluate(()=>jumpTo(4));await player.waitFor();
   await p.waitForFunction(()=>answerWindowOpen&&!$('answers').hidden);
   assert.equal(await player.count(),0);
-  // Use real offline assets for both modes, without adding a private track to git.
+  // Exercise the same MP4 files as Pages, even with a private pack on the test machine.
+  await p.route('**/private-hits/index.json',r=>r.fulfill({status:404}));
+  await p.evaluate(async()=>{await HitPlayer.prepare()});
+  for(const [id,before,index] of await p.evaluate(()=>Object.entries(RussianHits.tracks)
+    .map(([key,t])=>[key,t.before,deck.findIndex(q=>q.id===key)]))){
+   const result=await p.evaluate(async([key,first,i])=>{
+    jumpTo(i);
+    if(!first)reveal();
+    const video=$('hostMedia').querySelector('video');
+    if(!video||!video.src.endsWith('/assets/ru-hits/'+key+'.mp4'))throw Error(key+' missing');
+    if(first&&answerWindowOpen)throw Error(key+' early answers');
+    if(video.muted||!video.volume)throw Error(key+' muted');
+    return await new Promise((ok,fail)=>{
+     let frames=0,elapsed=0;
+     const watchdog=setTimeout(()=>fail(Error('stalled '+key)),14000);
+     video.addEventListener('timeupdate',()=>{
+      frames=Math.max(frames,video.getVideoPlaybackQuality().totalVideoFrames);
+      elapsed=Math.max(elapsed,video.currentTime);
+     });
+     const observer=new MutationObserver(()=>{
+      if(video.isConnected)return;
+      observer.disconnect();
+      clearTimeout(watchdog);
+      ok({frames,elapsed,opened:answerWindowOpen});
+     });
+     observer.observe($('hostMedia'),{childList:true});
+     video.playbackRate=3;
+    });
+   },[id,before,index]);
+   assert(result.frames>20&&result.elapsed>=9,id+' incomplete playback');
+   if(before)assert(result.opened);
+   assert.equal(await player.count(),0);
+  }
+  await p.unroute('**/private-hits/index.json');
+  // Test operator overrides separately from the published files.
   await p.route('**/private-hits/*',r=>{
    const file=r.request().url().split('/').pop();
    if(file==='index.json')return r.fulfill({json:{'ru-hits-1':'ru-hits-1-test.mp4','ru-hits-3':'ru-hits-3-test.mp3','ru-hits-5':'ru-hits-5-missing.mp4'}});
@@ -114,6 +149,6 @@ fs.mkdirSync(artifacts,{recursive:true});
    assert.equal(await p.evaluate(()=>!!deck[round].mediaLoadFailed),false);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS: intro, reveal, skip, timeout, local overrides, CDN fallback, board and 16 offline clips');
+  console.log('PASS: #hits, all 15 bundled clips, intro, reveal, skip, timeout, overrides, CDN fallback, board and 16 other clips');
  }finally{await b.close();server.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

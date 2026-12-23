@@ -82,6 +82,7 @@
     function restore() {
       let key = 'tape';
       try{key=sessionStorage.getItem('tvquiz.cinema.focus')||key}catch{}
+      if(location.hash==='#hits')key=cards.find(c=>c.key.startsWith('ru-hits-'))?.key||key;
       const target = rows.findIndex(r=>r.some(c=>c.key===key));
       if(target<0)return;
       row = target;

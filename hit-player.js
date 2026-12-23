@@ -1,4 +1,4 @@
-// The TV alone embeds the original publisher's player. No media URLs go to phones.
+// Only the TV loads clips. The publisher player is a fallback for failed playback.
 window.HitPlayer = (() => {
   'use strict';
   const origin='https://rutube.ru';
@@ -16,7 +16,11 @@ window.HitPlayer = (() => {
   async function prepare(){
     files.clear();
     warm(null);
-    // The operator's private directory is optional, never part of a public checkout.
+    for(const [key,track] of Object.entries(RussianHits.tracks)){
+      files.set(track.id,'assets/ru-hits/'+key+'.mp4');
+    }
+    warm(Object.values(RussianHits.tracks)[0]);
+    // A local operator can still override individual tracks without publishing them.
     if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&
       new URLSearchParams(location.search).get('localHits')!=='1')return;
     try{
@@ -29,8 +33,9 @@ window.HitPlayer = (() => {
           files.set(track.id,'assets/private-hits/'+name);
         }
       }
-      warm(Object.values(RussianHits.tracks)[0]);
-    }catch{ /* No local pack. Use the original player. */ }
+      const first=Object.values(RussianHits.tracks)[0];
+      if(files.get(first.id)!==preload?.getAttribute('src')&&!active)warm(first);
+    }catch{ /* Keep the bundled MP4 files. */ }
   }
   function stop(){
     if(active)active();
@@ -90,8 +95,9 @@ window.HitPlayer = (() => {
     }
     function finish(reason){
       if(active!==cleanup)return;
+      const stalled=local&&reason==='timeout'&&frame.readyState<2;
       cleanup();
-      if(local&&reason==='error'){
+      if(local&&(reason==='error'||stalled)){
         files.delete(track.id);
         play(track,done,true);
         return;
