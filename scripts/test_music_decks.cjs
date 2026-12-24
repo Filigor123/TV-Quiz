@@ -1,4 +1,4 @@
-// Run from the repository root. TV_LOCAL_CUTS=1 also decodes the operator's private files.
+// Exercise both bundled MP4 files and the publisher fallback without external traffic.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -8,8 +8,8 @@ const root=path.resolve(__dirname,'..');
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true});
   try{
-    for(const local of process.env.TV_LOCAL_CUTS==='1'?[false,true]:[false]){
-      const host=local?'http://127.0.0.1':'https://tvquiz.test';
+    for(const local of [false,true]){
+      const host='https://tvquiz.test';
       const page=await browser.newPage();
       const errors=[],remote=[],privateFiles=[];
       page.on('pageerror',error=>errors.push(error.message));
@@ -20,10 +20,11 @@ const root=path.resolve(__dirname,'..');
           // Simulate the publisher's time messages. Do not fetch a stream in CI.
           return route.fulfill({contentType:'text/html',body:`<script>
             parent.postMessage({type:'player:ready'},'*');
-            parent.postMessage({type:'player:currentTime',data:{time:+new URLSearchParams(location.search).get('stopTime')}},'*');
+            setTimeout(()=>parent.postMessage({type:'player:currentTime',data:{time:+new URLSearchParams(location.search).get('stopTime')}},'*'),120);
           </script>`});
         }
         if(url.origin!==host)return route.abort();
+        if(!local&&url.pathname.includes('/music-decks/'))return route.fulfill({status:404});
         if(url.pathname.includes('private-hits'))privateFiles.push(url.pathname);
         const file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
         if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.fulfill({status:404});
@@ -70,7 +71,12 @@ const root=path.resolve(__dirname,'..');
             ask();
             if(before)assert(!answerWindowOpen&&$('answers').hidden,'early answers '+q.id);
             else {assert(answerWindowOpen,'missing answer window '+q.id);reveal()}
-            const media=$('hostMedia'),el=media.querySelector(local?'video':'iframe');
+            const media=$('hostMedia');
+            if(!local){
+              const until=Date.now()+4000;
+              while(!media.querySelector('iframe')&&Date.now()<until)await new Promise(r=>setTimeout(r,5));
+            }
+            const el=media.querySelector(local?'video':'iframe');
             assert(el&&el.src.includes(id),q.id+' player');
             if(local){
               assert(!el.muted&&el.volume>0,id);
@@ -100,9 +106,9 @@ const root=path.resolve(__dirname,'..');
       assert.equal(stats.count,21);
       assert(stats.intros>0&&stats.intros<stats.count);
       assert.equal(remote.length,local?0:stats.count);
-      if(!local)assert.deepEqual(privateFiles,[]);
+      assert.deepEqual(privateFiles,[]);
       assert.deepEqual(errors,[]);
-      console.log(local?'Local playback':'Embed contract',stats);
+      console.log(local?'Bundled MP4':'Fallback after 404',stats);
       await page.close();
     }
   }finally{await browser.close()}

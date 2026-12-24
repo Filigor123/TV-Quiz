@@ -23,14 +23,12 @@ window.HitPlayer = (() => {
     }
     const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)||
       new URLSearchParams(location.search).get('localHits')==='1';
-    const bundled=tracks.some(track=>files.has(track.id));
-    if(local){
-      for(const {id} of tracks){
-        if(!files.has(id)&&/^[a-f0-9]{32}$/.test(id))files.set(id,'assets/private-hits/live-'+id+'.mp4');
-      }
+    const hasRussianHits=tracks.some(track=>files.has(track.id));
+    for(const {id} of tracks){
+      if(!files.has(id)&&/^[a-f0-9]{32}$/.test(id))files.set(id,'assets/music-decks/'+id+'.mp4');
     }
     warm(tracks[0]);
-    if(!local||!bundled)return;
+    if(!local||!hasRussianHits)return;
     try{
       const response=await fetch('assets/private-hits/index.json',{cache:'no-store'});
       if(!response.ok)return;
