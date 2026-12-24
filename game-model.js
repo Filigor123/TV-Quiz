@@ -172,7 +172,7 @@
   function toPlayerQuestion(question) {
     const q = normalizeQuestion(question);
     if (!q) return null;
-    const { correct, correctValue, correctAnswer, acceptableAnswers, allowTypos, explanation, source, ...publicQuestion } = q;
+    const { correct, correctValue, correctAnswer, acceptableAnswers, allowTypos, explanation, source, track, ...publicQuestion } = q;
     if (publicQuestion.media) {
       const { src, file, objectUrl, ...publicMedia } = publicQuestion.media;
       publicQuestion.media = publicMedia;

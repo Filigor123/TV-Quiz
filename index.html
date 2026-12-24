@@ -574,7 +574,8 @@ function makeDeck(){
 
 function createRoom(){
  if(!makeDeck())return;
- if(selectedQuiz?.id==='ru-hits')void HitPlayer.prepare();
+ const tracks=deck.map(questionTrack).filter(Boolean);
+ if(tracks.length)void HitPlayer.prepare(tracks);
  openRoom();
 }
 function createCustomRoom(){
@@ -793,11 +794,12 @@ function offerMediaRecovery(q,media,token,message){
 }
 function waitForImageQuestion(q,media,token){if(media.complete)return Promise.resolve(media.naturalWidth>0);return new Promise(resolve=>{let settled=false;const finish=loaded=>{if(settled)return;settled=true;clearTimeout(q.mediaLoadTimeout);resolve(loaded)};media.addEventListener('load',()=>finish(true),{once:true});media.addEventListener('error',()=>finish(false),{once:true});q.mediaLoadTimeout=setTimeout(()=>{offerMediaRecovery(q,media,token,'Изображение долго загружается.');finish(false)},20000)})}
 function playQuestionClip(q,media,token){if(!media){q.mediaLoadFailed=true;reveal();return}QuizAudio.setMusicDucked(true,0);$('timer').textContent=q.media.type==='video'?'Смотрим видеофрагмент…':'Слушаем фрагмент…';$('mediaStatus').textContent=q.media.type==='video'?'Видео показывается на экране ведущего.':'Фрагмент звучит на экране ведущего.';const begin=()=>{if(token!==currentQuestionToken||deck[round]!==q||q.mediaLoadFailed||$('answers').dataset.revealed==='1')return;clearTimeout(q.mediaLoadTimeout);media.play().catch(()=>offerMediaRecovery(q,media,token,'Автозапуск фрагмента недоступен.'))};if(media.readyState>=2)begin();else{q.mediaLoadTimeout=setTimeout(()=>offerMediaRecovery(q,media,token,'Фрагмент долго загружается.'),20000);media.addEventListener('canplay',begin,{once:true})}}
-function hasIntro(q){return !!RussianHits.tracks[q.id]?.before}
+function questionTrack(q){return q.track||RussianHits.tracks[q.id]}
+function hasIntro(q){return !!questionTrack(q)?.before}
 async function beginQuestionFlow(q,media,token){
  if(hasIntro(q)){
   $('timer').textContent='Клип · 10 секунд';
-  HitPlayer.play(RussianHits.tracks[q.id],()=>{if(token===currentQuestionToken)openAnswerWindow(q)});
+  HitPlayer.play(questionTrack(q),()=>{if(token===currentQuestionToken)openAnswerWindow(q)});
   return;
  }
  if(q.media?.timerAfterPlayback){playQuestionClip(q,media,token);return}
@@ -945,7 +947,7 @@ function reveal(){
   }
   $('timer').textContent=q.type==='free-text'?q.correctAnswer:q.answers[q.correct];
   const reading=Math.max(5600,Math.min(10000,(q.explanation||'').length*54));
-  const track=RussianHits.tracks[q.id];
+  const track=questionTrack(q);
   if(track&&!track.before){
    const started=Date.now();
    HitPlayer.play(track,reason=>{
