@@ -4,6 +4,7 @@ window.HitPlayer = (() => {
   const origin='https://rutube.ru';
   let active=null;
   const files=new Map();
+  let playlist=[];
   let preload=null;
   function warm(track){
     if(preload){preload.removeAttribute('src');preload.load();preload=null}
@@ -13,27 +14,35 @@ window.HitPlayer = (() => {
     preload.preload='auto';
     preload.src=url;
   }
-  async function prepare(){
+  async function prepare(tracks=Object.values(RussianHits.tracks)){
+    playlist=tracks;
     files.clear();
     warm(null);
     for(const [key,track] of Object.entries(RussianHits.tracks)){
       files.set(track.id,'assets/ru-hits/'+key+'.mp4');
     }
-    warm(Object.values(RussianHits.tracks)[0]);
-    // A local operator can still override individual tracks without publishing them.
-    if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&
-      new URLSearchParams(location.search).get('localHits')!=='1')return;
+    const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)||
+      new URLSearchParams(location.search).get('localHits')==='1';
+    const bundled=tracks.some(track=>files.has(track.id));
+    if(local){
+      for(const {id} of tracks){
+        if(!files.has(id)&&/^[a-f0-9]{32}$/.test(id))files.set(id,'assets/private-hits/live-'+id+'.mp4');
+      }
+    }
+    warm(tracks[0]);
+    if(!local||!bundled)return;
     try{
       const response=await fetch('assets/private-hits/index.json',{cache:'no-store'});
       if(!response.ok)return;
       const map=await response.json();
+      if(playlist!==tracks)return;
       for(const [key,track] of Object.entries(RussianHits.tracks)){
         const name=map[key];
         if(typeof name==='string'&&name.startsWith(key+'-')&&/^ru-hits-\d+-[a-z0-9]+\.(mp4|mp3)$/.test(name)){
           files.set(track.id,'assets/private-hits/'+name);
         }
       }
-      const first=Object.values(RussianHits.tracks)[0];
+      const first=tracks[0];
       if(files.get(first.id)!==preload?.getAttribute('src')&&!active)warm(first);
     }catch{ /* Keep the bundled MP4 files. */ }
   }
@@ -102,9 +111,8 @@ window.HitPlayer = (() => {
         play(track,done,true);
         return;
       }
-      const tracks=Object.values(RussianHits.tracks);
-      const index=tracks.findIndex(t=>t.id===track.id);
-      if(index>=0)warm(tracks[index+1]);
+      const index=playlist.findIndex(t=>t.id===track.id);
+      if(index>=0)warm(playlist[index+1]);
       done(reason);
     }
     function arm(ms){
